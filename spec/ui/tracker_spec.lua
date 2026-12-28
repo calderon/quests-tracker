@@ -9,6 +9,18 @@ end
 describe("tracker settings", function()
 	before_each(ResetWoW)
 
+	it("show the quests' details until hidden, per character", function()
+		local ns = load()
+		FireEvent("ADDON_LOADED", "QuestsTracker")
+		assert.is_false(ns.charDB.hideDetails)
+		local redrawn = 0
+		ns.Cards = { Redraw = function() redrawn = redrawn + 1 end }
+		ns.Tracker.SetDetailsHidden(true)
+		assert.is_true(ns.charDB.hideDetails)
+		assert.are.equal(1, redrawn)
+		assert.are.equal(true, QuestsTrackerCharDB.hideDetails)
+	end)
+
 	it("start expanded, with no saved layouts", function()
 		local ns = load()
 		FireEvent("ADDON_LOADED", "QuestsTracker")
