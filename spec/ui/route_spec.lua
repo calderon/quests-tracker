@@ -3,6 +3,7 @@
 local function load(globals)
 	StubGlobals(globals or {})
 	local ns = LoadAddonFile("Core/Init.lua")
+	LoadAddonFile("UI/Themes.lua", ns)
 	return LoadAddonFile("UI/Route.lua", ns)
 end
 

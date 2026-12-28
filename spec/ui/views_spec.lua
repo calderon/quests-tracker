@@ -3,6 +3,7 @@
 local function load()
 	local ns = LoadAddonFile("Core/Init.lua")
 	LoadAddonFile("Core/Quests.lua", ns)
+	LoadAddonFile("UI/Themes.lua", ns)
 	return LoadAddonFile("UI/Views.lua", ns)
 end
 

@@ -17,8 +17,6 @@ ns.Speaker = Speaker
 local MEDIA = "Interface\\AddOns\\QuestsTracker\\Media\\"
 
 Speaker.SIZE = 20
-Speaker.GOLD = { 1, 0.82, 0.25 } -- speaking
-Speaker.RED = { 0.62, 0.13, 0.10 } -- speaking, on a light card
 
 local function overlay()
 	local voiceOver = rawget(_G, "VoiceOver")
@@ -61,7 +59,8 @@ function Speaker.Color(style, speaking)
 	if not speaking then
 		return style.title
 	end
-	return style.light and Speaker.RED or Speaker.GOLD
+	local colors = ns.T().speaker
+	return style.light and colors.speakingLight or colors.speaking
 end
 
 -- Stops the lines of every other quest of the log that are speaking or waiting

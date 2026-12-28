@@ -13,6 +13,10 @@ local EN = {
 	HELP_VERSION = "show the version",
 	HELP_SETTINGS = "open the settings (also /qt alone)",
 	HELP_QUESTS = "list the quests as the tracker reads them (to check it)",
+	HELP_THEME = "list the themes, or switch to one: /qt theme flat",
+	THEME_LIST = "themes: %s (in use: %s).",
+	THEME_SET = "theme \"%s\" in use.",
+	THEME_UNKNOWN = "there is no theme \"%s\". Type /qt theme for the list.",
 	VERSION = "version %s",
 	-- The tracker
 	TRACKER_SETTINGS = "Settings",

@@ -25,8 +25,6 @@ ns.Items = Items
 Items.SIZE = 30
 Items.CHECK = 0.25 -- how often the range is looked at, in seconds
 
-local GOLD = { 0.86, 0.66, 0.26 }
-local GREY = { 0.45, 0.43, 0.40 }
 
 -- Pure helpers (tested) ------------------------------------------------------------
 
@@ -169,7 +167,9 @@ local function paint(button)
 	local usable = Items.Usable(start, duration, rangeOf(button))
 	button.icon:SetDesaturated(not usable)
 	button.icon:SetAlpha(usable and 1 or 0.6)
-	button.border:SetColor(unpack(usable and GOLD or GREY))
+	local colors = ns.T().item
+	button.border:SetColor(unpack(usable and colors.usable or colors.disabled))
+	button.back:SetColorTexture(unpack(colors.back))
 end
 
 local function newButton(card)
@@ -178,9 +178,9 @@ local function newButton(card)
 	button:RegisterForClicks("AnyUp", "AnyDown") -- the secure template uses the one the game's setting asks for
 	button:SetAttribute("type", "item")
 	local back = button:CreateTexture(nil, "BACKGROUND")
-	back:SetColorTexture(0.08, 0.06, 0.04, 0.9)
 	back:SetPoint("TOPLEFT", 2, -2)
 	back:SetPoint("BOTTOMRIGHT", -2, 2)
+	button.back = back
 	button.icon = button:CreateTexture(nil, "ARTWORK")
 	button.icon:SetPoint("TOPLEFT", 3, -3)
 	button.icon:SetPoint("BOTTOMRIGHT", -3, 3)
