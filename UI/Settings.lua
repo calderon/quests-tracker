@@ -1,7 +1,8 @@
 -- Quests Tracker: the settings page, in the game's settings (Options >
 -- AddOns > Quests Tracker). The header's gear and /qt open it.
 --   * Hide the game's tracker (hideGameTracker)
---   * Fade when the mouse isn't over it (fade), and how much (fadeAlpha)
+--   * Fade when the mouse isn't over it (fade), the tracked quests too or not
+--     (fadeTracked), and how much (fadeAlpha)
 --   * Scale (scale)
 -- Where it goes and its size are set in Edit Mode (UI/EditMode.lua).
 
@@ -81,7 +82,13 @@ local function build()
 	local fade = checkbox(frame, hide, L.SETTINGS_FADE,
 		function() return ns.db.fade end,
 		function(on) ns.db.fade = on end)
-	local opacity = slider(frame, fade, L.SETTINGS_FADE_ALPHA, 10, 100, 5,
+	local fadeTracked = checkbox(frame, fade, L.SETTINGS_FADE_TRACKED,
+		function() return ns.db.fadeTracked end,
+		function(on)
+			ns.db.fadeTracked = on
+			ns.Fade.Apply()
+		end)
+	local opacity = slider(frame, fadeTracked, L.SETTINGS_FADE_ALPHA, 10, 100, 5,
 		function() return math.floor(ns.db.fadeAlpha * 100 + 0.5) end,
 		function(value) ns.db.fadeAlpha = value / 100 end)
 	slider(frame, opacity, L.SETTINGS_SCALE, 50, 150, 5,

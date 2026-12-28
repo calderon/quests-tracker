@@ -2,7 +2,8 @@
 --
 -- So the player sees what's behind it while playing: without the mouse over
 -- it, the header and the cards fade (setting fadeAlpha, 25% by default);
--- tracked quests stay fully visible. With the mouse over any part of it, all
+-- tracked quests stay fully visible, unless the player chose to fade them
+-- too (fadeTracked). With the mouse over any part of it, all
 -- of it is opaque again. The change is smooth both ways. Never faded in Edit
 -- Mode, nor while the abandon confirmation is open. On by default (fade).
 -- Each element has its own alpha (the window's would dim the tracked cards
@@ -15,6 +16,7 @@ ns.Fade = Fade
 
 ns.DEFAULTS.fade = true
 ns.DEFAULTS.fadeAlpha = 0.25
+ns.DEFAULTS.fadeTracked = false -- tracked quests stay fully visible unless this is on
 
 Fade.SPEED = 4 -- alpha per second: from 25% to 100% in about a fifth of a second
 Fade.CHECK = 0.05 -- how often the mouse is looked at, in seconds
@@ -42,7 +44,15 @@ end
 
 local alpha = 1
 
--- Gives the header and each card the current alpha (tracked cards stay opaque)
+-- The alpha of a card: tracked ones stay opaque unless they fade too (pure: tested)
+function Fade.CardAlpha(quest, faded, fadeTracked)
+	if quest and quest.tracked and not fadeTracked then
+		return 1
+	end
+	return faded
+end
+
+-- Gives the header and each card the current alpha
 function Fade.Apply()
 	local tracker = ns.Tracker
 	if not (tracker and tracker.header) then
@@ -51,7 +61,7 @@ function Fade.Apply()
 	tracker.header:SetAlpha(alpha)
 	if ns.Cards then
 		ns.Cards.Each(function(card)
-			card:SetAlpha(card.quest and card.quest.tracked and 1 or alpha)
+			card:SetAlpha(Fade.CardAlpha(card.quest, alpha, ns.db.fadeTracked))
 		end)
 	end
 end

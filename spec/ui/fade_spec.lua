@@ -32,4 +32,14 @@ describe("fading", function()
 		assert.are.equal(0.55, F.Step(0.35, 1, 0.05, 4))
 		assert.are.equal(1, F.Step(0.95, 1, 0.05, 4))
 	end)
+
+	it("keeps tracked quests visible unless the player fades them too", function()
+		local ns = load()
+		local F = ns.Fade
+		assert.is_false(ns.db.fadeTracked)
+		assert.are.equal(1, F.CardAlpha({ tracked = true }, 0.25, false))
+		assert.are.equal(0.25, F.CardAlpha({ tracked = true }, 0.25, true))
+		assert.are.equal(0.25, F.CardAlpha({}, 0.25, false))
+		assert.are.equal(0.25, F.CardAlpha(nil, 0.25, false)) -- a section heading
+	end)
 end)
