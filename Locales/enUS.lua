@@ -22,6 +22,10 @@ local EN = {
 	EDIT_GRIP_HEIGHT = "Drag to make the list taller or shorter",
 	EDIT_GRIP_SIZE = "Drag to change its width and height",
 
+	-- Views
+	SECTION_HERE = "In your zone",
+	SECTION_REST = "Rest of the world",
+
 	-- Quest cards
 	CARD_READY = "Ready to turn in",
 	CARD_FAILED = "Failed",

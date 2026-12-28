@@ -48,7 +48,7 @@ read_globals = {
 	-- Namespaces
 	"C_AddOns", "C_Map", "C_QuestLog", "C_Timer", "Enum",
 	-- Functions
-	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "UnitQuestTrivialLevelRange",
+	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "GetRealZoneText", "UnitQuestTrivialLevelRange",
 	-- Frames and UI
 	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames", "LibStub", "CopyTable", "GetCursorPosition", "GameFontNormalLarge", "Settings", "MinimalSliderWithSteppersMixin",
 }

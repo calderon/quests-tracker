@@ -153,6 +153,8 @@ local function collapseButton(parent)
 	return button
 end
 
+Tracker.CollapseButton = collapseButton -- also for the views' section headers
+
 -- The logo: our "Q" icon, then "uests" in cream and "Tracker" in gold
 local function logo(parent)
 	local font = GameFontNormal:GetFont()
@@ -496,8 +498,8 @@ ns.RegisterEvent("PLAYER_LOGIN", "Tracker", function()
 	place(frame)
 	Tracker.SetCollapsed(ns.charDB.collapsed)
 	frame:Show()
-	if ns.Cards then
-		ns.Cards.Show(ns.Quests.All())
+	if ns.Views then
+		ns.Views.Refresh()
 	end
 	C_Timer.After(0, Tracker.Layout) -- again once the game has placed it (its room on screen)
 end)

@@ -4,8 +4,8 @@
 -- and a golden frame for dungeon quests), its objectives (done ones dimmed),
 -- "Ready to turn in" once complete, and two buttons: the eye (track /
 -- untrack, lit while tracked) and the X (abandon, after a confirmation).
--- Cards.Show(list) stacks the cards of a list of quests in the tracker's body;
--- the views decide which quests and in what order.
+-- Cards.ShowRows(rows) stacks cards and section headers in the tracker's
+-- body; the views (UI/Views.lua) decide which quests, in what order.
 
 local _, ns = ...
 local L = ns.L
@@ -260,29 +260,72 @@ local function fill(card, quest, width)
 end
 
 -- Showing a list ------------------------------------------------------------------
+-- The views (UI/Views.lua) give rows: { quest = q } for a card, or
+-- { section = key, title = text, collapsed = bool } for a section header.
 
-local pool = {}
-local shown = {} -- the list last shown, to draw it again at a new width
+local pool = {} -- cards
+local headers = {} -- section headers
+local shown = {} -- the rows last shown, to draw them again at a new width
 
--- Stacks one card per quest of the list in the tracker's body, top to bottom
-function Cards.Show(list)
+Cards.HEADER_HEIGHT = 30
+
+local function newHeader(body)
+	local header = CreateFrame("Button", nil, body)
+	header:SetHeight(Cards.HEADER_HEIGHT)
+	header.button = ns.Tracker.CollapseButton(header)
+	header.button:SetSize(22, 22)
+	header.button:SetPoint("LEFT", 2, 0)
+	header.button:EnableMouse(false) -- the whole row is the button
+	header.label = header:CreateFontString(nil, "ARTWORK")
+	header.label:SetFont(GameFontNormal:GetFont(), 15, "")
+	header.label:SetTextColor(1, 0.82, 0.25)
+	header.label:SetPoint("LEFT", header.button, "RIGHT", 8, 0)
+	header:SetScript("OnClick", function(self)
+		if ns.Views then
+			ns.Views.ToggleSection(self.section)
+		end
+	end)
+	return header
+end
+
+-- Stacks the rows in the tracker's body, top to bottom
+function Cards.ShowRows(rows)
 	local body = ns.Tracker and ns.Tracker.body
 	if not body then
 		return
 	end
-	shown = list
+	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
 	local y = inset
-	for i, quest in ipairs(list) do
-		local card = pool[i] or newCard(body)
-		pool[i] = card
-		card:ClearAllPoints()
-		card:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
-		y = y + fill(card, quest, width) + Cards.GAP
-		card:Show()
+	local cards, sections = 0, 0
+	for _, row in ipairs(rows) do
+		local item
+		if row.quest then
+			cards = cards + 1
+			item = pool[cards] or newCard(body)
+			pool[cards] = item
+			item:ClearAllPoints()
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
+			y = y + fill(item, row.quest, width) + Cards.GAP
+		else
+			sections = sections + 1
+			item = headers[sections] or newHeader(body)
+			headers[sections] = item
+			item.section = row.section
+			item.label:SetText(row.title)
+			item.button.plus:SetShown(row.collapsed)
+			item:SetWidth(width)
+			item:ClearAllPoints()
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
+			y = y + Cards.HEADER_HEIGHT + Cards.GAP
+		end
+		item:Show()
 	end
-	for i = #list + 1, #pool do
+	for i = cards + 1, #pool do
 		pool[i]:Hide()
+	end
+	for i = sections + 1, #headers do
+		headers[i]:Hide()
 	end
 	body:SetHeight(math.max(y - Cards.GAP + inset, 1))
 	ns.Tracker.Layout()
@@ -291,11 +334,22 @@ function Cards.Show(list)
 	end
 end
 
--- Calls fn(card) for each card on show
+-- One card per quest of the list, in its order
+function Cards.Show(list)
+	local rows = {}
+	for i, quest in ipairs(list) do
+		rows[i] = { quest = quest }
+	end
+	Cards.ShowRows(rows)
+end
+
+-- Calls fn(item) for each card and section header on show (a header has no quest)
 function Cards.Each(fn)
-	for _, card in ipairs(pool) do
-		if card:IsShown() then
-			fn(card)
+	for _, list in ipairs({ pool, headers }) do
+		for _, item in ipairs(list) do
+			if item:IsShown() then
+				fn(item)
+			end
 		end
 	end
 end
@@ -305,11 +359,7 @@ function Cards.DialogOpen()
 	return dialog ~= nil and dialog:IsShown()
 end
 
--- The same cards again (the tracker's width changed)
+-- The same rows again (the tracker's width changed)
 function Cards.Redraw()
-	Cards.Show(shown)
+	Cards.ShowRows(shown)
 end
-
-ns.Quests.OnChange("Cards", function(quests)
-	Cards.Show(quests) -- until the views (Log, By level) decide the order
-end)
