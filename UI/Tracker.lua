@@ -69,26 +69,22 @@ function Tracker.ClampHeight(height, room)
 	return math.floor(math.max(Tracker.MIN_HEIGHT, math.min(height, math.max(Tracker.MIN_HEIGHT, room))) + 0.5)
 end
 
--- Flat style colors (prototype, docs/design/*-flat.png)
-local GOLD = { 0.86, 0.66, 0.26 }
-local HEADER_BG = { 0.17, 0.11, 0.06, 0.95 }
-local BUTTON_RED = { 0.55, 0.11, 0.08, 1 }
-local CREAM = { 1, 0.96, 0.88 }
-local TITLE_GOLD = { 1, 0.82, 0.25 }
+-- Colors come from the theme in use (ns.T(), UI/Themes.lua)
 
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 local BORDER = "Interface\\Tooltips\\UI-Tooltip-Border"
 
--- A frame with a flat background and the rounded gold border
-local function dress(frame, bg, edgeSize)
+-- A frame with a flat background and the rounded border, in the colors of a
+-- theme's surface ({ bg, edge })
+local function dress(frame, surface, edgeSize)
 	frame:SetBackdrop({
 		bgFile = WHITE,
 		edgeFile = BORDER,
 		edgeSize = edgeSize,
 		insets = { left = 3, right = 3, top = 3, bottom = 3 },
 	})
-	frame:SetBackdropColor(unpack(bg))
-	frame:SetBackdropBorderColor(unpack(GOLD))
+	frame:SetBackdropColor(unpack(surface.bg))
+	frame:SetBackdropBorderColor(unpack(surface.edge))
 end
 
 -- A width within its limits
@@ -153,19 +149,24 @@ end
 
 -- Collapse button: a red square with a minus (expanded) or a plus (collapsed),
 -- drawn with two bars (the game's font has no proper minus sign)
+-- Paints a collapse button in the colors of a theme's surface ({ bg, edge, glyph })
+function Tracker.PaintCollapse(button, surface)
+	dress(button, surface, 10)
+	button.plus:SetColorTexture(unpack(surface.glyph))
+	button.across:SetColorTexture(unpack(surface.glyph))
+end
+
 local function collapseButton(parent)
 	local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
 	button:SetSize(26, 26)
-	dress(button, BUTTON_RED, 10)
 	local across = button:CreateTexture(nil, "OVERLAY")
-	across:SetColorTexture(unpack(CREAM))
 	across:SetSize(12, 3)
 	across:SetPoint("CENTER")
 	local down = button:CreateTexture(nil, "OVERLAY")
-	down:SetColorTexture(unpack(CREAM))
 	down:SetSize(3, 12)
 	down:SetPoint("CENTER")
 	button.plus, button.across = down, across
+	Tracker.PaintCollapse(button, ns.T().collapse)
 	local glow = button:CreateTexture(nil, "HIGHLIGHT")
 	glow:SetColorTexture(1, 1, 1, 0.15)
 	glow:SetPoint("TOPLEFT", 3, -3)
@@ -174,7 +175,6 @@ local function collapseButton(parent)
 end
 
 Tracker.CollapseButton = collapseButton -- also for the views' section headers
-Tracker.BUTTON_RED, Tracker.GOLD, Tracker.CREAM = BUTTON_RED, GOLD, CREAM
 
 -- The logo: our "Q" icon, then "uests" in cream and "Tracker" in gold
 local function logo(parent)
@@ -184,14 +184,13 @@ local function logo(parent)
 	q:SetSize(28, 28)
 	local uests = parent:CreateFontString(nil, "ARTWORK")
 	uests:SetFont(font, 20, "")
-	uests:SetTextColor(unpack(CREAM))
 	uests:SetText("uests")
 	uests:SetPoint("BOTTOMLEFT", q, "BOTTOMRIGHT", -3, 3)
 	local tracker = parent:CreateFontString(nil, "ARTWORK")
 	tracker:SetFont(font, 20, "")
-	tracker:SetTextColor(unpack(TITLE_GOLD))
 	tracker:SetText("Tracker")
 	tracker:SetPoint("BOTTOMLEFT", uests, "BOTTOMRIGHT", 6, 0)
+	Tracker.logo = { first = uests, second = tracker }
 	return q
 end
 
@@ -199,7 +198,6 @@ local function gearButton(parent)
 	local gear = CreateFrame("Button", nil, parent)
 	gear:SetSize(24, 24)
 	gear:SetNormalTexture("Interface\\Buttons\\UI-OptionsButton")
-	gear:GetNormalTexture():SetVertexColor(unpack(TITLE_GOLD))
 	gear:SetHighlightTexture("Interface\\Buttons\\UI-OptionsButton")
 	gear:GetHighlightTexture():SetBlendMode("ADD")
 	gear:SetScript("OnEnter", function(self)
@@ -242,7 +240,6 @@ local function detailsButton(parent)
 	button:SetSize(24, 24)
 	button.glyph = button:CreateTexture(nil, "ARTWORK")
 	button.glyph:SetAllPoints()
-	button.glyph:SetVertexColor(unpack(TITLE_GOLD))
 	local glow = button:CreateTexture(nil, "HIGHLIGHT")
 	glow:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\circle")
 	glow:SetAllPoints()
@@ -466,7 +463,7 @@ local function newGrip(frame, width, height)
 		outline:SetColorTexture(0, 0, 0, 0.8)
 		outline:SetSize(w + 2, h + 2)
 		local mark = grip:CreateTexture(nil, "OVERLAY")
-		mark:SetColorTexture(unpack(GOLD))
+		mark:SetColorTexture(unpack(ns.T().grip.normal))
 		mark:SetSize(w, h)
 		marks[#marks + 1] = mark
 		return outline, mark
@@ -500,7 +497,7 @@ local function newGrip(frame, width, height)
 	end
 	local function light(on)
 		for _, mark in ipairs(marks) do
-			mark:SetColorTexture(unpack(on and { 1, 0.9, 0.5 } or GOLD))
+			mark:SetColorTexture(unpack(on and ns.T().grip.active or ns.T().grip.normal))
 		end
 	end
 	grip:SetScript("OnEnter", function(self)
@@ -567,6 +564,23 @@ function Tracker.SetEditing(on)
 	end
 end
 
+-- Paints the header in the theme in use (again when it changes)
+function Tracker.Paint()
+	local header = Tracker.header
+	if not header then
+		return
+	end
+	local theme = ns.T()
+	dress(header, theme.header, 14)
+	Tracker.PaintCollapse(Tracker.frame.collapse, theme.collapse)
+	Tracker.logo.first:SetTextColor(unpack(theme.logo.first))
+	Tracker.logo.second:SetTextColor(unpack(theme.logo.second))
+	Tracker.gear:GetNormalTexture():SetVertexColor(unpack(theme.icon))
+	Tracker.details.glyph:SetVertexColor(unpack(theme.icon))
+end
+
+ns.Themes.OnChange("Tracker", Tracker.Paint)
+
 local function create()
 	local frame = CreateFrame("Frame", "QuestsTrackerFrame", UIParent)
 	frame:Hide()
@@ -579,7 +593,6 @@ local function create()
 	header:SetPoint("TOPLEFT")
 	header:SetPoint("TOPRIGHT")
 	header:SetHeight(Tracker.HEADER_HEIGHT)
-	dress(header, HEADER_BG, 14)
 	header:EnableMouse(true)
 
 	local collapse = collapseButton(header)
@@ -593,6 +606,7 @@ local function create()
 
 	local gear = gearButton(header)
 	gear:SetPoint("RIGHT", -10, 0)
+	Tracker.gear = gear
 	Tracker.details = detailsButton(header)
 	Tracker.details:SetPoint("RIGHT", gear, "LEFT", -8, 0)
 
@@ -632,6 +646,7 @@ local function create()
 	newGrip(frame, true, true)
 
 	Tracker.frame, Tracker.header, Tracker.list, Tracker.body = frame, header, list, body
+	Tracker.Paint()
 	return frame
 end
 

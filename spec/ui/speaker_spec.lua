@@ -36,6 +36,7 @@ local function load(ui, loadedAddons)
 		VoiceOver = ui and { QuestOverlayUI = ui } or false, -- false: not there
 	})
 	local ns = LoadAddonFile("Core/Init.lua") -- its event frame is the helper's
+	LoadAddonFile("UI/Themes.lua", ns)
 	StubGlobals({ CreateFrame = function() return fakeFrame() end })
 	return LoadAddonFile("UI/Speaker.lua", ns)
 end
@@ -99,7 +100,7 @@ describe("speaker", function()
 		assert.are.same(STYLE.title, card.speaker.glyph.color)
 		ui.states[1131] = "stop"
 		card.speaker.setPlayState(card.speaker, true) -- as Spoken calls it
-		assert.are.same(ns.Speaker.GOLD, card.speaker.glyph.color)
+		assert.are.same(ns.T().speaker.speaking, card.speaker.glyph.color)
 		assert.are.equal("stop", card.speaker.state)
 		assert.matches("stop$", card.speaker.glyph.path)
 		ui.states[1131] = "replay" -- stopped: the speaker again, to play it again
@@ -140,7 +141,7 @@ describe("speaker", function()
 
 	it("is red while speaking on a light card", function()
 		local ns = load(overlay({}, {}))
-		assert.are.same(ns.Speaker.RED, ns.Speaker.Color(LIGHT, true))
+		assert.are.same(ns.T().speaker.speakingLight, ns.Speaker.Color(LIGHT, true))
 		assert.are.same(LIGHT.title, ns.Speaker.Color(LIGHT, false))
 	end)
 

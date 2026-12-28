@@ -4,6 +4,7 @@ local function load()
 	local ns = LoadAddonFile("Core/Init.lua")
 	LoadAddonFile("Core/Quests.lua", ns)
 	LoadAddonFile("UI/Border.lua", ns)
+	LoadAddonFile("UI/Themes.lua", ns)
 	LoadAddonFile("UI/Tracker.lua", ns)
 	return LoadAddonFile("UI/Cards.lua", ns)
 end
@@ -58,7 +59,8 @@ describe("card styles", function()
 	it("cover every difficulty the model gives", function()
 		local ns = load()
 		for _, key in ipairs({ "impossible", "verydifficult", "difficult", "standard", "trivial" }) do
-			assert.is_table(ns.Cards.STYLES[key], key)
+			assert.is_table(ns.T().card.styles[key], key)
+			assert.are.equal(ns.T().card.styles[key], ns.Cards.Style(key))
 		end
 	end)
 end)
@@ -67,10 +69,11 @@ describe("card frames", function()
 	before_each(ResetWoW)
 
 	it("are green for dungeon quests, light for tracked ones, light green for both, none otherwise", function()
-		local Cards = load().Cards
-		assert.are.equal(Cards.FRAMES.dungeon, Cards.FrameColor({ dungeon = true }))
-		assert.are.equal(Cards.FRAMES.tracked, Cards.FrameColor({ tracked = true }))
-		assert.are.equal(Cards.FRAMES.trackedDungeon, Cards.FrameColor({ dungeon = true, tracked = true }))
+		local ns = load()
+		local Cards, frames = ns.Cards, ns.T().card.frames
+		assert.are.equal(frames.dungeon, Cards.FrameColor({ dungeon = true }))
+		assert.are.equal(frames.tracked, Cards.FrameColor({ tracked = true }))
+		assert.are.equal(frames.trackedDungeon, Cards.FrameColor({ dungeon = true, tracked = true }))
 		assert.is_nil(Cards.FrameColor({}))
 	end)
 end)

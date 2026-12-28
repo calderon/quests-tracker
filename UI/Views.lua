@@ -225,6 +225,7 @@ local function currentZone()
 end
 
 local tabs = {} -- [view key] = tab button
+local bars = {} -- the "|" between them
 
 -- The most quests the game allows in the log, or nil when it doesn't say
 function Views.MaxQuests()
@@ -253,7 +254,13 @@ local function paintTabs()
 	for key, tab in pairs(tabs) do
 		local selected = key == chosen().key
 		tab.back:SetShown(selected)
-		tab.label:SetTextColor(unpack(selected and { 0.55, 0.95, 0.45 } or { 1, 0.96, 0.88 }))
+		local colors = ns.T().tabs
+		tab.label:SetTextColor(unpack(selected and colors.selected or colors.normal))
+		tab.back:SetBackdropColor(unpack(colors.back))
+		tab.back:SetBackdropBorderColor(unpack(colors.back))
+	end
+	for _, bar in ipairs(bars) do
+		bar:SetTextColor(unpack(ns.T().tabs.bar))
 	end
 	local log = tabs.log
 	if log then
@@ -291,8 +298,8 @@ local function buildTabs(parent)
 		if previous then
 			local bar = parent:CreateFontString(nil, "ARTWORK")
 			bar:SetFont(font, 13, "")
-			bar:SetTextColor(0.86, 0.66, 0.26, 0.8)
 			bar:SetText("|")
+			bars[#bars + 1] = bar
 			bar:SetPoint("LEFT", previous, "RIGHT", 4, 0)
 			previous = bar
 		end
@@ -308,8 +315,6 @@ local function buildTabs(parent)
 		tab.back:SetFrameLevel(tab:GetFrameLevel())
 		tab.back:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
 			edgeSize = 10, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
-		tab.back:SetBackdropColor(0.08, 0.06, 0.04, 0.9)
-		tab.back:SetBackdropBorderColor(0.08, 0.06, 0.04, 0.9)
 		local glow = tab:CreateTexture(nil, "HIGHLIGHT")
 		glow:SetColorTexture(1, 1, 1, 0.08)
 		glow:SetAllPoints()
@@ -346,3 +351,5 @@ for _, event in ipairs({ "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_
 		Views.Refresh()
 	end)
 end
+
+ns.Themes.OnChange("Views", paintTabs) -- the cards are drawn again by UI/Cards.lua

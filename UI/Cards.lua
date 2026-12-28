@@ -23,42 +23,26 @@ Cards.GAP = 8 -- between cards
 local PAD = 14 -- inside a card, left and right
 local BUTTON = 26
 
-local CREAM = { 1, 0.96, 0.88 }
-local DARK_TEXT = { 0.25, 0.16, 0.06 }
-local EDGE = { 0.55, 0.5, 0.45 }
+-- Colors come from the theme in use (ns.T().card, UI/Themes.lua)
 
--- Flat style per difficulty (prototype, docs/design/states-flat.png):
--- background, title and text colors
-Cards.STYLES = {
-	impossible = { bg = { 0.42, 0.10, 0.07 }, title = { 1, 0.72, 0.62 }, text = CREAM },
-	verydifficult = { bg = { 0.63, 0.26, 0.07 }, title = { 1, 0.82, 0.62 }, text = CREAM },
-	difficult = { bg = { 0.88, 0.72, 0.22 }, title = { 0.17, 0.10, 0.03 }, text = DARK_TEXT, light = true },
-	standard = { bg = { 0.17, 0.33, 0.12 }, title = { 0.62, 0.95, 0.50 }, text = CREAM },
-	trivial = { bg = { 0.37, 0.35, 0.33 }, title = { 0.88, 0.88, 0.88 }, text = { 0.92, 0.92, 0.92 } },
-	-- in the block of the quests ready to turn in (#58)
-	ready = { bg = { 0.55, 0.78, 0.93 }, title = { 0.07, 0.15, 0.25 }, text = { 0.12, 0.22, 0.33 }, light = true },
-}
+-- The card's style (background, title, text) for a difficulty, or for the
+-- block of the quests ready to turn in
+function Cards.Style(difficulty, ready)
+	local styles = ns.T().card.styles
+	return ready and styles.ready or styles[difficulty] or styles.standard
+end
 
--- The block of the quests ready to turn in: its header's colors
-Cards.READY_HEADER = { bg = { 0.06, 0.13, 0.22, 0.92 }, edge = { 0.50, 0.78, 0.98 }, text = { 0.80, 0.91, 1 } }
-
--- The card's border color (updated design, #41): green for dungeon quests,
+-- The card's frame color (updated design, #41): green for dungeon quests,
 -- light for tracked ones, light green for a tracked dungeon quest; nil for
 -- the rest (the usual thin grey one)
-Cards.FRAMES = {
-	dungeon = { 0.25, 0.85, 0.40 },
-	tracked = { 1, 0.97, 0.90 },
-	trackedDungeon = { 0.65, 1, 0.70 },
-}
-
-
 function Cards.FrameColor(quest)
+	local frames = ns.T().card.frames
 	if quest.dungeon and quest.tracked then
-		return Cards.FRAMES.trackedDungeon
+		return frames.trackedDungeon
 	elseif quest.dungeon then
-		return Cards.FRAMES.dungeon
+		return frames.dungeon
 	elseif quest.tracked then
-		return Cards.FRAMES.tracked
+		return frames.tracked
 	end
 	return nil
 end
@@ -162,7 +146,6 @@ local function newCard(parent)
 	card.font = font
 
 	card.eye = roundButton(card, "eye")
-	card.eye.fill:SetVertexColor(0.20, 0.15, 0.10)
 	card.eye:SetScript("OnClick", function(self)
 		toggleTrack(self:GetParent().quest.id)
 	end)
@@ -185,12 +168,13 @@ end
 
 -- Fills a card with a quest and returns its height
 local function fill(card, quest, width, ready)
-	local style = ready and Cards.STYLES.ready or Cards.STYLES[quest.difficulty] or Cards.STYLES.standard
+	local theme = ns.T()
+	local style = Cards.Style(quest.difficulty, ready)
 	card.quest = quest
 	card:SetWidth(width)
 	card:SetBackdropColor(style.bg[1], style.bg[2], style.bg[3], 1)
 	local frameColor = Cards.FrameColor(quest)
-	card.border:SetColor(unpack(frameColor or EDGE))
+	card.border:SetColor(unpack(frameColor or theme.card.edge))
 	card.border:SetThickness(frameColor and 3 or 2)
 
 	local compact = ns.charDB and ns.charDB.hideDetails == true
@@ -209,8 +193,10 @@ local function fill(card, quest, width, ready)
 	local y = 10 + card.title:GetStringHeight() + 6
 
 	local tracked = quest.tracked
-	card.eye.ring:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.55, 0.45, 0.30 }))
-	card.eye.glyph:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.75, 0.70, 0.60 }))
+	local eye = theme.eye
+	card.eye.fill:SetVertexColor(unpack(eye.fill))
+	card.eye.ring:SetVertexColor(unpack(tracked and eye.on or eye.ring))
+	card.eye.glyph:SetVertexColor(unpack(tracked and eye.on or eye.glyph))
 	card.eye:ClearAllPoints()
 
 	if compact then
@@ -308,11 +294,11 @@ end
 
 -- A section header's look: gold on nothing, or the blue box of the quests ready to turn in
 local function paintHeader(header, ready)
-	local T, button = ns.Tracker, header.button
+	local theme, button = ns.T(), header.button
 	header.box:SetShown(ready == true)
 	button:ClearAllPoints()
 	if ready then
-		local colors = Cards.READY_HEADER
+		local colors = theme.ready
 		header.box:SetBackdropColor(unpack(colors.bg))
 		header.box.border:SetColor(unpack(colors.edge))
 		header.box.border:SetThickness(2)
@@ -325,12 +311,9 @@ local function paintHeader(header, ready)
 		header.label:SetTextColor(unpack(colors.text))
 	else
 		button:SetPoint("LEFT", 2, 0)
-		button:SetBackdropColor(unpack(T.BUTTON_RED))
-		button:SetBackdropBorderColor(unpack(T.GOLD))
-		button.plus:SetColorTexture(unpack(T.CREAM))
-		button.across:SetColorTexture(unpack(T.CREAM))
+		ns.Tracker.PaintCollapse(button, theme.collapse)
 		header.label:SetFont(GameFontNormal:GetFont(), 15, "")
-		header.label:SetTextColor(1, 0.82, 0.25)
+		header.label:SetTextColor(unpack(theme.section.text))
 	end
 end
 
@@ -463,3 +446,8 @@ end
 function Cards.Redraw()
 	Cards.ShowRows(shown)
 end
+
+-- A new theme: everything drawn again
+ns.Themes.OnChange("Cards", function()
+	Cards.Redraw()
+end)

@@ -3,6 +3,7 @@
 
 local function load()
 	local ns = LoadAddonFile("Core/Init.lua")
+	LoadAddonFile("UI/Themes.lua", ns)
 	return LoadAddonFile("UI/Tracker.lua", ns)
 end
 

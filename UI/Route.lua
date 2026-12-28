@@ -214,7 +214,8 @@ end
 -- pin_hover with the mouse over it, as Bridge's, and while its route is on
 local function paint(pin)
 	local lit = (pin.questID and Route.IsActive(pin.questID)) or pin:IsMouseOver()
-	pin.fill:SetTexture(MEDIA .. (lit and "pin_hover" or "pin"))
+	local textures = ns.T().pin
+	pin.fill:SetTexture(MEDIA .. (lit and textures.lit or textures.normal))
 end
 
 local function newPin(card)

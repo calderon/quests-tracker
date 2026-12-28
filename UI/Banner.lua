@@ -24,10 +24,7 @@ ns.Banner = Banner
 Banner.SHOW_FOR = 30 -- seconds before it closes by itself
 Banner.SETTLE = 0.5 -- seconds after accepting, for the log (and its tracking) to settle
 
-local CREAM = { 0.97, 0.94, 0.87 }
-local GOLD = { 0.86, 0.66, 0.26 }
-local RED = { 0.55, 0.12, 0.08 }
-local INK = { 0.20, 0.13, 0.06 }
+-- Colors come from the theme in use (ns.T().banner, UI/Themes.lua)
 
 -- The queue ------------------------------------------------------------------------
 
@@ -174,13 +171,11 @@ end
 
 -- The frame -------------------------------------------------------------------------
 
-local function button(parent, text, bg, edge)
+local function button(parent, text)
 	local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
 	b:SetSize(120, 32)
 	b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", insets = { left = 2, right = 2, top = 2, bottom = 2 } })
-	b:SetBackdropColor(bg[1], bg[2], bg[3], 1)
 	b.border = ns.Border.Add(b)
-	b.border:SetColor(unpack(edge))
 	b.border:SetThickness(2)
 	b.label = b:CreateFontString(nil, "ARTWORK")
 	b.label:SetFont(GameFontNormal:GetFont(), 14, "")
@@ -196,21 +191,17 @@ end
 local function build(body)
 	local frame = CreateFrame("Frame", nil, body, "BackdropTemplate")
 	frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-	frame:SetBackdropColor(CREAM[1], CREAM[2], CREAM[3], 1)
 	frame.border = ns.Border.Add(frame)
-	frame.border:SetColor(unpack(GOLD))
 	frame.border:SetThickness(3)
 	frame:EnableMouse(true)
 
 	local font = GameFontNormal:GetFont()
 	frame.heading = frame:CreateFontString(nil, "ARTWORK")
 	frame.heading:SetFont(font, 20, "")
-	frame.heading:SetTextColor(RED[1], RED[2], RED[3])
 	frame.heading:SetText(L.BANNER_TITLE)
 	frame.heading:SetPoint("TOP", 0, -16)
 	frame.title = frame:CreateFontString(nil, "ARTWORK")
 	frame.title:SetFont(font, 15, "")
-	frame.title:SetTextColor(INK[1], INK[2], INK[3])
 	frame.title:SetJustifyH("CENTER")
 	frame.title:SetPoint("TOP", frame.heading, "BOTTOM", 0, -10)
 
@@ -219,10 +210,8 @@ local function build(body)
 	frame.more:SetHeight(20)
 	frame.more.label = frame.more:CreateFontString(nil, "ARTWORK")
 	frame.more.label:SetFont(font, 13, "")
-	frame.more.label:SetTextColor(RED[1], RED[2], RED[3])
 	frame.more.label:SetPoint("CENTER")
 	frame.more.line = frame.more:CreateTexture(nil, "ARTWORK")
-	frame.more.line:SetColorTexture(RED[1], RED[2], RED[3], 0.8)
 	frame.more.line:SetHeight(1)
 	frame.more.line:SetPoint("TOPLEFT", frame.more.label, "BOTTOMLEFT", 0, -1)
 	frame.more.line:SetPoint("TOPRIGHT", frame.more.label, "BOTTOMRIGHT", 0, -1)
@@ -232,23 +221,39 @@ local function build(body)
 	-- What it unfolds: a dark box with "You need" and "Zone"
 	frame.info = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 	frame.info:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", insets = { left = 2, right = 2, top = 2, bottom = 2 } })
-	frame.info:SetBackdropColor(0.24, 0.17, 0.10, 1)
 	frame.info.border = ns.Border.Add(frame.info)
-	frame.info.border:SetColor(0.55, 0.42, 0.22)
 	frame.info.border:SetThickness(2)
 	frame.info.text = frame.info:CreateFontString(nil, "ARTWORK")
 	frame.info.text:SetFont(font, 13, "")
 	frame.info.text:SetJustifyH("LEFT")
 	frame.info.text:SetSpacing(3)
-	frame.info.text:SetTextColor(0.97, 0.93, 0.85)
 	frame.info.text:SetPoint("TOPLEFT", 12, -10)
 
-	frame.action = button(frame, L.BANNER_UNTRACK, { 0.62, 0.13, 0.10 }, GOLD)
+	frame.action = button(frame, L.BANNER_UNTRACK)
 	frame.action:SetWidth(170)
-	frame.action.label:SetTextColor(1, 0.86, 0.45)
 	frame.action:SetScript("OnClick", Banner.Toggle)
 	frame.action:SetPoint("BOTTOM", 0, 16)
 	return frame
+end
+
+-- Paints the banner in the theme in use
+local function paint(frame)
+	local colors = ns.T().banner
+	frame:SetBackdropColor(colors.bg[1], colors.bg[2], colors.bg[3], 1)
+	frame.border:SetColor(unpack(colors.edge))
+	frame.heading:SetTextColor(unpack(colors.heading))
+	frame.title:SetTextColor(unpack(colors.title))
+	frame.more.label:SetTextColor(unpack(colors.link))
+	local link = colors.link
+	frame.more.line:SetColorTexture(link[1], link[2], link[3], 0.8)
+	local info = colors.info
+	frame.info:SetBackdropColor(info.bg[1], info.bg[2], info.bg[3], 1)
+	frame.info.border:SetColor(unpack(info.edge))
+	frame.info.text:SetTextColor(unpack(info.text))
+	local action = colors.action
+	frame.action:SetBackdropColor(action.bg[1], action.bg[2], action.bg[3], 1)
+	frame.action.border:SetColor(unpack(action.edge))
+	frame.action.label:SetTextColor(unpack(action.text))
 end
 
 -- Puts the banner for the quest in the list's body; returns it and its height
@@ -257,6 +262,7 @@ function Banner.Place(body, quest, width)
 		Banner.frame = build(body)
 	end
 	local frame = Banner.frame
+	paint(frame)
 	frame:SetWidth(width)
 	frame.title:SetWidth(width - 60)
 	frame.title:SetText(ns.Cards.Title(quest))
@@ -287,7 +293,7 @@ end
 -- What "More information" says (pure: tested): "You need" and the
 -- objectives, then "Zone" and its zone, each heading in gold
 function Banner.InfoText(quest, zone)
-	local gold = "|cffffd040%s|r"
+	local gold = "|cff" .. ns.T().banner.info.heading .. "%s|r"
 	local parts = {}
 	local lines = {}
 	for _, objective in ipairs(quest.objectives or {}) do

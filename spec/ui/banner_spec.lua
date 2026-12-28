@@ -7,6 +7,7 @@ local function load(watched, added, removed)
 		RemoveQuestWatch = function(id) table.insert(removed or {}, id); watched[id] = nil end,
 	} })
 	local ns = LoadAddonFile("Core/Init.lua")
+	LoadAddonFile("UI/Themes.lua", ns)
 	return LoadAddonFile("UI/Banner.lua", ns)
 end
 

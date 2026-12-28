@@ -1,0 +1,166 @@
+-- Quests Tracker: themes (#76).
+--
+-- Every color, texture and size the tracker draws comes from the theme in
+-- use (ns.T()), so a new look is data, not code. The Flat theme is the look
+-- of 1.0–1.2 (docs/design/*-flat.png); any other theme only gives what it
+-- changes and takes the rest from Flat (Themes.Register merges them).
+-- Switching theme (Themes.Set) tells every part that drew something with it
+-- (Themes.OnChange) to draw it again, with no /reload.
+
+local _, ns = ...
+local L = ns.L
+
+local Themes = {}
+ns.Themes = Themes
+
+ns.DEFAULTS.theme = "flat"
+
+local GOLD = { 0.86, 0.66, 0.26 }
+local TITLE_GOLD = { 1, 0.82, 0.25 }
+local CREAM = { 1, 0.96, 0.88 }
+local DARK_TEXT = { 0.25, 0.16, 0.06 }
+
+-- The Flat theme: every key a theme can give
+Themes.FLAT = {
+	name = "Flat",
+	-- the header: its box, the logo and the gear and details buttons
+	header = { bg = { 0.17, 0.11, 0.06, 0.95 }, edge = GOLD },
+	logo = { first = CREAM, second = TITLE_GOLD },
+	icon = TITLE_GOLD,
+	-- the square collapse buttons (header and section headers)
+	collapse = { bg = { 0.55, 0.11, 0.08, 1 }, edge = GOLD, glyph = CREAM },
+	-- the Edit Mode resize grips
+	grip = { normal = GOLD, active = { 1, 0.9, 0.5 } },
+	tabs = {
+		back = { 0.08, 0.06, 0.04, 0.9 },
+		selected = { 0.55, 0.95, 0.45 },
+		normal = { 1, 0.96, 0.88 },
+		bar = { 0.86, 0.66, 0.26, 0.8 },
+	},
+	section = { text = TITLE_GOLD },
+	-- the block of the quests ready to turn in: its header
+	ready = { bg = { 0.06, 0.13, 0.22, 0.92 }, edge = { 0.50, 0.78, 0.98 }, text = { 0.80, 0.91, 1 } },
+	card = {
+		-- background, title and text colors per difficulty (and for ready quests);
+		-- light: a light background (dark accents on it)
+		styles = {
+			impossible = { bg = { 0.42, 0.10, 0.07 }, title = { 1, 0.72, 0.62 }, text = CREAM },
+			verydifficult = { bg = { 0.63, 0.26, 0.07 }, title = { 1, 0.82, 0.62 }, text = CREAM },
+			difficult = { bg = { 0.88, 0.72, 0.22 }, title = { 0.17, 0.10, 0.03 }, text = DARK_TEXT, light = true },
+			standard = { bg = { 0.17, 0.33, 0.12 }, title = { 0.62, 0.95, 0.50 }, text = CREAM },
+			trivial = { bg = { 0.37, 0.35, 0.33 }, title = { 0.88, 0.88, 0.88 }, text = { 0.92, 0.92, 0.92 } },
+			ready = { bg = { 0.55, 0.78, 0.93 }, title = { 0.07, 0.15, 0.25 }, text = { 0.12, 0.22, 0.33 }, light = true },
+		},
+		-- the frame: green for dungeon quests, light for tracked ones, light green for both
+		frames = {
+			dungeon = { 0.25, 0.85, 0.40 },
+			tracked = { 1, 0.97, 0.90 },
+			trackedDungeon = { 0.65, 1, 0.70 },
+		},
+		edge = { 0.55, 0.5, 0.45 }, -- the frame of the rest
+	},
+	eye = {
+		fill = { 0.20, 0.15, 0.10 },
+		on = { 1, 0.82, 0.25 }, -- ring and glyph while tracked
+		ring = { 0.55, 0.45, 0.30 },
+		glyph = { 0.75, 0.70, 0.60 },
+	},
+	speaker = { speaking = { 1, 0.82, 0.25 }, speakingLight = { 0.62, 0.13, 0.10 } },
+	item = { back = { 0.08, 0.06, 0.04, 0.9 }, usable = GOLD, disabled = { 0.45, 0.43, 0.40 } },
+	pin = { normal = "pin", lit = "pin_hover" }, -- Bridge's own pin
+	banner = {
+		bg = { 0.97, 0.94, 0.87 },
+		edge = GOLD,
+		heading = { 0.55, 0.12, 0.08 },
+		title = { 0.20, 0.13, 0.06 },
+		link = { 0.55, 0.12, 0.08 },
+		info = { bg = { 0.24, 0.17, 0.10 }, edge = { 0.55, 0.42, 0.22 }, text = { 0.97, 0.93, 0.85 }, heading = "ffd040" },
+		action = { bg = { 0.62, 0.13, 0.10 }, edge = GOLD, text = { 1, 0.86, 0.45 } },
+	},
+}
+
+-- Pure helpers (tested) ------------------------------------------------------------
+
+local function isColor(value)
+	return type(value) == "table" and type(value[1]) == "number"
+end
+
+-- A theme with what over gives on top of base, deeply (a color is one value)
+function Themes.Merge(base, over)
+	local merged = {}
+	for key, value in pairs(base) do
+		merged[key] = value
+	end
+	for key, value in pairs(over or {}) do
+		if type(value) == "table" and not isColor(value) and type(base[key]) == "table" and not isColor(base[key]) then
+			merged[key] = Themes.Merge(base[key], value)
+		else
+			merged[key] = value
+		end
+	end
+	return merged
+end
+
+-- The list -------------------------------------------------------------------------
+
+local themes = { flat = Themes.FLAT }
+Themes.ORDER = { "flat" }
+
+-- Adds a theme: id, and what it changes from Flat
+function Themes.Register(id, theme)
+	if not themes[id] then
+		Themes.ORDER[#Themes.ORDER + 1] = id
+	end
+	themes[id] = id == "flat" and theme or Themes.Merge(Themes.FLAT, theme)
+end
+
+function Themes.Get(id)
+	return themes[id] or themes.flat
+end
+
+-- The theme in use
+function Themes.Current()
+	return Themes.Get(ns.db and ns.db.theme)
+end
+
+ns.T = Themes.Current
+
+-- Switching -----------------------------------------------------------------------
+
+local listeners, order = {}, {}
+
+-- fn() draws again what owner drew with the theme
+function Themes.OnChange(owner, fn)
+	if not listeners[owner] then
+		order[#order + 1] = owner
+	end
+	listeners[owner] = fn
+end
+
+function Themes.Set(id)
+	if not themes[id] then
+		return false
+	end
+	ns.db.theme = id
+	for _, owner in ipairs(order) do
+		local ok, err = pcall(listeners[owner])
+		if not ok then
+			geterrorhandler()(err)
+		end
+	end
+	return true
+end
+
+-- /qt theme [id]: the themes, or switch to one (until the options have it, #23)
+ns.RegisterCommand("theme", function(rest)
+	local id = (rest or ""):lower()
+	if id ~= "" then
+		if Themes.Set(id) then
+			ns.Print(L.THEME_SET:format(id))
+		else
+			ns.Print(L.THEME_UNKNOWN:format(id))
+		end
+		return
+	end
+	ns.Print(L.THEME_LIST:format(table.concat(Themes.ORDER, ", "), themes[ns.db.theme] and ns.db.theme or "flat"))
+end, "HELP_THEME")
