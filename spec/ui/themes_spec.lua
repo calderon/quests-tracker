@@ -61,4 +61,16 @@ describe("themes", function()
 		SlashCmdList.QUESTSTRACKER("theme nope")
 		assert.matches("nope", ChatLog()[3])
 	end)
+
+	it("have Textured: parchment cards in relief, with Flat's text colors", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeTextured.lua", ns)
+		local textured = ns.Themes.Get("textured")
+		assert.are.equal("textured/card_green", textured.card.styles.standard.texture)
+		assert.are.same(ns.Themes.FLAT.card.styles.standard.title, textured.card.styles.standard.title)
+		assert.are.equal("textured/frame_dungeon", textured.card.frameFiles.dungeon)
+		assert.are.equal("textured/button_round_active", textured.eye.textures.on)
+		assert.are.same(ns.Themes.FLAT.eye.on, textured.eye.on) -- the glyph's color stays
+		assert.is_nil(ns.Themes.FLAT.card.frameFiles) -- Flat is untouched
+	end)
 end)

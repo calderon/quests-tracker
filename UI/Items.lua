@@ -168,8 +168,17 @@ local function paint(button)
 	button.icon:SetDesaturated(not usable)
 	button.icon:SetAlpha(usable and 1 or 0.6)
 	local colors = ns.T().item
-	button.border:SetColor(unpack(usable and colors.usable or colors.disabled))
 	button.back:SetColorTexture(unpack(colors.back))
+	if colors.frame then -- a frame in relief: dimmed with the icon when disabled
+		button.border:SetShown(false)
+		button.frame:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\" .. colors.frame)
+		button.frame:SetDesaturated(not usable)
+		button.frame:Show()
+	else
+		button.frame:Hide()
+		button.border:SetShown(true)
+		button.border:SetColor(unpack(usable and colors.usable or colors.disabled))
+	end
 end
 
 local function newButton(card)
@@ -187,6 +196,8 @@ local function newButton(card)
 	button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	button.count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
 	button.count:SetPoint("BOTTOMRIGHT", -2, 2)
+	button.frame = button:CreateTexture(nil, "OVERLAY")
+	button.frame:SetAllPoints()
 	button.border = ns.Border.Add(button)
 	button.border:SetThickness(2)
 	button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
