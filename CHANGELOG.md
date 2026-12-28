@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0](https://github.com/calderon/quests-tracker/compare/v1.1.0...v1.2.0) (2026-12-28)
+
+
+### Features
+
+* add more information to the New quest banner ([ba46403](https://github.com/calderon/quests-tracker/commit/ba46403383ac2a59a18cbee9f2a84ce2d7f9d82e)), refs [#70](https://github.com/calderon/quests-tracker/issues/70)
+* show a banner right after accepting a quest ([aa49cf1](https://github.com/calderon/quests-tracker/commit/aa49cf1f4b68614538181f0365f27be1af169833)), refs [#69](https://github.com/calderon/quests-tracker/issues/69)
+* show how full the quest log is in the Log tab ([77e8a28](https://github.com/calderon/quests-tracker/commit/77e8a286642e193e341ee904935896088f19720b)), refs [#73](https://github.com/calderon/quests-tracker/issues/73)
+
 ## [1.1.0](https://github.com/calderon/quests-tracker/compare/v1.0.0...v1.1.0) (2026-12-28)
 
 
