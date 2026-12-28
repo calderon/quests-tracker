@@ -1,0 +1,20 @@
+# Changelog
+
+## 1.0.0 (2026-12-28)
+
+
+### Features
+
+* **tracker:** add a settings page ([f8dfded](https://github.com/calderon/quests-tracker/commit/f8dfdedd572da38f07ad948e1928be8119e69ad8)), refs [#22](https://github.com/calderon/quests-tracker/issues/22)
+* **tracker:** add the By level view and the tabs ([dd35f1f](https://github.com/calderon/quests-tracker/commit/dd35f1f5196fe532837cbd40008fddb28bcf8a94)), refs [#18](https://github.com/calderon/quests-tracker/issues/18)
+* **tracker:** add the By zone view ([517429d](https://github.com/calderon/quests-tracker/commit/517429d39502926da2ebe6a226928de3805a7064)), refs [#37](https://github.com/calderon/quests-tracker/issues/37)
+* **tracker:** choose whether tracked quests fade too ([1de802d](https://github.com/calderon/quests-tracker/commit/1de802da462a9f75bdaf06eba9dc472aad590f2b)), refs [#43](https://github.com/calderon/quests-tracker/issues/43)
+* **tracker:** click a quest to see its details ([1023576](https://github.com/calderon/quests-tracker/commit/1023576527b4d5430fe9fc4b7a278ca0ff0ff7de)), refs [#20](https://github.com/calderon/quests-tracker/issues/20)
+* **tracker:** color the borders of dungeon and tracked quests ([8bdb4d2](https://github.com/calderon/quests-tracker/commit/8bdb4d2067816ff228d346e3bfef2faa5eac7ded)), refs [#41](https://github.com/calderon/quests-tracker/issues/41)
+* **tracker:** fade the tracker when the mouse isn't over it ([a30a234](https://github.com/calderon/quests-tracker/commit/a30a2341b2287851487ac18d182c6e41c0ff1d94)), refs [#33](https://github.com/calderon/quests-tracker/issues/33)
+* **tracker:** group the quests into tracked, your zone and the rest ([d3fb4bc](https://github.com/calderon/quests-tracker/commit/d3fb4bcf516078d5e0672e4945152a776567bc32)), refs [#17](https://github.com/calderon/quests-tracker/issues/17)
+* **tracker:** place and resize the tracker in Edit Mode ([e05cf33](https://github.com/calderon/quests-tracker/commit/e05cf3375a05bc03675d609605a193cdda478da1)), refs [#30](https://github.com/calderon/quests-tracker/issues/30)
+* **tracker:** replace the game's quest tracker ([8ca3c7c](https://github.com/calderon/quests-tracker/commit/8ca3c7c604b1b0d1e7323b2b4b07f84b1754e2f5)), refs [#21](https://github.com/calderon/quests-tracker/issues/21)
+* **tracker:** scroll a long list and drag its height ([5d7d77a](https://github.com/calderon/quests-tracker/commit/5d7d77aac94b51197bc377d7fcb210bfea1da9f7)), refs [#19](https://github.com/calderon/quests-tracker/issues/19)
+* **tracker:** show every quest of the log as a card ([c76fa73](https://github.com/calderon/quests-tracker/commit/c76fa732acc3e1ecb0ba18efb758418f8129627c)), refs [#16](https://github.com/calderon/quests-tracker/issues/16)
+* **tracker:** show the tracker window with its header ([ebb35c5](https://github.com/calderon/quests-tracker/commit/ebb35c59ff78b3afb4064b644c86adadf16d3034)), refs [#15](https://github.com/calderon/quests-tracker/issues/15)
