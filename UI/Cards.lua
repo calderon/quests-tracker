@@ -359,10 +359,18 @@ function Cards.ShowRows(rows)
 	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
 	local y = inset
-	local cards, sections = 0, 0
+	local cards, sections, banner = 0, 0, false
 	for _, row in ipairs(rows) do
 		local item
-		if row.quest then
+		if row.banner then -- the New quest banner (UI/Banner.lua)
+			local height
+			item, height = ns.Banner.Place(body, row.banner, width)
+			item:ClearAllPoints()
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
+			item.top, item.bottom = y, y + height
+			y = y + height + Cards.GAP
+			banner = true
+		elseif row.quest then
 			cards = cards + 1
 			item = pool[cards] or newCard(body)
 			pool[cards] = item
@@ -386,6 +394,9 @@ function Cards.ShowRows(rows)
 	end
 	for i = cards + 1, #pool do
 		pool[i]:Hide()
+	end
+	if not banner and ns.Banner then
+		ns.Banner.HideFrame()
 	end
 	for i = sections + 1, #headers do
 		headers[i]:Hide()
