@@ -269,23 +269,21 @@ function Cards.Show(list)
 	if not body then
 		return
 	end
-	local width = body:GetWidth()
-	if width <= 0 then
-		width = ns.Tracker.WIDTH
-	end
-	local y = 0
+	local width, inset = ns.Tracker.WIDTH, ns.Tracker.INSET
+	local y = inset
 	for i, quest in ipairs(list) do
 		local card = pool[i] or newCard(body)
 		pool[i] = card
 		card:ClearAllPoints()
-		card:SetPoint("TOPLEFT", body, "TOPLEFT", 0, -y)
+		card:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
 		y = y + fill(card, quest, width) + Cards.GAP
 		card:Show()
 	end
 	for i = #list + 1, #pool do
 		pool[i]:Hide()
 	end
-	body:SetHeight(math.max(y, 1))
+	body:SetHeight(math.max(y - Cards.GAP + inset, 1))
+	ns.Tracker.Layout()
 end
 
 ns.Quests.OnChange("Cards", function(quests)

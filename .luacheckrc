@@ -50,5 +50,5 @@ read_globals = {
 	-- Functions
 	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "UnitQuestTrivialLevelRange",
 	-- Frames and UI
-	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames",
+	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames", "GetCursorPosition",
 }

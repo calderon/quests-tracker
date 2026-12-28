@@ -15,6 +15,7 @@ local EN = {
 	VERSION = "version %s",
 	-- The tracker
 	TRACKER_SETTINGS = "Settings",
+	TRACKER_RESIZE = "Drag to make the list taller or shorter",
 
 	-- Quest cards
 	CARD_READY = "Ready to turn in",
