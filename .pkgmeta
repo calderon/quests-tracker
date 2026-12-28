@@ -1,0 +1,25 @@
+# BigWigs Packager: how the release zip is built (QuestsTracker-vX.Y.Z.zip with QuestsTracker/ inside)
+package-as: QuestsTracker
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# Development files: not part of the addon
+ignore:
+  - CLAUDE.md
+  - .claude
+  - .github
+  - .husky
+  - .gitignore
+  - .gitmessage
+  - .luacheckrc
+  - .nvmrc
+  - .pkgmeta
+  - .release-please-manifest.json
+  - commitlint.config.mjs
+  - node_modules
+  - package.json
+  - package-lock.json
+  - release-please-config.json
+  - scripts
