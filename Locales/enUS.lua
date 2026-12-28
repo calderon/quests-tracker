@@ -11,6 +11,7 @@ local EN = {
 	HELP_TITLE = "commands (/queststracker or /qt):",
 	HELP_HELP = "this list",
 	HELP_VERSION = "show the version",
+	HELP_SETTINGS = "open the settings (also /qt alone)",
 	HELP_QUESTS = "list the quests as the tracker reads them (to check it)",
 	VERSION = "version %s",
 	-- The tracker
@@ -30,6 +31,14 @@ local EN = {
 	CARD_ABANDON_CONFIRM = "Abandon \"%s\"?",
 	CANCEL = "Cancel",
 	CLOSE = "Close",
+
+	-- Settings
+	SETTINGS_ABOUT = "Move and resize the tracker in the game's Edit Mode.",
+	SETTINGS_HIDE_GAME_TRACKER = "Hide the game's quest tracker",
+	SETTINGS_FADE = "Fade when the mouse isn't over it (the quests you track stay visible)",
+	SETTINGS_FADE_ALPHA = "Opacity when faded",
+	SETTINGS_SCALE = "Scale",
+	SETTINGS_AFTER_COMBAT = "the settings will open when combat ends.",
 
 	-- The other trackers
 	QUESTIE_NOTICE = "Questie's quest tracker is on too, so you see two trackers. To keep only this one, untick \"Enable Tracker\" in Questie's options (Questie reloads the interface).",

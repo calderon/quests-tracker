@@ -33,7 +33,7 @@ local function load(lib)
 	ns.Tracker.frame = {
 		GetLeft = function() return 1500 end, GetRight = function() return 1800 end,
 		GetTop = function() return 900 end, GetBottom = function() return 400 end,
-		ClearAllPoints = function() end, SetPoint = function() end,
+		ClearAllPoints = function() end, SetPoint = function() end, GetScale = function() return 1 end,
 	}
 	StubGlobals({ UIParent = { GetWidth = function() return 1920 end, GetHeight = function() return 1080 end } })
 	ns.Tracker.SetLayout = function(entry) ns.applied = entry end

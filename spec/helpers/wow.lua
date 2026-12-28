@@ -161,6 +161,7 @@ function ResetWoW()
 	Enum, C_PlayerInfo, QuestDifficultyColors, GetQuestDifficultyColor = nil, nil, nil, nil
 	LibStub, CopyTable, UIParent = nil, nil, nil
 	ObjectiveTrackerFrame, InCombatLockdown, Questie, QuestieLoader = nil, nil, nil, nil
+	Settings = nil
 	QuestsTrackerDB, QuestsTrackerCharDB = nil, nil
 end
 

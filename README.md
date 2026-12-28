@@ -13,9 +13,12 @@ A quest tracker for World of Warcraft that replaces the usual quest tracker and 
 - **Replaces the game's tracker**: the game's own quest tracker is hidden while Quests Tracker is on. If Questie's tracker is on too, Quests Tracker leaves it alone and, at login, offers to open Questie's options right at the option that turns it off.
 - **Quest cards**: every quest of your log as a card, colored by how hard it is for you (red, orange, yellow, green or gray, as the game's quest log). Dungeon quests show **M** after their level and a golden frame. Each card lists its objectives, or "Ready to turn in" once complete. The **eye** tracks or stops tracking the quest; the **X** abandons it, after asking.
 
+- **Settings**: click the gear (or type `/qt`) to hide or show the game's tracker, turn fading on or off and choose how faded it gets, and change the tracker's scale.
+
 ## Commands
 
-- `/qt` or `/queststracker`: show the version
+- `/qt` or `/queststracker`: open the settings
+- `/qt version`: show the version
 - `/qt help`: list the commands
 - `/qt quests`: list your quests as the tracker reads them (to check it)
 
@@ -40,9 +43,12 @@ Un seguimiento de misiones para World of Warcraft que sustituye al seguimiento h
 - **Sustituye al seguimiento del juego**: el seguimiento de misiones del juego se oculta mientras Quests Tracker está activado. Si el rastreador de Questie también lo está, Quests Tracker no lo toca y, al entrar, se ofrece a abrir las opciones de Questie justo en la que lo desactiva.
 - **Tarjetas de misión**: cada misión de tu registro en una tarjeta, del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego). Las de mazmorra llevan **M** tras el nivel y un marco dorado. Cada tarjeta lista sus objetivos, o «Lista para entregar» al completarla. El **ojo** sigue o deja de seguir la misión; la **X** la abandona, tras preguntar.
 
+- **Opciones**: pulsa el engranaje (o escribe `/qt`) para ocultar o mostrar el seguimiento del juego, activar o quitar el disipado y elegir cuánto se disipa, y cambiar la escala del seguimiento.
+
 ## Comandos
 
-- `/qt` o `/queststracker`: muestra la versión
+- `/qt` o `/queststracker`: abre las opciones
+- `/qt version`: muestra la versión
 - `/qt help`: lista los comandos
 - `/qt quests`: lista tus misiones tal como las lee el seguimiento (para comprobarlo)
 
