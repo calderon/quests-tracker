@@ -56,6 +56,17 @@ describe("list size and scroll", function()
 		assert.are.equal(0, T.ClampScroll(80, 300, 500)) -- everything fits: no scroll
 	end)
 
+	it("fades out what is near an edge with more past it", function()
+		local T = load().Tracker
+		-- a list from y = 600 (top) to y = 100 (bottom), fading in a 40 px band
+		assert.are.equal(1, T.EdgeFade(350, 600, 100, true, true, 40)) -- the middle
+		assert.are.equal(0.5, T.EdgeFade(120, 600, 100, false, true, 40)) -- halfway into the bottom band
+		assert.are.equal(0, T.EdgeFade(95, 600, 100, false, true, 40)) -- past the bottom
+		assert.are.equal(1, T.EdgeFade(120, 600, 100, false, false, 40)) -- nothing more below: no fading
+		assert.are.equal(0.25, T.EdgeFade(590, 600, 100, true, false, 40)) -- the top band, scrolled down
+		assert.are.equal(1, T.EdgeFade(590, 600, 100, false, true, 40)) -- at the top: no fading there
+	end)
+
 	it("keeps the list's height between the minimum and the room on screen", function()
 		local T = load().Tracker
 		assert.are.equal(T.MIN_HEIGHT, T.ClampHeight(10, 700))
