@@ -7,6 +7,10 @@
 -- It closes by itself after Banner.SHOW_FOR seconds, leaving the quest as it
 -- is. Quests accepted in a row wait their turn, one banner at a time. It
 -- never fades with the tracker: it is there to be seen.
+-- "More information" (#70) unfolds what the quest needs (its objectives) and
+-- its zone: the quest log's header, and for a dungeon quest also where its
+-- entrance is ("Gnomeregan, Dun Morogh", the entrance from MapScout). While
+-- unfolded it doesn't close by itself; folded again, its 30 seconds start over.
 -- The banner is the first row of the list (UI/Views.lua, UI/Cards.lua), so it
 -- scrolls and fades out at the edges like the cards. Flat style; its
 -- textured look comes with the theme (1.3).
@@ -28,6 +32,7 @@ local INK = { 0.20, 0.13, 0.06 }
 -- The queue ------------------------------------------------------------------------
 
 local queue = {} -- { id, auto (the game tracked it on accepting it) } waiting, the first one on show
+local unfolded = false -- "More information" open on the banner on show
 local shownAt = 0 -- a number per banner shown, so an old timer closes nothing
 
 local function refresh()
@@ -50,10 +55,39 @@ local function startTimer()
 	shownAt = shownAt + 1
 	local mine = shownAt
 	C_Timer.After(Banner.SHOW_FOR, function()
-		if mine == shownAt and queue[1] then
+		if mine == shownAt and queue[1] and not unfolded then
 			Banner.Close() -- the quest stays as it is
 		end
 	end)
+end
+
+-- More / Less information
+function Banner.SetUnfolded(open)
+	unfolded = open == true
+	if not unfolded and queue[1] then
+		startTimer() -- folded again: its time starts over
+	end
+	refresh()
+end
+
+function Banner.IsUnfolded()
+	return unfolded
+end
+
+-- The quest's zone for the banner (pure but for the entrance: tested): the log's
+-- header, and for a dungeon quest where its entrance is, "Gnomeregan, Dun Morogh"
+function Banner.ZoneText(quest)
+	local zone = quest.zone
+	if not zone then
+		return nil
+	end
+	local entrance = quest.dungeon and ns.Route and ns.Route.EntranceOf(zone)
+	local map = rawget(_G, "C_Map")
+	local info = entrance and map and map.GetMapInfo and map.GetMapInfo(entrance.mapID)
+	if info and info.name and info.name ~= zone then
+		return zone .. ", " .. info.name
+	end
+	return zone
 end
 
 -- A quest was accepted: its banner, now or after the ones waiting
@@ -81,6 +115,7 @@ function Banner.Close()
 		return
 	end
 	table.remove(queue, 1)
+	unfolded = false
 	if queue[1] then
 		startTimer()
 	else
@@ -179,6 +214,35 @@ local function build(body)
 	frame.title:SetJustifyH("CENTER")
 	frame.title:SetPoint("TOP", frame.heading, "BOTTOM", 0, -10)
 
+	-- "More information": a link under the title
+	frame.more = CreateFrame("Button", nil, frame)
+	frame.more:SetHeight(20)
+	frame.more.label = frame.more:CreateFontString(nil, "ARTWORK")
+	frame.more.label:SetFont(font, 13, "")
+	frame.more.label:SetTextColor(RED[1], RED[2], RED[3])
+	frame.more.label:SetPoint("CENTER")
+	frame.more.line = frame.more:CreateTexture(nil, "ARTWORK")
+	frame.more.line:SetColorTexture(RED[1], RED[2], RED[3], 0.8)
+	frame.more.line:SetHeight(1)
+	frame.more.line:SetPoint("TOPLEFT", frame.more.label, "BOTTOMLEFT", 0, -1)
+	frame.more.line:SetPoint("TOPRIGHT", frame.more.label, "BOTTOMRIGHT", 0, -1)
+	frame.more:SetScript("OnClick", function()
+		Banner.SetUnfolded(not unfolded)
+	end)
+	-- What it unfolds: a dark box with "You need" and "Zone"
+	frame.info = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+	frame.info:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+	frame.info:SetBackdropColor(0.24, 0.17, 0.10, 1)
+	frame.info.border = ns.Border.Add(frame.info)
+	frame.info.border:SetColor(0.55, 0.42, 0.22)
+	frame.info.border:SetThickness(2)
+	frame.info.text = frame.info:CreateFontString(nil, "ARTWORK")
+	frame.info.text:SetFont(font, 13, "")
+	frame.info.text:SetJustifyH("LEFT")
+	frame.info.text:SetSpacing(3)
+	frame.info.text:SetTextColor(0.97, 0.93, 0.85)
+	frame.info.text:SetPoint("TOPLEFT", 12, -10)
+
 	frame.action = button(frame, L.BANNER_UNTRACK, { 0.62, 0.13, 0.10 }, GOLD)
 	frame.action:SetWidth(170)
 	frame.action.label:SetTextColor(1, 0.86, 0.45)
@@ -197,10 +261,48 @@ function Banner.Place(body, quest, width)
 	frame.title:SetWidth(width - 60)
 	frame.title:SetText(ns.Cards.Title(quest))
 	frame.action.label:SetText(quest.tracked and L.BANNER_UNTRACK or L.BANNER_TRACK)
-	local height = 16 + frame.heading:GetStringHeight() + 10 + frame.title:GetStringHeight() + 18 + 32 + 16
+	local y = 16 + frame.heading:GetStringHeight() + 10 + frame.title:GetStringHeight() + 10
+	frame.more.label:SetText(unfolded and L.BANNER_LESS or L.BANNER_MORE)
+	frame.more:SetWidth(frame.more.label:GetStringWidth() + 8)
+	frame.more:ClearAllPoints()
+	frame.more:SetPoint("TOP", frame, "TOP", 0, -y)
+	y = y + 20 + 10
+	frame.info:SetShown(unfolded)
+	if unfolded then
+		frame.info.text:SetWidth(width - 60)
+		frame.info.text:SetText(Banner.InfoText(quest, Banner.ZoneText(quest)))
+		local infoHeight = frame.info.text:GetStringHeight() + 20
+		frame.info:ClearAllPoints()
+		frame.info:SetPoint("TOPLEFT", frame, "TOPLEFT", 18, -y)
+		frame.info:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -18, -y)
+		frame.info:SetHeight(infoHeight)
+		y = y + infoHeight + 12
+	end
+	local height = y + 32 + 16
 	frame:SetHeight(height)
 	frame:Show()
 	return frame, height
+end
+
+-- What "More information" says (pure: tested): "You need" and the
+-- objectives, then "Zone" and its zone, each heading in gold
+function Banner.InfoText(quest, zone)
+	local gold = "|cffffd040%s|r"
+	local parts = {}
+	local lines = {}
+	for _, objective in ipairs(quest.objectives or {}) do
+		lines[#lines + 1] = objective.text
+	end
+	if #lines > 0 then
+		parts[#parts + 1] = gold:format(L.BANNER_NEEDS) .. "\n" .. table.concat(lines, "\n")
+	end
+	if zone then
+		parts[#parts + 1] = gold:format(L.BANNER_ZONE) .. "\n" .. zone
+	end
+	if #parts == 0 then
+		return L.BANNER_NOTHING
+	end
+	return table.concat(parts, "\n\n")
 end
 
 function Banner.HideFrame()

@@ -100,3 +100,44 @@ describe("New quest banner", function()
 		assert.is_nil(B_.Current())
 	end)
 end)
+
+describe("New quest banner, more information", function()
+	before_each(ResetWoW)
+
+	it("says what the quest needs and its zone", function()
+		local B_ = load({}, {}).Banner
+		local quest = { objectives = { { text = "Planos de la plataforma: 0/1" }, { text = "Caja fuerte: 0/1" } } }
+		assert.are.equal("|cffffd040You need|r\nPlanos de la plataforma: 0/1\nCaja fuerte: 0/1\n\n|cffffd040Zone|r\nGnomeregan, Dun Morogh",
+			B_.InfoText(quest, "Gnomeregan, Dun Morogh"))
+		assert.are.equal("Nothing more known yet.", B_.InfoText({ objectives = {} }, nil))
+	end)
+
+	it("gives a dungeon quest's zone with where its entrance is", function()
+		local ns = load({}, {})
+		ns.Route = { EntranceOf = function(name) return name == "Gnomeregan" and { mapID = 1426 } or nil end }
+		StubGlobals({ C_Map = { GetMapInfo = function(id) return id == 1426 and { name = "Dun Morogh" } or nil end } })
+		assert.are.equal("Gnomeregan, Dun Morogh", ns.Banner.ZoneText({ zone = "Gnomeregan", dungeon = true }))
+		assert.are.equal("Los Baldíos", ns.Banner.ZoneText({ zone = "Los Baldíos" }))
+		assert.are.equal("Horado", ns.Banner.ZoneText({ zone = "Horado", dungeon = true })) -- entrance unknown
+	end)
+
+	it("doesn't close by itself while unfolded; folded again, its time starts over", function()
+		local B_ = load({}, {}).Banner
+		B_.Add(1131)
+		B_.SetUnfolded(true)
+		RunTimers() -- the 30 seconds come
+		assert.are.equal(1131, B_.Current())
+		B_.SetUnfolded(false)
+		RunTimers()
+		assert.is_nil(B_.Current())
+	end)
+
+	it("starts folded for the next quest", function()
+		local B_ = load({}, {}).Banner
+		B_.Add(1131)
+		B_.Add(2841)
+		B_.SetUnfolded(true)
+		B_.Close()
+		assert.is_false(B_.IsUnfolded())
+	end)
+end)
