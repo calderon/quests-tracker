@@ -13,6 +13,9 @@ local EN = {
 	HELP_VERSION = "show the version",
 	HELP_QUESTS = "list the quests as the tracker reads them (to check it)",
 	VERSION = "version %s",
+	-- The tracker
+	TRACKER_SETTINGS = "Settings",
+
 	UNKNOWN_COMMAND = "unknown command \"%s\". Type /qt help for the list.",
 }
 
