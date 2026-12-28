@@ -46,7 +46,8 @@ local EN = {
 	-- Settings
 	SETTINGS_ABOUT = "Move and resize the tracker in the game's Edit Mode.",
 	SETTINGS_HIDE_GAME_TRACKER = "Hide the game's quest tracker",
-	SETTINGS_FADE = "Fade when the mouse isn't over it (the quests you track stay visible)",
+	SETTINGS_FADE = "Fade when the mouse isn't over it",
+	SETTINGS_FADE_TRACKED = "Fade the quests you track too",
 	SETTINGS_FADE_ALPHA = "Opacity when faded",
 	SETTINGS_SCALE = "Scale",
 	SETTINGS_AFTER_COMBAT = "the settings will open when combat ends.",
