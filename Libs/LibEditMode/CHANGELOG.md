@@ -1,0 +1,64 @@
+- Bump version
+- Add scroll support for extension too
+- Fix alpha workflow never triggering
+- Add RefreshSystemSettings method
+- Ignore invalid frames from the magnetic frames event
+- Tighten argument validation
+- Document the name argument in the AddFrame header
+- Remove the luacheck exclude for the removed tests
+- Keep the coordinates on screen
+- Detect created layouts by name
+- Don't move frames from the coordinate inputs during combat
+- Compare default positions at the frame's precision
+- Add TOC category
+- Remove remnant
+- Make the frame dialog scrollable
+- Don't cache layouts from the EDIT_MODE_LAYOUTS_UPDATED payload
+- Reuse the layout snapshot when the active layout is renamed
+- Reuse layout snapshots (#99)
+- Mention SetRoundLayoutToNearestPixel for pixel alignment
+- Round frame positions to a configurable precision
+- Clarify when clearing the selected system taints
+- Remove the "tests"
+- Add validation
+- Pad selection edges when snapping
+- Clarify why the dialogs skip their layout on show
+- Fix broken doc links and system setting descriptions
+- Document that toggling a setting replaces its disabled callback
+- Share the open dialog check between frame setting refreshes
+- Refresh widget state when enabling or disabling system settings
+- Document that toggling frame settings no longer refreshes values
+- Clear edit box focus when selecting the same frame again
+- Simplify selecting a frame on mouse-down
+- Document the optional settings argument for RefreshFrameSettings
+- Skip unnecessary layout updates for targeted setting refreshes
+- Error on invalid settings passed to RefreshFrameSettings
+- Skip the duplicate layout when opening dialogs (#105)
+- Refresh widget state when enabling or disabling frame settings (#103)
+- Skip unnecessary layout updates for checkboxes and color pickers (#104)
+- Allow refreshing specific frame settings (#101)
+- Keep the dialog open when selecting the same frame (#102)
+- Skip unnecessary layout updates for dropdowns and expanders (#100)
+- Use a custom changelog file when releasing
+- Keep slider inputs inside the dialog (#98)
+- Skip unnecessary layout updates when moving sliders (#97)
+- Skip the dialog rebuild when moving a frame (#96)
+- Update Interface version (#94)
+- Reuse the existing selection when a frame is added again
+- Remove redundant layout cache checks
+- Only call the expander setter on user interaction
+- Restore keyboard propagation when entering combat
+- Clean up layout name lookup and handle non-number keys
+- Don't silently swallow errors from dropdown generators
+- Don't show the dialog on layout changes outside of Edit Mode
+- Pass fromReset to setters when resetting
+- Fix slider throwing errors when min/max is missing
+- Make upgradability actually work
+- Add note about limitations
+- Let other addons and library copies snap to each other
+- Lint cleanup
+- Reuse Blizzard's magnetism lookup for snapping
+- Remove guard so snap lines work on classic too
+- Fix lint error
+- Add grid and frame snapping in Edit Mode (#93)
+- Use atlases that are available everywhere (#92)

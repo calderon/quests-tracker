@@ -16,9 +16,13 @@
 ## SavedVariables: QuestsTrackerDB
 ## SavedVariablesPerCharacter: QuestsTrackerCharDB
 
+Libs/LibEditMode/LibStub/LibStub.lua
+Libs/LibEditMode/embed.xml
+
 Locales/enUS.lua
 Locales/esES.lua
 Core/Init.lua
 Core/Quests.lua
 UI/Tracker.lua
 UI/Cards.lua
+UI/EditMode.lua

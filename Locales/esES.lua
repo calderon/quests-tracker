@@ -20,7 +20,11 @@ L.UNKNOWN_COMMAND = "no conozco el comando «%s». Escribe /qt help para ver la 
 
 -- El seguimiento
 L.TRACKER_SETTINGS = "Opciones"
-L.TRACKER_RESIZE = "Arrastra para hacer la lista más alta o más baja"
+L.EDIT_WIDTH = "Ancho"
+L.EDIT_LIST_HEIGHT = "Alto de la lista"
+L.EDIT_GRIP_WIDTH = "Arrastra para hacerlo más ancho o más estrecho"
+L.EDIT_GRIP_HEIGHT = "Arrastra para hacer la lista más alta o más baja"
+L.EDIT_GRIP_SIZE = "Arrastra para cambiar su ancho y su alto"
 
 -- Tarjetas de misión
 L.CARD_READY = "Lista para entregar"
