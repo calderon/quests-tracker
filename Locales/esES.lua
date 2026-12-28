@@ -14,5 +14,6 @@ local L = ns.L
 L.HELP_TITLE = "comandos (/queststracker o /qt):"
 L.HELP_HELP = "esta lista"
 L.HELP_VERSION = "muestra la versión"
+L.HELP_QUESTS = "lista las misiones tal como las lee el seguimiento (para comprobarlo)"
 L.VERSION = "versión %s"
 L.UNKNOWN_COMMAND = "no conozco el comando «%s». Escribe /qt help para ver la lista."
