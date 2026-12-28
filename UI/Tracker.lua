@@ -218,6 +218,51 @@ local function gearButton(parent)
 	return gear
 end
 
+-- The details button (#59): lines while the cards show their details, arrows
+-- pointing inwards while they're hidden. Saved per character (hideDetails).
+ns.CHAR_DEFAULTS.hideDetails = false
+
+local function paintDetails(button)
+	local hidden = ns.charDB and ns.charDB.hideDetails
+	button.glyph:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\" .. (hidden and "nodetails" or "details"))
+end
+
+function Tracker.SetDetailsHidden(hidden)
+	ns.charDB.hideDetails = hidden == true
+	if Tracker.details then
+		paintDetails(Tracker.details)
+	end
+	if ns.Cards then
+		ns.Cards.Redraw()
+	end
+end
+
+local function detailsButton(parent)
+	local button = CreateFrame("Button", nil, parent)
+	button:SetSize(24, 24)
+	button.glyph = button:CreateTexture(nil, "ARTWORK")
+	button.glyph:SetAllPoints()
+	button.glyph:SetVertexColor(unpack(TITLE_GOLD))
+	local glow = button:CreateTexture(nil, "HIGHLIGHT")
+	glow:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\circle")
+	glow:SetAllPoints()
+	glow:SetVertexColor(1, 1, 1, 0.12)
+	button:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+		GameTooltip:SetText(ns.charDB.hideDetails and L.DETAILS_SHOW or L.DETAILS_HIDE)
+		GameTooltip:Show()
+	end)
+	button:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	button:SetScript("OnClick", function(self)
+		Tracker.SetDetailsHidden(not ns.charDB.hideDetails)
+		self:GetScript("OnEnter")(self) -- the tooltip says the new action
+	end)
+	paintDetails(button)
+	return button
+end
+
 -- The window ---------------------------------------------------------------------
 
 function Tracker.SetCollapsed(collapsed)
@@ -537,7 +582,10 @@ local function create()
 
 	logo(header):SetPoint("LEFT", collapse, "RIGHT", 10, 0)
 
-	gearButton(header):SetPoint("RIGHT", -10, 0)
+	local gear = gearButton(header)
+	gear:SetPoint("RIGHT", -10, 0)
+	Tracker.details = detailsButton(header)
+	Tracker.details:SetPoint("RIGHT", gear, "LEFT", -8, 0)
 
 	-- The list: a scroll frame (it clips what doesn't fit) a little wider than
 	-- the header, so the cards' frames have room; its child, the body, is

@@ -15,6 +15,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 * **Every quest as a card**: colored by how hard it is for you (red, orange, yellow, green or grey, as the game's quest log), with `[level] Name`, its objectives (done ones dimmed) or *Ready to turn in*.
 * **Quests ready to turn in, apart**: they leave their sections and gather at the top in a folded block, *N quests ready to turn in*. Unfold it to see them all, in light blue.
 * **See at a glance what each quest is**: dungeon quests show **M** after their level and a green border; the quests you track, a light one; a tracked dungeon quest, a light green one.
+* **Show or hide the details**: the button next to the gear turns every card into a single row (name, speaker and eye), to fit more quests; click it again to see their objectives.
 * **Three views**, in tabs:
   * **Log**: the quests you track first, then *In your zone* and *Rest of the world*.
   * **By level**: the quests you track first, then all the rest by level.
@@ -49,6 +50,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 |---|---|---|
 | Fold the tracker to its header, or unfold it | Click **−** / **+** in the header | Same |
 | Change the view | Click **Log**, **By level** or **By zone** | Same |
+| Show or hide the quests' details | Click the **lines** next to the gear | Same |
 | Fold a section or a zone | Click its heading | Same |
 | See the quests ready to turn in | Click *N quests ready to turn in* | Same |
 | See more quests | **Mouse wheel** over the list | Scroll with the trackpad or mouse |
@@ -97,7 +99,7 @@ Quests Tracker works on its own, and it gets better with these addons:
 
 ### 🧩 For developers
 
-* **Saved data**: `World of Warcraft/<your version>/WTF/Account/<ACCOUNT>/SavedVariables/QuestsTracker.lua` (options, and the place and size of each Edit Mode layout) and `…/WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables/QuestsTracker.lua` (folded tracker, sections and chosen view). The game writes them when you reload (`/reload`) or log out.
+* **Saved data**: `World of Warcraft/<your version>/WTF/Account/<ACCOUNT>/SavedVariables/QuestsTracker.lua` (options, and the place and size of each Edit Mode layout) and `…/WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables/QuestsTracker.lua` (folded tracker, sections, chosen view and hidden details). The game writes them when you reload (`/reload`) or log out.
 * **License**: Quests Tracker is *All Rights Reserved*: its code may not be copied, modified or re-uploaded without permission.
 
 ---
@@ -133,6 +135,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 * **Cada misión en una tarjeta**: del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego), con `[nivel] Nombre`, sus objetivos (los hechos, atenuados) o *Lista para entregar*.
 * **Las listas para entregar, aparte**: salen de sus secciones y se juntan arriba en un bloque plegado, *N misiones listas para entregar*. Despliégalo para verlas todas, en azul claro.
 * **Qué es cada misión, de un vistazo**: las de mazmorra llevan **M** tras el nivel y un borde verde; las que sigues, uno claro; una de mazmorra que sigues, uno verde claro.
+* **Muestra u oculta los detalles**: el botón junto al engranaje deja cada tarjeta en una sola fila (nombre, altavoz y ojo), para que quepan más misiones; púlsalo otra vez para ver sus objetivos.
 * **Tres vistas**, en pestañas:
   * **Registro**: primero las que sigues, después *En tu zona* y *En el resto del mundo*.
   * **Por nivel**: primero las que sigues, después todas las demás por nivel.
@@ -167,6 +170,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 |---|---|---|
 | Plegar el seguimiento hasta su cabecera, o desplegarlo | Pulsa **−** / **+** en la cabecera | Igual |
 | Cambiar de vista | Pulsa **Registro**, **Por nivel** o **Por zona** | Igual |
+| Mostrar u ocultar los detalles de las misiones | Pulsa las **líneas** junto al engranaje | Igual |
 | Plegar una sección o una zona | Pulsa su encabezado | Igual |
 | Ver las misiones listas para entregar | Pulsa *N misiones listas para entregar* | Igual |
 | Ver más misiones | **Rueda del ratón** sobre la lista | Desliza con el trackpad o el ratón |
@@ -215,7 +219,7 @@ Quests Tracker funciona solo, y mejora con estos addons:
 
 ### 🧩 Para desarrolladores
 
-* **Datos guardados**: `World of Warcraft/<tu versión>/WTF/Account/<CUENTA>/SavedVariables/QuestsTracker.lua` (opciones, y el sitio y el tamaño de cada diseño del modo edición) y `…/WTF/Account/<CUENTA>/<reino>/<personaje>/SavedVariables/QuestsTracker.lua` (seguimiento plegado, secciones y vista elegida). El juego los escribe al recargar (`/reload`) o al salir.
+* **Datos guardados**: `World of Warcraft/<tu versión>/WTF/Account/<CUENTA>/SavedVariables/QuestsTracker.lua` (opciones, y el sitio y el tamaño de cada diseño del modo edición) y `…/WTF/Account/<CUENTA>/<reino>/<personaje>/SavedVariables/QuestsTracker.lua` (seguimiento plegado, secciones, vista elegida y detalles ocultos). El juego los escribe al recargar (`/reload`) o al salir.
 * **Licencia**: Quests Tracker es *All Rights Reserved* (todos los derechos reservados): su código no se puede copiar, modificar ni volver a subir sin permiso.
 
 ---

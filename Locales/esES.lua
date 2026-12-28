@@ -38,6 +38,8 @@ L.SECTION_REST = "En el resto del mundo"
 
 -- Tarjetas de misión
 L.CARD_READY = "Lista para entregar"
+L.DETAILS_HIDE = "Ocultar los detalles de las misiones"
+L.DETAILS_SHOW = "Mostrar los detalles de las misiones"
 L.READY_ONE = "1 misión lista para entregar"
 L.READY_MANY = "%d misiones listas para entregar"
 L.CARD_FAILED = "Fallida"

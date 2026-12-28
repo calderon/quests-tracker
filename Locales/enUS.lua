@@ -33,6 +33,8 @@ local EN = {
 
 	-- Quest cards
 	CARD_READY = "Ready to turn in",
+	DETAILS_HIDE = "Hide the quests' details",
+	DETAILS_SHOW = "Show the quests' details",
 	READY_ONE = "1 quest ready to turn in",
 	READY_MANY = "%d quests ready to turn in",
 	CARD_FAILED = "Failed",

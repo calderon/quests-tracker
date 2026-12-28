@@ -5,6 +5,8 @@
 -- "Ready to turn in" once complete, and the eye (track / untrack, lit while
 -- tracked). Abandoning is done from the quest's details (a click on the card).
 -- With Spoken Quests, a speaker on the right of the title (UI/Speaker.lua).
+-- With the details hidden (the header's button, #59), a card is one row: the
+-- title, the speaker and the eye side by side, with no objectives.
 -- Cards.ShowRows(rows) stacks cards and section headers in the tracker's
 -- body; the views (UI/Views.lua) decide which quests, in what order.
 
@@ -161,7 +163,6 @@ local function newCard(parent)
 	card.font = font
 
 	card.eye = roundButton(card, "eye")
-	card.eye:SetPoint("BOTTOMRIGHT", -10, 8)
 	card.eye.fill:SetVertexColor(0.20, 0.15, 0.10)
 	card.eye:SetScript("OnClick", function(self)
 		toggleTrack(self:GetParent().quest.id)
@@ -193,16 +194,38 @@ local function fill(card, quest, width, ready)
 	card.border:SetColor(unpack(frameColor or EDGE))
 	card.border:SetThickness(frameColor and 3 or 2)
 
+	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
-	if speaker then
-		card.speaker:ClearAllPoints()
-		card.speaker:SetPoint("TOPRIGHT", -10, -8)
-	end
-	card.title:SetWidth(width - PAD * 2 - (speaker and ns.Speaker.SIZE + 4 or 0))
+	local room = (speaker and ns.Speaker.SIZE + 4 or 0) + (compact and BUTTON + 6 or 0)
+	card.title:SetWidth(width - PAD * 2 - room)
 	card.title:SetText(Cards.Title(quest))
 	card.title:SetTextColor(unpack(style.title))
 	local y = 10 + card.title:GetStringHeight() + 6
 
+	local tracked = quest.tracked
+	card.eye.ring:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.55, 0.45, 0.30 }))
+	card.eye.glyph:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.75, 0.70, 0.60 }))
+	card.eye:ClearAllPoints()
+
+	if compact then
+		for _, line in ipairs(card.lines) do
+			line:Hide()
+		end
+		local height = math.max(y + 4, BUTTON + 14)
+		card.eye:SetPoint("RIGHT", card, "TOPRIGHT", -8, -height / 2)
+		if speaker then
+			card.speaker:ClearAllPoints()
+			card.speaker:SetPoint("RIGHT", card.eye, "LEFT", -6, 0)
+		end
+		card:SetHeight(height)
+		return height
+	end
+
+	card.eye:SetPoint("BOTTOMRIGHT", -10, 8)
+	if speaker then
+		card.speaker:ClearAllPoints()
+		card.speaker:SetPoint("TOPRIGHT", -10, -8)
+	end
 	local lines = Cards.Lines(quest, ready)
 	for i, item in ipairs(lines) do
 		local line = lineAt(card, i)
@@ -217,10 +240,6 @@ local function fill(card, quest, width, ready)
 	for i = #lines + 1, #card.lines do
 		card.lines[i]:Hide()
 	end
-
-	local tracked = quest.tracked
-	card.eye.ring:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.55, 0.45, 0.30 }))
-	card.eye.glyph:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.75, 0.70, 0.60 }))
 
 	local height = y + 4 + BUTTON + 8
 	card:SetHeight(height)
