@@ -12,7 +12,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 
 ### ✨ Features
 
-* **New quest!**: right after you accept a quest, a banner at the top of the tracker shows it, even while the tracker is faded. The game tracks every quest you accept: **Stop tracking** undoes it. It closes by itself after 30 seconds, leaving the quest tracked; quests accepted in a row come one after another.
+* **New quest!**: right after you accept a quest, a banner at the top of the tracker shows it, even while the tracker is faded. The game tracks every quest you accept: **Stop tracking** undoes it. *More information* shows what it needs and its zone (for a dungeon quest, also where its entrance is). It closes by itself after 30 seconds (not while its information is open), leaving the quest tracked; quests accepted in a row come one after another.
 * **Every quest as a card**: colored by how hard it is for you (red, orange, yellow, green or grey, as the game's quest log), with `[level] Name`, its objectives (done ones dimmed) or *Ready to turn in*.
 * **Quests ready to turn in, apart**: they leave their sections and gather at the top in a folded block, *N quests ready to turn in*. Unfold it to see them all, in light blue.
 * **See at a glance what each quest is**: dungeon quests show **M** after their level and a green border; the quests you track, a light one; a tracked dungeon quest, a light green one.
@@ -138,7 +138,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 
 ### ✨ Funciones
 
-* **¡Nueva quest!**: nada más aceptar una misión, un aviso arriba del seguimiento te la enseña, también con el seguimiento disipado. El juego sigue cada misión que aceptas: **Dejar de seguir** lo deshace. Se cierra solo a los 30 segundos y la misión sigue seguida; si aceptas varias seguidas, salen una tras otra.
+* **¡Nueva quest!**: nada más aceptar una misión, un aviso arriba del seguimiento te la enseña, también con el seguimiento disipado. El juego sigue cada misión que aceptas: **Dejar de seguir** lo deshace. *Más información* enseña lo que pide y su zona (si es de mazmorra, también dónde está su entrada). Se cierra solo a los 30 segundos (no mientras su información está abierta) y la misión sigue seguida; si aceptas varias seguidas, salen una tras otra.
 * **Cada misión en una tarjeta**: del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego), con `[nivel] Nombre`, sus objetivos (los hechos, atenuados) o *Lista para entregar*.
 * **Las listas para entregar, aparte**: salen de sus secciones y se juntan arriba en un bloque plegado, *N misiones listas para entregar*. Despliégalo para verlas todas, en azul claro.
 * **Qué es cada misión, de un vistazo**: las de mazmorra llevan **M** tras el nivel y un borde verde; las que sigues, uno claro; una de mazmorra que sigues, uno verde claro.
