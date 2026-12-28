@@ -138,7 +138,7 @@ SlashCmdList.QUESTSTRACKER = function(text)
 	local name, rest = strtrim(text or ""):match("^(%S*)%s*(.-)$")
 	name = (name or ""):lower()
 	if name == "" then
-		name = "version"
+		name = ns.OpenSettings and "settings" or "version" -- /qt alone: the settings page
 	end
 	local command = commands[name]
 	if command then

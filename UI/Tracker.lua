@@ -249,8 +249,10 @@ function Tracker.SavePlace(point, saved)
 	end
 	point = Tracker.TopPoint(point or saved.point or Tracker.DEFAULT_POSITION.point)
 	saved.point = point
+	-- The window's edges are in its own scale; the screen's size, in UIParent's
+	local scale = frame:GetScale()
 	saved.x, saved.y = Tracker.OffsetsFor(point, frame:GetLeft(), frame:GetRight(), frame:GetTop(),
-		frame:GetBottom(), UIParent:GetWidth(), UIParent:GetHeight())
+		frame:GetBottom(), UIParent:GetWidth() / scale, UIParent:GetHeight() / scale)
 	place(frame, saved)
 end
 
@@ -402,6 +404,28 @@ local function newGrip(frame, width, height)
 	return grip
 end
 
+-- The tracker's size (setting scale), keeping its top left corner where it is
+ns.DEFAULTS.scale = 1
+
+function Tracker.ApplyScale()
+	local frame = Tracker.frame
+	if not frame then
+		return
+	end
+	local old, new = frame:GetScale(), ns.db.scale
+	if old == new then
+		return
+	end
+	local left, top = frame:GetLeft(), frame:GetTop()
+	frame:SetScale(new)
+	if left and top then
+		frame:ClearAllPoints()
+		frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left * old / new, top * old / new)
+		Tracker.SavePlace()
+	end
+	Tracker.Layout()
+end
+
 function Tracker.IsEditing()
 	return editing
 end
@@ -468,6 +492,7 @@ end
 
 ns.RegisterEvent("PLAYER_LOGIN", "Tracker", function()
 	local frame = create()
+	frame:SetScale(ns.db.scale)
 	place(frame)
 	Tracker.SetCollapsed(ns.charDB.collapsed)
 	frame:Show()
