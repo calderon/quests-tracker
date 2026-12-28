@@ -18,6 +18,7 @@ ignore:
   - .pkgmeta
   - .release-please-manifest.json
   - commitlint.config.mjs
+  - docs
   - node_modules
   - package.json
   - package-lock.json
