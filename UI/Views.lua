@@ -237,10 +237,14 @@ end
 -- Draws the chosen view again with the current quests and zone
 function Views.Refresh()
 	if ns.Cards and ns.charDB then
-		local zone, sections = currentZone(), ns.charDB.sections
-		ns.Cards.ShowRows(Views.WithReady(ns.Quests.All(), sections, function(rest)
+		local zone, sections, quests = currentZone(), ns.charDB.sections, ns.Quests.All()
+		local rows = ns.Banner and ns.Banner.Rows(quests) or {} -- the New quest banner first (#69)
+		for _, row in ipairs(Views.WithReady(quests, sections, function(rest)
 			return chosen().rows(rest, zone, sections)
-		end))
+		end)) do
+			rows[#rows + 1] = row
+		end
+		ns.Cards.ShowRows(rows)
 		paintTabs()
 	end
 end

@@ -29,6 +29,7 @@ UI/Cards.lua
 UI/Speaker.lua
 UI/Items.lua
 UI/Route.lua
+UI/Banner.lua
 UI/Details.lua
 UI/Views.lua
 UI/EditMode.lua
