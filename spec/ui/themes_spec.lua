@@ -62,15 +62,50 @@ describe("themes", function()
 		assert.matches("nope", ChatLog()[3])
 	end)
 
-	it("have Textured: parchment cards in relief, with Flat's text colors", function()
+	it("have Quests Tracker: parchment cards in relief, with Flat's text colors", function()
 		local ns = load()
-		LoadAddonFile("UI/ThemeTextured.lua", ns)
-		local textured = ns.Themes.Get("textured")
-		assert.are.equal("textured/card_green", textured.card.styles.standard.texture)
+		LoadAddonFile("UI/ThemeQuestsTracker.lua", ns)
+		local textured = ns.Themes.Get("queststracker")
+		assert.are.equal("queststracker/card_green", textured.card.styles.standard.texture)
 		assert.are.same(ns.Themes.FLAT.card.styles.standard.title, textured.card.styles.standard.title)
-		assert.are.equal("textured/frame_dungeon", textured.card.frameFiles.dungeon)
-		assert.are.equal("textured/button_round_active", textured.eye.textures.on)
+		assert.are.equal("queststracker/frame_dungeon", textured.card.frameFiles.dungeon)
+		assert.are.equal("queststracker/button_round_active", textured.eye.textures.on)
 		assert.are.same(ns.Themes.FLAT.eye.on, textured.eye.on) -- the glyph's color stays
 		assert.is_nil(ns.Themes.FLAT.card.frameFiles) -- Flat is untouched
+	end)
+
+	it("dress a frame as a flat surface, an image or a parchment with a frame", function()
+		local ns = load()
+		LoadAddonFile("UI/Slice.lua", ns)
+		local function fakeFrame()
+			local f = { calls = {} }
+			function f:SetBackdrop(b) self.backdrop = b end
+			function f:SetBackdropColor(...) self.bg = { ... } end
+			function f:SetBackdropBorderColor(...) self.edge = { ... } end
+			function f:CreateTexture()
+				local t = {}
+				function t.SetTexture(x, file) x.file = file end
+				function t.SetShown(x, on) x.shown = on end
+				function t.Show(x) x.shown = true end
+				function t.Hide(x) x.shown = false end
+				return setmetatable(t, { __index = function() return function() end end })
+			end
+			return f
+		end
+		local flat = fakeFrame()
+		ns.Themes.Dress(flat, { bg = { 0.1, 0.2, 0.3, 1 }, edge = { 1, 0, 0 } }, { tooltip = 10 })
+		assert.are.same({ 0.1, 0.2, 0.3, 1 }, flat.bg)
+		assert.are.same({ 1, 0, 0 }, flat.edge)
+		assert.are.equal(10, flat.backdrop.edgeSize)
+		local image = fakeFrame()
+		ns.Themes.Dress(image, { image = "queststracker/button_square_red", bg = { 0, 0, 0 } }, { tooltip = 10 })
+		assert.is_nil(image.backdrop)
+		assert.matches("button_square_red$", image.qtSkin.image.file)
+		local parchment = fakeFrame()
+		ns.Themes.Dress(parchment, { tile = "queststracker/parchment_cream", frame = { file = "queststracker/banner_frame", corner = { 32, 128 }, size = 20 } })
+		assert.matches("parchment_cream$", parchment.backdrop.bgFile)
+		assert.is_true(parchment.backdrop.tile)
+		assert.is_table(parchment.qtSkin.frame)
+		assert.is_nil(parchment.qtSkin.border)
 	end)
 end)

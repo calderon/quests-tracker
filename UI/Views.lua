@@ -256,8 +256,7 @@ local function paintTabs()
 		tab.back:SetShown(selected)
 		local colors = ns.T().tabs
 		tab.label:SetTextColor(unpack(selected and colors.selected or colors.normal))
-		tab.back:SetBackdropColor(unpack(colors.back))
-		tab.back:SetBackdropBorderColor(unpack(colors.back))
+		ns.Themes.Dress(tab.back, colors.box, { tooltip = 10, inset = 2 })
 	end
 	for _, bar in ipairs(bars) do
 		bar:SetTextColor(unpack(ns.T().tabs.bar))
@@ -313,8 +312,6 @@ local function buildTabs(parent)
 		tab.back = CreateFrame("Frame", nil, tab, "BackdropTemplate")
 		tab.back:SetAllPoints()
 		tab.back:SetFrameLevel(tab:GetFrameLevel())
-		tab.back:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-			edgeSize = 10, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
 		local glow = tab:CreateTexture(nil, "HIGHLIGHT")
 		glow:SetColorTexture(1, 1, 1, 0.08)
 		glow:SetAllPoints()

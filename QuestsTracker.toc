@@ -26,7 +26,7 @@ Core/Quests.lua
 UI/Border.lua
 UI/Slice.lua
 UI/Themes.lua
-UI/ThemeTextured.lua
+UI/ThemeQuestsTracker.lua
 UI/Tracker.lua
 UI/Cards.lua
 UI/Speaker.lua

@@ -174,9 +174,6 @@ end
 local function button(parent, text)
 	local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
 	b:SetSize(120, 32)
-	b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", insets = { left = 2, right = 2, top = 2, bottom = 2 } })
-	b.border = ns.Border.Add(b)
-	b.border:SetThickness(2)
 	b.label = b:CreateFontString(nil, "ARTWORK")
 	b.label:SetFont(GameFontNormal:GetFont(), 14, "")
 	b.label:SetPoint("CENTER")
@@ -190,9 +187,6 @@ end
 
 local function build(body)
 	local frame = CreateFrame("Frame", nil, body, "BackdropTemplate")
-	frame:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-	frame.border = ns.Border.Add(frame)
-	frame.border:SetThickness(3)
 	frame:EnableMouse(true)
 
 	local font = GameFontNormal:GetFont()
@@ -220,9 +214,6 @@ local function build(body)
 	end)
 	-- What it unfolds: a dark box with "You need" and "Zone"
 	frame.info = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-	frame.info:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", insets = { left = 2, right = 2, top = 2, bottom = 2 } })
-	frame.info.border = ns.Border.Add(frame.info)
-	frame.info.border:SetThickness(2)
 	frame.info.text = frame.info:CreateFontString(nil, "ARTWORK")
 	frame.info.text:SetFont(font, 13, "")
 	frame.info.text:SetJustifyH("LEFT")
@@ -239,20 +230,17 @@ end
 -- Paints the banner in the theme in use
 local function paint(frame)
 	local colors = ns.T().banner
-	frame:SetBackdropColor(colors.bg[1], colors.bg[2], colors.bg[3], 1)
-	frame.border:SetColor(unpack(colors.edge))
+	ns.Themes.Dress(frame, colors.box, { thickness = 3 })
 	frame.heading:SetTextColor(unpack(colors.heading))
 	frame.title:SetTextColor(unpack(colors.title))
 	frame.more.label:SetTextColor(unpack(colors.link))
 	local link = colors.link
 	frame.more.line:SetColorTexture(link[1], link[2], link[3], 0.8)
 	local info = colors.info
-	frame.info:SetBackdropColor(info.bg[1], info.bg[2], info.bg[3], 1)
-	frame.info.border:SetColor(unpack(info.edge))
+	ns.Themes.Dress(frame.info, info.box, { thickness = 2, inset = 2 })
 	frame.info.text:SetTextColor(unpack(info.text))
 	local action = colors.action
-	frame.action:SetBackdropColor(action.bg[1], action.bg[2], action.bg[3], 1)
-	frame.action.border:SetColor(unpack(action.edge))
+	ns.Themes.Dress(frame.action, action.box, { thickness = 2, inset = 2 })
 	frame.action.label:SetTextColor(unpack(action.text))
 end
 
