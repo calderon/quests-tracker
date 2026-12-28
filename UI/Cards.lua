@@ -286,6 +286,23 @@ function Cards.Show(list)
 	end
 	body:SetHeight(math.max(y - Cards.GAP + inset, 1))
 	ns.Tracker.Layout()
+	if ns.Fade then
+		ns.Fade.Apply() -- new cards start opaque
+	end
+end
+
+-- Calls fn(card) for each card on show
+function Cards.Each(fn)
+	for _, card in ipairs(pool) do
+		if card:IsShown() then
+			fn(card)
+		end
+	end
+end
+
+-- Whether a dialog of the cards is open (the abandon confirmation)
+function Cards.DialogOpen()
+	return dialog ~= nil and dialog:IsShown()
 end
 
 -- The same cards again (the tracker's width changed)
