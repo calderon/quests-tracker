@@ -26,6 +26,7 @@ Core/Quests.lua
 UI/Border.lua
 UI/Tracker.lua
 UI/Cards.lua
+UI/Speaker.lua
 UI/Details.lua
 UI/Views.lua
 UI/EditMode.lua

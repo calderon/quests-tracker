@@ -20,6 +20,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
   * **By zone**: the classic quest log, each quest under its zone, starting with yours.
   * Within each group, by level (highest first) and then by name. Each section and zone folds on its own.
 * **Track and abandon from the card**: the **eye** tracks a quest or stops tracking it; the **X** abandons it, after asking.
+* **Listen to a quest** with Spoken Quests: a speaker on the card reads it aloud, and turns into a stop button while it speaks. Starting another quest stops the one speaking.
 * **Click a quest to see its details** in the world map. With MapScout, its quest card, and its place highlighted on the map.
 * **Fades while you play**: when the mouse isn't over it, it fades so you can see what's behind it; the quests you track stay fully visible (you can choose to fade them too). Move the mouse over it and it's fully visible again.
 * **Place it in Edit Mode**: move it like any other part of the interface, drag its edges to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
@@ -52,6 +53,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 | See a quest's details | **Click** its card | Same |
 | Track a quest, or stop tracking it | Click its **eye** | Same |
 | Abandon a quest | Click its **X**, then *Abandon* | Same |
+| Listen to a quest, or stop it | Click its **speaker** (with Spoken Quests) | Same |
 | Move it, make it wider or taller | Open the game's **Edit Mode** (**Esc** → *Edit Mode*) and drag it, its edges or its corner | Same |
 | Options | The **gear** in the header, or `/qt` | Same |
 
@@ -79,6 +81,7 @@ Hide or show the game's tracker, turn fading on or off, choose whether the quest
 Quests Tracker works on its own, and it gets better with these addons:
 
 * **[MapScout](https://www.curseforge.com/wow/addons/mapscout)** (a search bar in the world map): clicking a quest opens MapScout's quest card, with who gives it and takes it, its chain and rewards, and goes to its place on the map, highlighted.
+* **Spoken Quests** (voices for quests): each quest it has a voice for gets a speaker on its card. It follows Spoken Quests' own option for tracker buttons.
 * **[Questie](https://www.curseforge.com/wow/addons/questie)**: Quests Tracker never changes Questie's settings. If Questie's own tracker is on, you see two trackers: at login, a window offers to open Questie's options right at the option that turns it off (*Enable Tracker*).
 
 ---
@@ -133,6 +136,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
   * **Por zona**: el registro clásico, cada misión bajo su zona, empezando por la tuya.
   * Dentro de cada grupo, por nivel (de mayor a menor) y luego por nombre. Cada sección y cada zona se pliega por separado.
 * **Seguir y abandonar desde la tarjeta**: el **ojo** sigue una misión o deja de seguirla; la **X** la abandona, tras preguntar.
+* **Escucha una misión** con Spoken Quests: un altavoz en la tarjeta la lee en voz alta, y se convierte en un botón de stop mientras suena. Al poner otra misión, se para la que sonaba.
 * **Pulsa una misión para ver sus detalles** en el mapa del mundo. Con MapScout, su ficha de la misión y su sitio resaltado en el mapa.
 * **Se disipa mientras juegas**: sin el ratón encima, se disipa para que veas lo que hay detrás; las misiones que sigues quedan a plena vista (puedes elegir que también se disipen). Pasa el ratón por encima y vuelve a verse entero.
 * **Colócalo en el modo edición**: muévelo como cualquier otra parte de la interfaz, arrastra sus bordes para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.
@@ -165,6 +169,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 | Ver los detalles de una misión | **Pulsa** su tarjeta | Igual |
 | Seguir una misión, o dejar de seguirla | Pulsa su **ojo** | Igual |
 | Abandonar una misión | Pulsa su **X** y después *Abandonar* | Igual |
+| Escuchar una misión, o pararla | Pulsa su **altavoz** (con Spoken Quests) | Igual |
 | Moverlo, hacerlo más ancho o más alto | Abre el **modo edición** del juego (**Esc** → *Modo edición*) y arrástralo, o arrastra sus bordes o su esquina | Igual |
 | Opciones | El **engranaje** de la cabecera, o `/qt` | Igual |
 
@@ -192,6 +197,7 @@ Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir
 Quests Tracker funciona solo, y mejora con estos addons:
 
 * **[MapScout](https://www.curseforge.com/wow/addons/mapscout)** (un buscador en el mapa del mundo): al pulsar una misión se abre la ficha de MapScout, con quién la da y quién la recibe, su cadena y sus recompensas, y el mapa va a su sitio, resaltado.
+* **Spoken Quests** (voces para las misiones): cada misión que tiene voz lleva un altavoz en su tarjeta. Sigue la opción de Spoken Quests para los botones del seguimiento.
 * **[Questie](https://www.curseforge.com/wow/addons/questie)**: Quests Tracker nunca cambia las opciones de Questie. Si el rastreador de Questie está activado, verás dos seguimientos: al entrar, una ventana se ofrece a abrir las opciones de Questie justo en la que lo desactiva (*Activar rastreador*).
 
 ---
