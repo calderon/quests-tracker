@@ -115,7 +115,6 @@ end
 local function newCard(parent)
 	local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
 	-- The background stops inside the rounded border's corners (ns.Border)
-	card:SetBackdrop({ bgFile = WHITE, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
 	card.border = ns.Border.Add(card)
 
 	-- A click on the card (not on its buttons) shows the quest's details
@@ -166,16 +165,49 @@ local function lineAt(card, i)
 	return line
 end
 
+-- The card's background and frame in the theme: a flat color or a parchment
+-- (tiled), and the rounded tinted border or a frame in nine pieces
+function Cards.PaintCard(card, quest, style, theme)
+	local background = style.texture and MEDIA .. style.texture or WHITE
+	if card.background ~= background then
+		card.background = background
+		card:SetBackdrop({
+			bgFile = background,
+			tile = style.texture ~= nil,
+			tileSize = 256,
+			insets = { left = 3, right = 3, top = 3, bottom = 3 },
+		})
+	end
+	if style.texture then
+		card:SetBackdropColor(1, 1, 1, 1)
+	else
+		card:SetBackdropColor(style.bg[1], style.bg[2], style.bg[3], 1)
+	end
+	local cardTheme = theme.card
+	local frameColor = Cards.FrameColor(quest)
+	if cardTheme.frameFiles then
+		local key = quest.dungeon and quest.tracked and "trackedDungeon" or quest.dungeon and "dungeon"
+			or quest.tracked and "tracked" or "normal"
+		card.slice = card.slice or ns.Slice.Add(card, "OVERLAY")
+		card.slice:Set(MEDIA .. cardTheme.frameFiles[key], cardTheme.frameCorner, cardTheme.frameSize)
+		card.border:SetShown(false)
+	else
+		if card.slice then
+			card.slice:SetShown(false)
+		end
+		card.border:SetShown(true)
+		card.border:SetColor(unpack(frameColor or cardTheme.edge))
+		card.border:SetThickness(frameColor and 3 or 2)
+	end
+end
+
 -- Fills a card with a quest and returns its height
 local function fill(card, quest, width, ready)
 	local theme = ns.T()
 	local style = Cards.Style(quest.difficulty, ready)
 	card.quest = quest
 	card:SetWidth(width)
-	card:SetBackdropColor(style.bg[1], style.bg[2], style.bg[3], 1)
-	local frameColor = Cards.FrameColor(quest)
-	card.border:SetColor(unpack(frameColor or theme.card.edge))
-	card.border:SetThickness(frameColor and 3 or 2)
+	Cards.PaintCard(card, quest, style, theme)
 
 	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
@@ -194,8 +226,16 @@ local function fill(card, quest, width, ready)
 
 	local tracked = quest.tracked
 	local eye = theme.eye
-	card.eye.fill:SetVertexColor(unpack(eye.fill))
-	card.eye.ring:SetVertexColor(unpack(tracked and eye.on or eye.ring))
+	if eye.textures then -- a round button in relief, lit while tracked
+		card.eye.fill:SetTexture(MEDIA .. (tracked and eye.textures.on or eye.textures.normal))
+		card.eye.fill:SetVertexColor(1, 1, 1)
+		card.eye.ring:Hide()
+	else
+		card.eye.fill:SetTexture(MEDIA .. "circle")
+		card.eye.fill:SetVertexColor(unpack(eye.fill))
+		card.eye.ring:Show()
+		card.eye.ring:SetVertexColor(unpack(tracked and eye.on or eye.ring))
+	end
 	card.eye.glyph:SetVertexColor(unpack(tracked and eye.on or eye.glyph))
 	card.eye:ClearAllPoints()
 

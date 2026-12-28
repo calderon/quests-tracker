@@ -82,7 +82,7 @@ Hide or show the game's tracker, turn fading on or off, choose whether the quest
 | `/qt help` | List of commands. |
 | `/qt version` | Show the installed version. |
 | `/qt quests` | List your quests as the tracker reads them (to check it). |
-| `/qt theme` | List the themes; `/qt theme <name>` switches to one. |
+| `/qt theme` | List the themes; `/qt theme <name>` switches to one (`textured`, in relief, or `flat`). |
 
 ---
 
@@ -209,7 +209,7 @@ Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir
 | `/qt help` | Lista de comandos. |
 | `/qt version` | Muestra la versión instalada. |
 | `/qt quests` | Lista tus misiones tal como las lee el seguimiento (para comprobarlo). |
-| `/qt theme` | Lista los temas; `/qt theme <nombre>` cambia a uno. |
+| `/qt theme` | Lista los temas; `/qt theme <nombre>` cambia a uno (`textured`, con relieve, o `flat`, plano). |
 
 ---
 

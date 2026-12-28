@@ -32,6 +32,12 @@ function methods:SetColor(r, g, b, a)
 	end
 end
 
+function methods:SetShown(on)
+	for _, texture in ipairs(self.textures) do
+		texture:SetShown(on)
+	end
+end
+
 function methods:SetThickness(px)
 	if self.thickness == px then
 		return
