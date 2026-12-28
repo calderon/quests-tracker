@@ -204,3 +204,28 @@ describe("quests ready to turn in", function()
 		assert.are.same({ "[ready+]", "A", "B" }, titles(V.WithReady({ A, B, R2 }, {}, V.LevelRows)))
 	end)
 end)
+
+describe("Log tab", function()
+	before_each(ResetWoW)
+
+	it("says how many quests are in the log, out of the most allowed", function()
+		local V = load().Views
+		assert.are.equal("Log 12/25", V.LogTitle(12, 25))
+		assert.are.equal("Log", V.LogTitle(12, nil))
+	end)
+
+	it("shows the count in red with the log full", function()
+		local V = load().Views
+		assert.are.equal("Log |cffff504025/25|r", V.LogTitle(25, 25))
+	end)
+
+	it("asks the game for the most quests allowed", function()
+		StubGlobals({ C_QuestLog = { GetMaxNumQuestsCanAccept = function() return 25 end } })
+		assert.are.equal(25, load().Views.MaxQuests())
+	end)
+
+	it("reads in Spanish in a Spanish client", function()
+		StubGlobals({ GetLocale = function() return "esES" end })
+		assert.are.equal("Registro 3/25", load().Views.LogTitle(3, 25))
+	end)
+end)
