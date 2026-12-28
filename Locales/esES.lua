@@ -28,6 +28,8 @@ L.EDIT_GRIP_HEIGHT = "Arrastra para hacer la lista más alta o más baja"
 L.EDIT_GRIP_SIZE = "Arrastra para cambiar su ancho y su alto"
 
 -- Vistas
+L.VIEW_LOG = "Registro"
+L.VIEW_LEVEL = "Por nivel"
 L.SECTION_HERE = "En tu zona"
 L.SECTION_REST = "En el resto del mundo"
 

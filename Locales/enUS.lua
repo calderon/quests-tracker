@@ -23,6 +23,8 @@ local EN = {
 	EDIT_GRIP_SIZE = "Drag to change its width and height",
 
 	-- Views
+	VIEW_LOG = "Log",
+	VIEW_LEVEL = "By level",
 	SECTION_HERE = "In your zone",
 	SECTION_REST = "Rest of the world",
 
