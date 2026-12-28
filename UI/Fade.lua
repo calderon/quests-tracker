@@ -5,7 +5,7 @@
 -- tracked quests stay fully visible, unless the player chose to fade them
 -- too (fadeTracked). With the mouse over any part of it, all
 -- of it is opaque again. The change is smooth both ways. Never faded in Edit
--- Mode, nor while the abandon confirmation is open. On by default (fade).
+-- Mode. On by default (fade).
 -- Each element has its own alpha (the window's would dim the tracked cards
 -- too, since a child can't be more opaque than its parent).
 
@@ -24,8 +24,8 @@ Fade.CHECK = 0.05 -- how often the mouse is looked at, in seconds
 -- Pure helpers (tested) ------------------------------------------------------------
 
 -- How opaque the tracker should be now
-function Fade.Target(enabled, mouseOver, editing, dialogOpen, fadeAlpha)
-	if not enabled or mouseOver or editing or dialogOpen then
+function Fade.Target(enabled, mouseOver, editing, fadeAlpha)
+	if not enabled or mouseOver or editing then
 		return 1
 	end
 	return fadeAlpha
@@ -68,8 +68,7 @@ end
 
 local function target()
 	local tracker, db = ns.Tracker, ns.db
-	return Fade.Target(db.fade, tracker.frame:IsMouseOver(), tracker.IsEditing(),
-		ns.Cards and ns.Cards.DialogOpen(), db.fadeAlpha)
+	return Fade.Target(db.fade, tracker.frame:IsMouseOver(), tracker.IsEditing(), db.fadeAlpha)
 end
 
 ns.RegisterEvent("PLAYER_LOGIN", "Fade", function()

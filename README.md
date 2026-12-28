@@ -19,7 +19,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
   * **By level**: the quests you track first, then all the rest by level.
   * **By zone**: the classic quest log, each quest under its zone, starting with yours.
   * Within each group, by level (highest first) and then by name. Each section and zone folds on its own.
-* **Track and abandon from the card**: the **eye** tracks a quest or stops tracking it; the **X** abandons it, after asking.
+* **Track from the card**: the **eye** tracks a quest or stops tracking it.
 * **Listen to a quest** with Spoken Quests: a speaker on the card reads it aloud, and turns into a stop button while it speaks. Starting another quest stops the one speaking.
 * **Click a quest to see its details** in the world map. With MapScout, its quest card, and its place highlighted on the map.
 * **Fades while you play**: when the mouse isn't over it, it fades so you can see what's behind it; the quests you track stay fully visible (you can choose to fade them too). Move the mouse over it and it's fully visible again.
@@ -52,7 +52,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 | See more quests | **Mouse wheel** over the list | Scroll with the trackpad or mouse |
 | See a quest's details | **Click** its card | Same |
 | Track a quest, or stop tracking it | Click its **eye** | Same |
-| Abandon a quest | Click its **X**, then *Abandon* | Same |
+| Abandon a quest | **Click** its card and use *Abandon* in its details | Same |
 | Listen to a quest, or stop it | Click its **speaker** (with Spoken Quests) | Same |
 | Move it, make it wider or taller | Open the game's **Edit Mode** (**Esc** → *Edit Mode*) and drag it, its edges or its corner | Same |
 | Options | The **gear** in the header, or `/qt` | Same |
@@ -135,7 +135,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
   * **Por nivel**: primero las que sigues, después todas las demás por nivel.
   * **Por zona**: el registro clásico, cada misión bajo su zona, empezando por la tuya.
   * Dentro de cada grupo, por nivel (de mayor a menor) y luego por nombre. Cada sección y cada zona se pliega por separado.
-* **Seguir y abandonar desde la tarjeta**: el **ojo** sigue una misión o deja de seguirla; la **X** la abandona, tras preguntar.
+* **Seguir desde la tarjeta**: el **ojo** sigue una misión o deja de seguirla.
 * **Escucha una misión** con Spoken Quests: un altavoz en la tarjeta la lee en voz alta, y se convierte en un botón de stop mientras suena. Al poner otra misión, se para la que sonaba.
 * **Pulsa una misión para ver sus detalles** en el mapa del mundo. Con MapScout, su ficha de la misión y su sitio resaltado en el mapa.
 * **Se disipa mientras juegas**: sin el ratón encima, se disipa para que veas lo que hay detrás; las misiones que sigues quedan a plena vista (puedes elegir que también se disipen). Pasa el ratón por encima y vuelve a verse entero.
@@ -168,7 +168,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 | Ver más misiones | **Rueda del ratón** sobre la lista | Desliza con el trackpad o el ratón |
 | Ver los detalles de una misión | **Pulsa** su tarjeta | Igual |
 | Seguir una misión, o dejar de seguirla | Pulsa su **ojo** | Igual |
-| Abandonar una misión | Pulsa su **X** y después *Abandonar* | Igual |
+| Abandonar una misión | **Pulsa** su tarjeta y usa *Abandonar* en sus detalles | Igual |
 | Escuchar una misión, o pararla | Pulsa su **altavoz** (con Spoken Quests) | Igual |
 | Moverlo, hacerlo más ancho o más alto | Abre el **modo edición** del juego (**Esc** → *Modo edición*) y arrástralo, o arrastra sus bordes o su esquina | Igual |
 | Opciones | El **engranaje** de la cabecera, o `/qt` | Igual |
