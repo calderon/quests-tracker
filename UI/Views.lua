@@ -1,6 +1,6 @@
 -- Quests Tracker: the views of the quests.
 --
--- Two views, chosen with the tabs under the header (saved per character):
+-- Three views, chosen with the tabs under the header (saved per character):
 --
 -- The Log view: the tracked quests first, without a heading, then "In your
 -- zone" (the quests of the zone the player is in, or that the game puts on
@@ -9,6 +9,8 @@
 -- and then by title. Collapsed sections are saved per character.
 -- The By level view: the tracked quests first, then all the rest by level
 -- (highest first) and title, with no sections.
+-- The By zone view: the classic quest log, each quest under its zone (see
+-- Views.ZoneRows).
 -- The view is drawn again when the quests change and when the player changes
 -- zone.
 
@@ -19,7 +21,7 @@ local Views = {}
 ns.Views = Views
 
 ns.CHAR_DEFAULTS.sections = {} -- [section key] = true while collapsed
-ns.CHAR_DEFAULTS.view = "log" -- the chosen tab: "log" or "level"
+ns.CHAR_DEFAULTS.view = "log" -- the chosen tab: "log", "level" or "zone"
 
 -- Quests by level, highest first, then by title A to Z (ignoring case and,
 -- with the game's comparison, accents)
@@ -36,6 +38,17 @@ end
 
 function Views.Sort(quests)
 	table.sort(quests, before)
+	return quests
+end
+
+-- The same, with the tracked quests first
+function Views.SortTrackedFirst(quests)
+	table.sort(quests, function(a, b)
+		if (a.tracked == true) ~= (b.tracked == true) then
+			return a.tracked == true
+		end
+		return before(a, b)
+	end)
 	return quests
 end
 
@@ -96,6 +109,57 @@ function Views.LevelRows(quests)
 	return rows
 end
 
+-- The rows of the By zone view (pure: tested): like the classic quest log,
+-- each quest under its zone's heading (the quest log's zone or dungeon name),
+-- tracked ones too. First the player's zone ("In your zone (Wetlands)": its
+-- quests and those the game puts on this map), then every other zone, A to Z.
+-- Within each zone, the tracked quests first, then by level and title. A
+-- zone's collapsed state is
+-- saved under "zone:<name>".
+local function titleBefore(a, b)
+	local compare = rawget(_G, "strcmputf8i")
+	if compare then
+		return compare(a, b) < 0
+	end
+	return a:lower() < b:lower()
+end
+
+function Views.ZoneRows(quests, zone, collapsed)
+	local here, rest = ns.Quests.SplitByZone(quests, zone)
+	local byZone, names = {}, {}
+	for _, quest in ipairs(rest) do
+		local name = quest.zone or L.ZONE_OTHER
+		if not byZone[name] then
+			byZone[name] = {}
+			names[#names + 1] = name
+		end
+		table.insert(byZone[name], quest)
+	end
+	table.sort(names, titleBefore)
+	local groups = {}
+	if #here > 0 then
+		groups[1] = {
+			key = "zone:" .. (zone or ""),
+			title = zone and L.SECTION_HERE_NAMED:format(zone) or L.SECTION_HERE,
+			quests = here,
+		}
+	end
+	for _, name in ipairs(names) do
+		groups[#groups + 1] = { key = "zone:" .. name, title = name, quests = byZone[name] }
+	end
+	local rows = {}
+	for _, group in ipairs(groups) do
+		local isCollapsed = collapsed[group.key] == true
+		rows[#rows + 1] = { section = group.key, title = group.title, collapsed = isCollapsed }
+		if not isCollapsed then
+			for _, quest in ipairs(Views.SortTrackedFirst(group.quests)) do
+				rows[#rows + 1] = { quest = quest }
+			end
+		end
+	end
+	return rows
+end
+
 -- The views, in the tabs' order
 Views.LIST = {
 	{ key = "log", title = function() return L.VIEW_LOG end, rows = function(quests, zone, collapsed)
@@ -103,6 +167,9 @@ Views.LIST = {
 	end },
 	{ key = "level", title = function() return L.VIEW_LEVEL end, rows = function(quests)
 		return Views.LevelRows(quests)
+	end },
+	{ key = "zone", title = function() return L.VIEW_ZONE end, rows = function(quests, zone, collapsed)
+		return Views.ZoneRows(quests, zone, collapsed)
 	end },
 }
 

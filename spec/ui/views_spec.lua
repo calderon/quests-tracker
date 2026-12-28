@@ -111,5 +111,51 @@ describe("choosing a view", function()
 		local V = load().Views
 		assert.are.equal("Registro", V.LIST[1].title())
 		assert.are.equal("Por nivel", V.LIST[2].title())
+		assert.are.equal("Por zona", V.LIST[3].title())
+	end)
+end)
+
+describe("By zone view", function()
+	before_each(ResetWoW)
+
+	local quests = {
+		{ title = "Kolkar", level = 32, zone = "Desolace", tracked = true },
+		{ title = "Talismanes", level = 24, zone = "Vallefresno" },
+		{ title = "Paso", level = 25, zone = "Vallefresno", tracked = true },
+		{ title = "Plataforma", level = 35, zone = "Gnomeregan" },
+		{ title = "Carne", level = 31, zone = "Excavación: Los Humedales" },
+		{ title = "Guano", level = 33, zone = "Horado Rajacieno", onMap = true },
+	}
+
+	it("starts with your zone and its name, then every other zone A to Z, tracked quests first in their zone", function()
+		local V = load().Views
+		assert.are.same({
+			"[zone:Vallefresno-]", "Paso", "Guano", "Talismanes",
+			"[zone:Desolace-]", "Kolkar",
+			"[zone:Excavación: Los Humedales-]", "Carne",
+			"[zone:Gnomeregan-]", "Plataforma",
+		}, titles(V.ZoneRows(quests, "Vallefresno", {})))
+		assert.are.equal("In your zone (Vallefresno)", V.ZoneRows(quests, "Vallefresno", {})[1].title)
+	end)
+
+	it("collapses each zone on its own", function()
+		local V = load().Views
+		assert.are.same({
+			"[zone:Vallefresno-]", "Paso", "Guano", "Talismanes",
+			"[zone:Desolace+]",
+			"[zone:Excavación: Los Humedales-]", "Carne",
+			"[zone:Gnomeregan-]", "Plataforma",
+		}, titles(V.ZoneRows(quests, "Vallefresno", { ["zone:Desolace"] = true })))
+	end)
+
+	it("has no zone of yours when none of its quests is here", function()
+		local V = load().Views
+		local rows = V.ZoneRows({ quests[1], quests[4] }, "Durotar", {})
+		assert.are.same({ "[zone:Desolace-]", "Kolkar", "[zone:Gnomeregan-]", "Plataforma" }, titles(rows))
+	end)
+
+	it("puts quests without a zone under Other", function()
+		local V = load().Views
+		assert.are.same({ "[zone:Other-]", "X" }, titles(V.ZoneRows({ { title = "X", level = 10 } }, "Durotar", {})))
 	end)
 end)

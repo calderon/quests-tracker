@@ -30,6 +30,9 @@ L.EDIT_GRIP_SIZE = "Arrastra para cambiar su ancho y su alto"
 -- Vistas
 L.VIEW_LOG = "Registro"
 L.VIEW_LEVEL = "Por nivel"
+L.VIEW_ZONE = "Por zona"
+L.SECTION_HERE_NAMED = "En tu zona (%s)"
+L.ZONE_OTHER = "Otras"
 L.SECTION_HERE = "En tu zona"
 L.SECTION_REST = "En el resto del mundo"
 
