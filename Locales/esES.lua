@@ -34,3 +34,10 @@ L.CARD_UNTRACK = "Dejar de seguir"
 L.CARD_ABANDON = "Abandonar"
 L.CARD_ABANDON_CONFIRM = "¿Abandonar «%s»?"
 L.CANCEL = "Cancelar"
+L.CLOSE = "Cerrar"
+
+-- Los otros seguimientos
+L.QUESTIE_NOTICE = "El rastreador de misiones de Questie también está activado, así que ves dos. Para quedarte solo con este, desmarca «Activar rastreador» en las opciones de Questie (Questie recarga la interfaz)."
+L.QUESTIE_NOTICE_OPEN = "Abrir las opciones de Questie"
+L.QUESTIE_NOTICE_OFF = "No volver a avisar"
+L.QUESTIE_NOTICE_BY_HAND = "No se han podido abrir las opciones de Questie desde aquí: escribe /questie y desmarca «Activar rastreador» en su pestaña «Rastreador»."

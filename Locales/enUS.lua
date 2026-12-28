@@ -29,6 +29,13 @@ local EN = {
 	CARD_ABANDON = "Abandon",
 	CARD_ABANDON_CONFIRM = "Abandon \"%s\"?",
 	CANCEL = "Cancel",
+	CLOSE = "Close",
+
+	-- The other trackers
+	QUESTIE_NOTICE = "Questie's quest tracker is on too, so you see two trackers. To keep only this one, untick \"Enable Tracker\" in Questie's options (Questie reloads the interface).",
+	QUESTIE_NOTICE_OPEN = "Open Questie's options",
+	QUESTIE_NOTICE_OFF = "Don't remind me",
+	QUESTIE_NOTICE_BY_HAND = "Questie's options couldn't be opened from here: type /questie and untick \"Enable Tracker\" in its Tracker tab.",
 
 	UNKNOWN_COMMAND = "unknown command \"%s\". Type /qt help for the list.",
 }
