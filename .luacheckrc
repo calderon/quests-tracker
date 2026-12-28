@@ -24,7 +24,7 @@ files["spec/helpers/"] = {
 		"LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers", "PendingTimers", "FakeQuestLog",
 		-- WoW API stubs
 		"GetLocale", "CreateFrame", "DEFAULT_CHAT_FRAME", "geterrorhandler", "strtrim", "C_Timer", "SlashCmdList",
-		"QuestsTrackerDB", "QuestsTrackerCharDB", "LibStub", "CopyTable", "UIParent", "ObjectiveTrackerFrame", "InCombatLockdown", "Questie", "QuestieLoader", "Settings", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
+		"QuestsTrackerDB", "QuestsTrackerCharDB", "LibStub", "CopyTable", "UIParent", "ObjectiveTrackerFrame", "InCombatLockdown", "Questie", "QuestieLoader", "Settings", "C_Map", "GetQuestUiMapID", "OpenWorldMap", "MapScoutAPI", "InputUtil", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
 		"Enum", "C_PlayerInfo", "QuestDifficultyColors", "GetQuestDifficultyColor",
 	},
 }
@@ -46,7 +46,7 @@ read_globals = {
 	"max", "min", "floor", "ceil", "abs", "date", "time", "debugprofilestop", "GetBuildInfo",
 	"geterrorhandler", "hooksecurefunc",
 	-- Namespaces
-	"C_AddOns", "C_Map", "C_QuestLog", "C_Timer", "Enum",
+	"C_AddOns", "C_Map", "C_QuestLog", "C_Timer", "Enum", "OpenWorldMap",
 	-- Functions
 	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "GetRealZoneText", "UnitQuestTrivialLevelRange",
 	-- Frames and UI

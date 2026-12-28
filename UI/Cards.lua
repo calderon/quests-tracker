@@ -169,6 +169,25 @@ local function newCard(parent)
 	card:SetBackdrop({ bgFile = WHITE, edgeFile = BORDER, edgeSize = 12,
 		insets = { left = 3, right = 3, top = 3, bottom = 3 } })
 
+	-- A click on the card (not on its buttons) shows the quest's details
+	card:EnableMouse(true)
+	card.glow = card:CreateTexture(nil, "BORDER") -- shown by hand: a frame has no automatic highlight
+	card.glow:SetColorTexture(1, 1, 1, 0.06)
+	card.glow:SetPoint("TOPLEFT", 3, -3)
+	card.glow:SetPoint("BOTTOMRIGHT", -3, 3)
+	card.glow:Hide()
+	card:SetScript("OnEnter", function(self)
+		self.glow:Show()
+	end)
+	card:SetScript("OnLeave", function(self)
+		self.glow:Hide()
+	end)
+	card:SetScript("OnMouseUp", function(self, button)
+		if button == "LeftButton" and self:IsMouseOver() and self.quest and ns.Details then
+			ns.Details.Open(self.quest.id)
+		end
+	end)
+
 	-- The golden frame of dungeon quests: a second gold border around the card
 	card.gold = CreateFrame("Frame", nil, card, "BackdropTemplate")
 	card.gold:SetPoint("TOPLEFT", -3, 3)
