@@ -226,11 +226,39 @@ end
 
 local tabs = {} -- [view key] = tab button
 
+-- The most quests the game allows in the log, or nil when it doesn't say
+function Views.MaxQuests()
+	local log = rawget(_G, "C_QuestLog")
+	local max = log and log.GetMaxNumQuestsCanAccept and log.GetMaxNumQuestsCanAccept()
+	if type(max) ~= "number" then
+		max = rawget(_G, "MAX_QUESTS")
+	end
+	return type(max) == "number" and max > 0 and max or nil
+end
+
+-- The Log tab's text (#73): "Log 12/25", the count in red with the log full
+-- (pure: tested)
+function Views.LogTitle(count, max)
+	if not max then
+		return L.VIEW_LOG
+	end
+	local text = ("%d/%d"):format(count, max)
+	if count >= max then
+		text = "|cffff5040" .. text .. "|r"
+	end
+	return L.VIEW_LOG .. " " .. text
+end
+
 local function paintTabs()
 	for key, tab in pairs(tabs) do
 		local selected = key == chosen().key
 		tab.back:SetShown(selected)
 		tab.label:SetTextColor(unpack(selected and { 0.55, 0.95, 0.45 } or { 1, 0.96, 0.88 }))
+	end
+	local log = tabs.log
+	if log then
+		log.label:SetText(Views.LogTitle(#ns.Quests.All(), Views.MaxQuests()))
+		log:SetWidth(log.label:GetStringWidth() + 20)
 	end
 end
 
