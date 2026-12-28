@@ -8,6 +8,7 @@
 ## Version: 0.0.0
 # x-release-please-end
 ## Category: Quests
+## IconTexture: Interface\AddOns\QuestsTracker\Media\icon
 ## X-Curse-Project-ID: 1910853
 ## OptionalDeps: MapScout, Bridge, Questie, Spoken, Spoken_Quests
 ## SavedVariables: QuestsTrackerDB
