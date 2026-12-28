@@ -2,10 +2,11 @@
 --
 -- A header (collapse button, logo, settings gear) and, under it, the list:
 -- a scroll frame whose child (the body) holds the views' cards. The mouse
--- wheel scrolls the list when the cards don't fit; a grip under it drags the
--- list's height. Collapsed, only the header shows. Dragging the header moves
--- the window. The collapsed state, the position and the list's height are
--- saved per character.
+-- wheel scrolls the list when the cards don't fit. Collapsed, only the header
+-- shows (saved per character). Where it is, how wide and how tall the list
+-- can be are set in the game's Edit Mode (UI/EditMode.lua), per Edit Mode
+-- layout: there, grips on the right edge, the bottom edge and the corner
+-- resize it with the mouse.
 
 local _, ns = ...
 local L = ns.L
@@ -13,19 +14,23 @@ local L = ns.L
 local Tracker = {}
 ns.Tracker = Tracker
 
-Tracker.WIDTH = 300
+Tracker.DEFAULT_WIDTH = 300
+Tracker.MIN_WIDTH = 220
+Tracker.MAX_WIDTH = 500
 Tracker.HEADER_HEIGHT = 40
 Tracker.INSET = 4 -- room around the cards inside the list, for their frames
 Tracker.GAP = 6 -- between the header and the list
-Tracker.GRIP_HEIGHT = 12
-Tracker.MIN_HEIGHT = 120 -- the shortest the list can be dragged
+Tracker.MIN_HEIGHT = 120 -- the shortest the list can be
+Tracker.MAX_HEIGHT = 1000
+Tracker.DEFAULT_HEIGHT = 500
 Tracker.SCREEN_MARGIN = 20 -- kept free under the list, at the bottom of the screen
 Tracker.SCROLL_STEP = 40
+-- Where it starts, under the minimap (Edit Mode's "default position")
+Tracker.DEFAULT_POSITION = { point = "TOPRIGHT", x = -90, y = -240 }
 
 ns.CHAR_DEFAULTS.collapsed = false
--- ns.charDB.position = { point, relativePoint, x, y } once the player moves it
--- ns.charDB.listHeight = the list's height once the player drags the grip
--- (until then, down to the bottom of the screen)
+-- ns.db.layouts[Edit Mode layout name] = { point, x, y, width, height }, once moved or resized
+ns.DEFAULTS.layouts = {}
 
 -- Pure helpers (tested) -------------------------------------------------------------
 
@@ -39,7 +44,7 @@ function Tracker.ClampScroll(offset, content, view)
 	return math.max(0, math.min(offset, math.max(0, content - view)))
 end
 
--- A height dragged with the grip, within the minimum and the room on screen
+-- The list's maximum height, within the minimum and the room on screen
 function Tracker.ClampHeight(height, room)
 	return math.floor(math.max(Tracker.MIN_HEIGHT, math.min(height, math.max(Tracker.MIN_HEIGHT, room))) + 0.5)
 end
@@ -66,19 +71,64 @@ local function dress(frame, bg, edgeSize)
 	frame:SetBackdropBorderColor(unpack(GOLD))
 end
 
--- Position ---------------------------------------------------------------------
-
-local DEFAULT_POSITION = { "TOPRIGHT", "TOPRIGHT", -90, -240 } -- under the minimap
-
-local function place(frame)
-	local pos = ns.charDB.position or DEFAULT_POSITION
-	frame:ClearAllPoints()
-	frame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
+-- A width within its limits
+function Tracker.ClampWidth(width)
+	return math.floor(math.max(Tracker.MIN_WIDTH, math.min(width, Tracker.MAX_WIDTH)) + 0.5)
 end
 
-local function savePosition(frame)
-	local point, _, relativePoint, x, y = frame:GetPoint(1)
-	ns.charDB.position = { point, relativePoint, x, y }
+-- The offsets that put a frame's anchor point where its edges are now, from
+-- the same point of a parent of the given size (how Edit Mode saves places:
+-- SetPoint(point, UIParent, point, x, y))
+function Tracker.OffsetsFor(point, left, right, top, bottom, parentWidth, parentHeight)
+	local x, y
+	if point:find("LEFT") then
+		x = left
+	elseif point:find("RIGHT") then
+		x = right - parentWidth
+	else
+		x = (left + right) / 2 - parentWidth / 2
+	end
+	if point:find("TOP") then
+		y = top - parentHeight
+	elseif point:find("BOTTOM") then
+		y = bottom
+	else
+		y = (top + bottom) / 2 - parentHeight / 2
+	end
+	return math.floor(x + 0.5), math.floor(y + 0.5)
+end
+
+-- The same place anchored by the top edge: TOPLEFT, TOPRIGHT or TOP after the
+-- horizontal side of the point given (Edit Mode can save LEFT, RIGHT or the
+-- center). The list grows and shrinks downwards, so the header never moves.
+function Tracker.TopPoint(point)
+	if point:find("LEFT") then
+		return "TOPLEFT"
+	elseif point:find("RIGHT") then
+		return "TOPRIGHT"
+	end
+	return "TOP"
+end
+
+-- The saved place and size of an Edit Mode layout (made empty the first time)
+function Tracker.LayoutEntry(layouts, name)
+	name = name or "?"
+	layouts[name] = layouts[name] or {}
+	return layouts[name]
+end
+
+-- Position ---------------------------------------------------------------------
+
+-- What the tracker uses now: the active Edit Mode layout's entry (until Edit
+-- Mode tells which, or without it, the defaults)
+local current = {}
+
+local function place(frame, saved)
+	saved = saved or current
+	local default = Tracker.DEFAULT_POSITION
+	local point = saved.point or default.point
+	frame:ClearAllPoints()
+	frame:SetPoint(point, UIParent, point, saved.x or default.x, saved.y or default.y)
 end
 
 -- Collapse button: a red square with a minus (expanded) or a plus (collapsed),
@@ -149,28 +199,59 @@ end
 
 function Tracker.SetCollapsed(collapsed)
 	ns.charDB.collapsed = collapsed
-	local frame = Tracker.frame
-	frame.collapse.plus:SetShown(collapsed)
+	Tracker.frame.collapse.plus:SetShown(collapsed)
 	Tracker.list:SetShown(not collapsed)
-	Tracker.grip:SetShown(not collapsed and not Tracker.IsLocked())
-end
-
--- Whether the window is locked (the settings, #22, lock it): no grip then
-function Tracker.IsLocked()
-	return ns.charDB and ns.charDB.locked == true
+	Tracker.Layout()
 end
 
 -- Room on screen for the list, from under the header to the bottom margin
 local function room()
 	local top = Tracker.frame:GetTop()
 	if not top then
-		return Tracker.MIN_HEIGHT
+		return Tracker.MAX_HEIGHT -- not placed yet: no limit until it is
 	end
-	return top - Tracker.HEADER_HEIGHT - Tracker.GAP - Tracker.GRIP_HEIGHT - Tracker.SCREEN_MARGIN
+	return top - Tracker.HEADER_HEIGHT - Tracker.GAP - Tracker.SCREEN_MARGIN
 end
 
 local function maxHeight()
-	return Tracker.ClampHeight(ns.charDB.listHeight or room(), room())
+	return Tracker.ClampHeight(current.height or Tracker.DEFAULT_HEIGHT, room())
+end
+
+-- The width of the header and the cards now
+function Tracker.Width()
+	return Tracker.ClampWidth(current.width or Tracker.DEFAULT_WIDTH)
+end
+
+local editing = false -- in Edit Mode: the list shows its whole height, and the grips
+-- The width last given to the window. Kept here, not read back with GetWidth:
+-- the game snaps sizes to pixels (300 can read 299.99), and comparing with
+-- that redrew the cards forever.
+local appliedWidth
+
+-- Uses a layout's entry (Edit Mode: at login, on a layout change, when the
+-- player moves or resizes the tracker)
+function Tracker.SetLayout(entry)
+	current = entry or {}
+	if Tracker.frame then
+		place(Tracker.frame)
+		Tracker.Layout()
+	end
+end
+
+-- Saves the window's place, where it is now, in a layout's entry (the one in
+-- use when not given), anchored by its top edge after the horizontal side of
+-- the point given (Edit Mode's, or the saved one)
+function Tracker.SavePlace(point, saved)
+	local frame = Tracker.frame
+	saved = saved or current
+	if not frame:GetTop() then
+		return
+	end
+	point = Tracker.TopPoint(point or saved.point or Tracker.DEFAULT_POSITION.point)
+	saved.point = point
+	saved.x, saved.y = Tracker.OffsetsFor(point, frame:GetLeft(), frame:GetRight(), frame:GetTop(),
+		frame:GetBottom(), UIParent:GetWidth(), UIParent:GetHeight())
+	place(frame, saved)
 end
 
 -- Sizes the list to its cards (body height), up to its maximum, and keeps the
@@ -180,10 +261,23 @@ function Tracker.Layout()
 	if not list then
 		return
 	end
+	local width = Tracker.Width()
+	if appliedWidth ~= width then
+		appliedWidth = width
+		Tracker.frame:SetWidth(width)
+		body:SetWidth(width + Tracker.INSET * 2)
+		if ns.Cards then
+			ns.Cards.Redraw() -- the cards take the new width (and call Layout again)
+			return
+		end
+	end
 	local content = body:GetHeight()
-	local view = Tracker.ViewHeight(content, maxHeight())
+	local view = editing and maxHeight() or Tracker.ViewHeight(content, maxHeight())
 	list:SetHeight(math.max(view, 1))
 	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll(), content, view))
+	-- The window covers header and list, so Edit Mode highlights all of it
+	local collapsed = ns.charDB.collapsed
+	Tracker.frame:SetHeight(Tracker.HEADER_HEIGHT + (collapsed and 0 or Tracker.GAP + math.max(view, 1)))
 end
 
 local function scrollBy(delta)
@@ -192,54 +286,137 @@ local function scrollBy(delta)
 	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll() - delta * Tracker.SCROLL_STEP, content, view))
 end
 
--- The grip: drag it up or down to change the list's height
-local function newGrip(frame)
+-- Resizing in Edit Mode -------------------------------------------------------------
+-- Grips on the right edge (width), the bottom edge (height) and the corner
+-- (both). While dragging, the window's top left corner stays in place; when
+-- done, its place is saved again from the layout's anchor point, as Edit
+-- Mode would, and Tracker.onResized (set by UI/EditMode.lua) refreshes the
+-- panel's sliders.
+
+local grips = {}
+
+local function startResize(grip)
+	local frame = Tracker.frame
+	local scale = frame:GetEffectiveScale()
+	local x, y = GetCursorPosition()
+	local left, top = frame:GetLeft(), frame:GetTop()
+	frame:ClearAllPoints()
+	frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+	local start = { x = x / scale, y = y / scale, width = Tracker.Width(), height = maxHeight() }
+	grip:SetScript("OnUpdate", function()
+		local nx, ny = GetCursorPosition()
+		if grip.width then
+			current.width = Tracker.ClampWidth(start.width + nx / scale - start.x)
+		end
+		if grip.height then
+			current.height = Tracker.ClampHeight(start.height + start.y - ny / scale, room())
+		end
+		Tracker.Layout()
+	end)
+end
+
+local function stopResize(grip)
+	grip:SetScript("OnUpdate", nil)
+	grip.dragging = false
+	Tracker.SavePlace()
+	Tracker.Layout()
+	if Tracker.onResized then
+		Tracker.onResized()
+	end
+end
+
+-- A grip: a gold bar (a corner mark for both) with a dark outline, brighter
+-- under the mouse, with a tooltip saying what it does
+local function newGrip(frame, width, height)
 	local grip = CreateFrame("Frame", nil, frame)
-	grip:SetHeight(Tracker.GRIP_HEIGHT)
+	grip.width, grip.height = width, height
+	grip:SetFrameLevel(frame:GetFrameLevel() + 50) -- above Edit Mode's selection
 	grip:EnableMouse(true)
-	local bar = grip:CreateTexture(nil, "ARTWORK")
-	bar:SetColorTexture(unpack(GOLD))
-	bar:SetSize(48, 3)
-	bar:SetPoint("CENTER")
-	bar:SetAlpha(0.6)
-	grip:SetScript("OnEnter", function()
-		bar:SetAlpha(1)
-		GameTooltip:SetOwner(grip, "ANCHOR_BOTTOM")
-		GameTooltip:SetText(L.TRACKER_RESIZE)
+	local marks = {}
+	local function bar(w, h)
+		local outline = grip:CreateTexture(nil, "ARTWORK")
+		outline:SetColorTexture(0, 0, 0, 0.8)
+		outline:SetSize(w + 2, h + 2)
+		local mark = grip:CreateTexture(nil, "OVERLAY")
+		mark:SetColorTexture(unpack(GOLD))
+		mark:SetSize(w, h)
+		marks[#marks + 1] = mark
+		return outline, mark
+	end
+	local tip
+	if width and height then
+		grip:SetSize(20, 20)
+		grip:SetPoint("BOTTOMRIGHT", 6, -6)
+		-- an "L" turned around: the bottom right corner
+		local o1, m1 = bar(14, 4)
+		local o2, m2 = bar(4, 14)
+		for _, t in ipairs({ o1, m1 }) do t:SetPoint("BOTTOMRIGHT", -3, 3) end
+		for _, t in ipairs({ o2, m2 }) do t:SetPoint("BOTTOMRIGHT", -3, 3) end
+		tip = L.EDIT_GRIP_SIZE
+	elseif width then
+		grip:SetPoint("TOPRIGHT", 7, -Tracker.HEADER_HEIGHT)
+		grip:SetPoint("BOTTOMRIGHT", 7, 20)
+		grip:SetWidth(12)
+		local o, m = bar(4, 60)
+		o:SetPoint("CENTER")
+		m:SetPoint("CENTER")
+		tip = L.EDIT_GRIP_WIDTH
+	else
+		grip:SetPoint("BOTTOMLEFT", 0, -7)
+		grip:SetPoint("BOTTOMRIGHT", -20, -7)
+		grip:SetHeight(12)
+		local o, m = bar(60, 4)
+		o:SetPoint("CENTER")
+		m:SetPoint("CENTER")
+		tip = L.EDIT_GRIP_HEIGHT
+	end
+	local function light(on)
+		for _, mark in ipairs(marks) do
+			mark:SetColorTexture(unpack(on and { 1, 0.9, 0.5 } or GOLD))
+		end
+	end
+	grip:SetScript("OnEnter", function(self)
+		light(true)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(tip)
 		GameTooltip:Show()
 	end)
-	grip:SetScript("OnLeave", function()
-		if not grip.dragging then
-			bar:SetAlpha(0.6)
+	grip:SetScript("OnLeave", function(self)
+		if not self.dragging then
+			light(false)
 		end
 		GameTooltip:Hide()
 	end)
-	grip:SetScript("OnMouseDown", function(_, button)
-		if button ~= "LeftButton" then
-			return
+	grip:SetScript("OnMouseDown", function(self, button)
+		if button == "LeftButton" then
+			self.dragging = true
+			startResize(self)
 		end
-		local scale = frame:GetEffectiveScale()
-		local _, y = GetCursorPosition()
-		grip.dragging = { y = y / scale, height = Tracker.list:GetHeight() } -- from what it shows now
-		grip:SetScript("OnUpdate", function()
-			local _, now = GetCursorPosition()
-			local start = grip.dragging
-			ns.charDB.listHeight = Tracker.ClampHeight(start.height + (start.y - now / scale), room())
-			Tracker.Layout()
-		end)
 	end)
-	grip:SetScript("OnMouseUp", function()
-		grip.dragging = nil
-		grip:SetScript("OnUpdate", nil)
-		bar:SetAlpha(0.6)
+	grip:SetScript("OnMouseUp", function(self)
+		stopResize(self)
+		light(self:IsMouseOver())
 	end)
+	grip:Hide()
+	grips[#grips + 1] = grip
 	return grip
+end
+
+-- Edit Mode entered or left (UI/EditMode.lua)
+function Tracker.SetEditing(on)
+	editing = on
+	for _, grip in ipairs(grips) do
+		grip:SetShown(on)
+	end
+	if Tracker.frame then
+		Tracker.Layout()
+	end
 end
 
 local function create()
 	local frame = CreateFrame("Frame", "QuestsTrackerFrame", UIParent)
 	frame:Hide()
-	frame:SetSize(Tracker.WIDTH, Tracker.HEADER_HEIGHT)
+	frame:SetSize(Tracker.DEFAULT_WIDTH, Tracker.HEADER_HEIGHT)
 	frame:SetMovable(true)
 	frame:SetClampedToScreen(true)
 	frame:SetFrameStrata("MEDIUM")
@@ -250,15 +427,6 @@ local function create()
 	header:SetHeight(Tracker.HEADER_HEIGHT)
 	dress(header, HEADER_BG, 14)
 	header:EnableMouse(true)
-	header:RegisterForDrag("LeftButton")
-	header:SetScript("OnDragStart", function()
-		frame:StartMoving()
-	end)
-	header:SetScript("OnDragStop", function()
-		frame:StopMovingOrSizing()
-		savePosition(frame)
-		Tracker.Layout() -- the room on screen changed
-	end)
 
 	local collapse = collapseButton(header)
 	collapse:SetPoint("LEFT", 8, 0)
@@ -283,14 +451,14 @@ local function create()
 		scrollBy(delta)
 	end)
 	local body = CreateFrame("Frame", nil, list)
-	body:SetSize(Tracker.WIDTH + Tracker.INSET * 2, 1)
+	body:SetSize(Tracker.DEFAULT_WIDTH + Tracker.INSET * 2, 1)
 	list:SetScrollChild(body)
 
-	local grip = newGrip(frame)
-	grip:SetPoint("TOPLEFT", list, "BOTTOMLEFT", Tracker.INSET, 0)
-	grip:SetPoint("TOPRIGHT", list, "BOTTOMRIGHT", -Tracker.INSET, 0)
+	newGrip(frame, true, false)
+	newGrip(frame, false, true)
+	newGrip(frame, true, true)
 
-	Tracker.frame, Tracker.header, Tracker.list, Tracker.body, Tracker.grip = frame, header, list, body, grip
+	Tracker.frame, Tracker.header, Tracker.list, Tracker.body = frame, header, list, body
 	return frame
 end
 
@@ -302,4 +470,5 @@ ns.RegisterEvent("PLAYER_LOGIN", "Tracker", function()
 	if ns.Cards then
 		ns.Cards.Show(ns.Quests.All())
 	end
+	C_Timer.After(0, Tracker.Layout) -- again once the game has placed it (its room on screen)
 end)

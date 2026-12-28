@@ -262,6 +262,7 @@ end
 -- Showing a list ------------------------------------------------------------------
 
 local pool = {}
+local shown = {} -- the list last shown, to draw it again at a new width
 
 -- Stacks one card per quest of the list in the tracker's body, top to bottom
 function Cards.Show(list)
@@ -269,7 +270,8 @@ function Cards.Show(list)
 	if not body then
 		return
 	end
-	local width, inset = ns.Tracker.WIDTH, ns.Tracker.INSET
+	shown = list
+	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
 	local y = inset
 	for i, quest in ipairs(list) do
 		local card = pool[i] or newCard(body)
@@ -284,6 +286,11 @@ function Cards.Show(list)
 	end
 	body:SetHeight(math.max(y - Cards.GAP + inset, 1))
 	ns.Tracker.Layout()
+end
+
+-- The same cards again (the tracker's width changed)
+function Cards.Redraw()
+	Cards.Show(shown)
 end
 
 ns.Quests.OnChange("Cards", function(quests)

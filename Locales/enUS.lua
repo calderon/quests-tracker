@@ -15,7 +15,11 @@ local EN = {
 	VERSION = "version %s",
 	-- The tracker
 	TRACKER_SETTINGS = "Settings",
-	TRACKER_RESIZE = "Drag to make the list taller or shorter",
+	EDIT_WIDTH = "Width",
+	EDIT_LIST_HEIGHT = "List height",
+	EDIT_GRIP_WIDTH = "Drag to make it wider or narrower",
+	EDIT_GRIP_HEIGHT = "Drag to make the list taller or shorter",
+	EDIT_GRIP_SIZE = "Drag to change its width and height",
 
 	-- Quest cards
 	CARD_READY = "Ready to turn in",
