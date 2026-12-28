@@ -13,7 +13,8 @@
         { "type": "chore", "section": "Miscellaneous", "hidden": true }
       ],
       "extra-files": [
-        { "type": "generic", "path": "QuestsTracker.toc" }
+        { "type": "generic", "path": "QuestsTracker.toc" },
+        { "type": "generic", "path": "Core/Init.lua" }
       ]
     }
   }

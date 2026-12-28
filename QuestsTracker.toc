@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Quests Tracker
+## Notes: A clear quest tracker: your quests by zone or by level, with their objectives, items and routes.
+## Notes-esES: Un seguimiento de misiones claro: tus misiones por zona o por nivel, con sus objetivos, objetos y rutas.
+## Notes-esMX: Un seguimiento de misiones claro: tus misiones por zona o por nivel, con sus objetivos, objetos y rutas.
+## Author: Daniel Calderón
+# x-release-please-start-version
+## Version: 0.0.0
+# x-release-please-end
+## Category: Quests
+## X-Curse-Project-ID: 1910853
+## OptionalDeps: MapScout, Bridge, Questie, Spoken, Spoken_Quests
+## SavedVariables: QuestsTrackerDB
+## SavedVariablesPerCharacter: QuestsTrackerCharDB
+
+Locales/enUS.lua
+Locales/esES.lua
+Core/Init.lua

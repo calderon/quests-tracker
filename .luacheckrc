@@ -18,6 +18,7 @@ globals = {
 	"QuestsTrackerDB",
 	"QuestsTrackerCharDB",
 	"SLASH_QUESTSTRACKER1",
+	"SLASH_QUESTSTRACKER2",
 	"SlashCmdList",
 }
 
