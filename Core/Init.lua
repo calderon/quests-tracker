@@ -76,9 +76,11 @@ end)
 -- Saved settings -------------------------------------------------------------
 -- ns.db (account) and ns.charDB (character) are ready from ADDON_LOADED on.
 -- Defaults fill in what is missing, so a new setting needs no migration.
+-- Each module adds its own defaults to ns.DEFAULTS / ns.CHAR_DEFAULTS when
+-- it loads (before ADDON_LOADED).
 
-local DEFAULTS = {}
-local CHAR_DEFAULTS = {}
+ns.DEFAULTS, ns.CHAR_DEFAULTS = {}, {}
+local DEFAULTS, CHAR_DEFAULTS = ns.DEFAULTS, ns.CHAR_DEFAULTS
 
 local function fillDefaults(saved, defaults)
 	for key, value in pairs(defaults) do

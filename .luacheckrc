@@ -31,6 +31,7 @@ files["spec/helpers/"] = {
 -- Globals Quests Tracker defines
 globals = {
 	"QuestsTrackerDB",
+	"QuestsTrackerFrame",
 	"QuestsTrackerCharDB",
 	"SLASH_QUESTSTRACKER1",
 	"SLASH_QUESTSTRACKER2",
@@ -48,5 +49,5 @@ read_globals = {
 	-- Functions
 	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "UnitQuestTrivialLevelRange",
 	-- Frames and UI
-	"UIParent", "DEFAULT_CHAT_FRAME",
+	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal",
 }
