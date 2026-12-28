@@ -25,6 +25,9 @@ local EN = {
 	-- Views
 	VIEW_LOG = "Log",
 	VIEW_LEVEL = "By level",
+	VIEW_ZONE = "By zone",
+	SECTION_HERE_NAMED = "In your zone (%s)",
+	ZONE_OTHER = "Other",
 	SECTION_HERE = "In your zone",
 	SECTION_REST = "Rest of the world",
 
