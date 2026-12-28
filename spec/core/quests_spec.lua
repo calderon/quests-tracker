@@ -103,7 +103,7 @@ describe("reading the log", function()
 		assert.are.same({
 			id = 1, title = "Quest 1", level = 32, difficulty = "difficult", difficultySource = "formula", dungeon = false, elite = false,
 			objectives = { { text = "Wolf: 2/5", done = false }, { text = "Bear: 1/1", done = true } },
-			complete = false, failed = false, zone = "Elwynn Forest", onMap = false, tracked = false,
+			complete = false, failed = false, zone = "Elwynn Forest", onMap = false, tracked = false, logIndex = 2,
 		}, list[1])
 		assert.are.equal("Gnomeregan", list[2].zone)
 		assert.is_true(list[2].dungeon and list[2].tracked and list[2].complete)
@@ -263,5 +263,36 @@ describe("objectives without a name yet", function()
 		assert.are.equal(0, PendingTimers())
 		FireEvent("GET_ITEM_INFO_RECEIVED", 123)
 		assert.are.equal(1, PendingTimers())
+	end)
+end)
+
+describe("quest items", function()
+	before_each(ResetWoW)
+
+	it("are the item the game gives the quest to use", function()
+		StubGlobals({ GetQuestLogSpecialItemInfo = function(index)
+			if index == 4 then
+				return "|cffffffff|Hitem:6436::::::::|h[Cajón]|h|r", 134400, 3, 1
+			end
+		end })
+		local Quests = load().Quests
+		assert.are.same({ link = "|cffffffff|Hitem:6436::::::::|h[Cajón]|h|r", texture = 134400, charges = 3, whenComplete = true },
+			Quests.ItemOf(4))
+		assert.is_nil(Quests.ItemOf(5))
+	end)
+
+	it("are nothing on a client without them", function()
+		assert.is_nil(load().Quests.ItemOf(1))
+	end)
+end)
+
+describe("item objectives", function()
+	before_each(ResetWoW)
+
+	it("give the name of the item they ask for", function()
+		local Quests = load().Quests
+		assert.are.equal("Cajón con agujeros", Quests.ItemName("Cajón con agujeros: 1/1"))
+		assert.are.equal("Tubérculo hojazul", Quests.ItemName("Tubérculo hojazul: 0/6"))
+		assert.is_nil(Quests.ItemName("Ready"))
 	end)
 end)

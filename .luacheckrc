@@ -26,7 +26,7 @@ files["spec/helpers/"] = {
 		"GetLocale", "CreateFrame", "DEFAULT_CHAT_FRAME", "geterrorhandler", "strtrim", "C_Timer", "SlashCmdList",
 		"QuestsTrackerDB", "QuestsTrackerCharDB", "LibStub", "CopyTable", "UIParent", "ObjectiveTrackerFrame", "InCombatLockdown", "Questie", "QuestieLoader", "Settings", "C_Map", "GetQuestUiMapID", "OpenWorldMap", "MapScoutAPI", "InputUtil", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
 		"Enum", "C_PlayerInfo", "QuestDifficultyColors", "GetQuestDifficultyColor",
-		"C_AddOns", "IsAddOnLoaded", "VoiceOver", "Spoken",
+		"C_AddOns", "IsAddOnLoaded", "VoiceOver", "Spoken", "GetQuestLogSpecialItemInfo",
 	},
 }
 

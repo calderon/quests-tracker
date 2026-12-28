@@ -266,6 +266,12 @@ end
 -- The window ---------------------------------------------------------------------
 
 function Tracker.SetCollapsed(collapsed)
+	if ns.Items and ns.Items.Busy() then -- an item button on show, in combat
+		ns.Items.WhenFree("collapse", function()
+			Tracker.SetCollapsed(collapsed)
+		end)
+		return
+	end
 	ns.charDB.collapsed = collapsed
 	Tracker.frame.collapse.plus:SetShown(collapsed)
 	Tracker.list:SetShown(not collapsed)
@@ -399,6 +405,9 @@ function Tracker.FadeEdges()
 end
 
 local function scrollBy(delta)
+	if ns.Items and ns.Items.Busy() then
+		return -- an item button on show can't move in combat
+	end
 	local list = Tracker.list
 	local content, view = Tracker.body:GetHeight(), list:GetHeight()
 	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll() - delta * Tracker.SCROLL_STEP, content, view))
