@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/calderon/quests-tracker/compare/v1.0.0...v1.1.0) (2026-12-28)
+
+
+### Features
+
+* add a route pin to the cards ([865d271](https://github.com/calderon/quests-tracker/commit/865d271a38e6b2b9de714566b33ae7b1b9937a12)), refs [#52](https://github.com/calderon/quests-tracker/issues/52)
+* add a speaker to the cards with Spoken Quests ([60c4d84](https://github.com/calderon/quests-tracker/commit/60c4d84b228b706ee6f922e9d492d5ceefd8b2ae)), refs [#50](https://github.com/calderon/quests-tracker/issues/50)
+* add item buttons to the cards ([b5dc7e0](https://github.com/calderon/quests-tracker/commit/b5dc7e050f2e660abdb0dafd69938d7b77aeb1fb)), refs [#51](https://github.com/calderon/quests-tracker/issues/51)
+* fade out the edges of the list when it scrolls ([05d30a5](https://github.com/calderon/quests-tracker/commit/05d30a52cfbda3793c19cd86a7da6184eeb73a60)), refs [#57](https://github.com/calderon/quests-tracker/issues/57)
+* gather the quests ready to turn in, in a folded block ([30e67a7](https://github.com/calderon/quests-tracker/commit/30e67a7dddcc55ddd8e5918b03d62e3768b5b63d)), refs [#58](https://github.com/calderon/quests-tracker/issues/58)
+* remove the abandon button from the cards ([432d245](https://github.com/calderon/quests-tracker/commit/432d2459a3a7109d0f6bee82611b6b7195d567b4)), refs [#54](https://github.com/calderon/quests-tracker/issues/54)
+* show or hide the quests' details from the header ([21e962b](https://github.com/calderon/quests-tracker/commit/21e962bc06a49b161466869cb41bb39a56800ae4)), refs [#59](https://github.com/calderon/quests-tracker/issues/59)
+
 ## 1.0.0 (2026-12-28)
 
 
