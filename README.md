@@ -13,6 +13,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 ### ✨ Features
 
 * **Every quest as a card**: colored by how hard it is for you (red, orange, yellow, green or grey, as the game's quest log), with `[level] Name`, its objectives (done ones dimmed) or *Ready to turn in*.
+* **Quests ready to turn in, apart**: they leave their sections and gather at the top in a folded block, *N quests ready to turn in*. Unfold it to see them all, in light blue.
 * **See at a glance what each quest is**: dungeon quests show **M** after their level and a green border; the quests you track, a light one; a tracked dungeon quest, a light green one.
 * **Three views**, in tabs:
   * **Log**: the quests you track first, then *In your zone* and *Rest of the world*.
@@ -49,6 +50,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 | Fold the tracker to its header, or unfold it | Click **−** / **+** in the header | Same |
 | Change the view | Click **Log**, **By level** or **By zone** | Same |
 | Fold a section or a zone | Click its heading | Same |
+| See the quests ready to turn in | Click *N quests ready to turn in* | Same |
 | See more quests | **Mouse wheel** over the list | Scroll with the trackpad or mouse |
 | See a quest's details | **Click** its card | Same |
 | Track a quest, or stop tracking it | Click its **eye** | Same |
@@ -129,6 +131,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 ### ✨ Funciones
 
 * **Cada misión en una tarjeta**: del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego), con `[nivel] Nombre`, sus objetivos (los hechos, atenuados) o *Lista para entregar*.
+* **Las listas para entregar, aparte**: salen de sus secciones y se juntan arriba en un bloque plegado, *N misiones listas para entregar*. Despliégalo para verlas todas, en azul claro.
 * **Qué es cada misión, de un vistazo**: las de mazmorra llevan **M** tras el nivel y un borde verde; las que sigues, uno claro; una de mazmorra que sigues, uno verde claro.
 * **Tres vistas**, en pestañas:
   * **Registro**: primero las que sigues, después *En tu zona* y *En el resto del mundo*.
@@ -165,6 +168,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 | Plegar el seguimiento hasta su cabecera, o desplegarlo | Pulsa **−** / **+** en la cabecera | Igual |
 | Cambiar de vista | Pulsa **Registro**, **Por nivel** o **Por zona** | Igual |
 | Plegar una sección o una zona | Pulsa su encabezado | Igual |
+| Ver las misiones listas para entregar | Pulsa *N misiones listas para entregar* | Igual |
 | Ver más misiones | **Rueda del ratón** sobre la lista | Desliza con el trackpad o el ratón |
 | Ver los detalles de una misión | **Pulsa** su tarjeta | Igual |
 | Seguir una misión, o dejar de seguirla | Pulsa su **ojo** | Igual |

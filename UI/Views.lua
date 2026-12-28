@@ -11,6 +11,8 @@
 -- (highest first) and title, with no sections.
 -- The By zone view: the classic quest log, each quest under its zone (see
 -- Views.ZoneRows).
+-- In every view, the quests ready to turn in leave their sections and go
+-- first, in a block of their own, folded by default (#58: see Views.WithReady).
 -- The view is drawn again when the quests change and when the player changes
 -- zone.
 
@@ -160,6 +162,42 @@ function Views.ZoneRows(quests, zone, collapsed)
 	return rows
 end
 
+-- The quests ready to turn in (complete, not failed) and the rest (pure: tested)
+function Views.SplitReady(quests)
+	local ready, rest = {}, {}
+	for _, quest in ipairs(quests) do
+		if quest.complete and not quest.failed then
+			ready[#ready + 1] = quest
+		else
+			rest[#rest + 1] = quest
+		end
+	end
+	return ready, rest
+end
+
+-- The block of the quests ready to turn in, then the view's own rows for the
+-- rest (pure: tested). The block is folded unless the player unfolded it:
+-- sections.ready = true while it is open (the other way round from the other
+-- sections, which are open by default).
+function Views.WithReady(quests, sections, rowsOf)
+	local ready, rest = Views.SplitReady(quests)
+	local rows = {}
+	if #ready > 0 then
+		local folded = sections.ready ~= true
+		local title = #ready == 1 and L.READY_ONE or L.READY_MANY:format(#ready)
+		rows[1] = { section = "ready", title = title, collapsed = folded, ready = true }
+		if not folded then
+			for _, quest in ipairs(Views.Sort(ready)) do
+				rows[#rows + 1] = { quest = quest, ready = true }
+			end
+		end
+	end
+	for _, row in ipairs(rowsOf(rest)) do
+		rows[#rows + 1] = row
+	end
+	return rows
+end
+
 -- The views, in the tabs' order
 Views.LIST = {
 	{ key = "log", title = function() return L.VIEW_LOG end, rows = function(quests, zone, collapsed)
@@ -199,7 +237,10 @@ end
 -- Draws the chosen view again with the current quests and zone
 function Views.Refresh()
 	if ns.Cards and ns.charDB then
-		ns.Cards.ShowRows(chosen().rows(ns.Quests.All(), currentZone(), ns.charDB.sections))
+		local zone, sections = currentZone(), ns.charDB.sections
+		ns.Cards.ShowRows(Views.WithReady(ns.Quests.All(), sections, function(rest)
+			return chosen().rows(rest, zone, sections)
+		end))
 		paintTabs()
 	end
 end
