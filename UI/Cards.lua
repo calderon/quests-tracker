@@ -2,8 +2,8 @@
 --
 -- One card per quest: background by difficulty, "[level] Title" ("[levelM]"
 -- for dungeon quests), a colored border for dungeon and tracked quests, its objectives (done ones dimmed),
--- "Ready to turn in" once complete, and two buttons: the eye (track /
--- untrack, lit while tracked) and the X (abandon, after a confirmation).
+-- "Ready to turn in" once complete, and the eye (track / untrack, lit while
+-- tracked). Abandoning is done from the quest's details (a click on the card).
 -- With Spoken Quests, a speaker on the right of the title (UI/Speaker.lua).
 -- Cards.ShowRows(rows) stacks cards and section headers in the tracker's
 -- body; the views (UI/Views.lua) decide which quests, in what order.
@@ -23,7 +23,6 @@ local BUTTON = 26
 
 local CREAM = { 1, 0.96, 0.88 }
 local DARK_TEXT = { 0.25, 0.16, 0.06 }
-local GOLD = { 0.86, 0.66, 0.26 }
 local EDGE = { 0.55, 0.5, 0.45 }
 
 -- Flat style per difficulty (prototype, docs/design/states-flat.png):
@@ -85,70 +84,6 @@ local function toggleTrack(questID)
 	else
 		log().AddQuestWatch(questID)
 	end
-end
-
-local function canAbandon(questID)
-	local api = log()
-	return api.SetSelectedQuest ~= nil and api.SetAbandonQuest ~= nil and api.AbandonQuest ~= nil
-		and (api.CanAbandonQuest == nil or api.CanAbandonQuest(questID) == true)
-end
-
-local function abandonNow(questID)
-	local api = log()
-	local old = api.GetSelectedQuest and api.GetSelectedQuest()
-	api.SetSelectedQuest(questID)
-	api.SetAbandonQuest()
-	api.AbandonQuest()
-	if old and old ~= questID and old ~= 0 then
-		api.SetSelectedQuest(old)
-	end
-end
-
--- Our own confirmation (the game's StaticPopup would be tainted by an addon
--- opening it): "Abandon «title»?" with Abandon and Cancel
-local dialog
-
-local function buildDialog()
-	dialog = CreateFrame("Frame", "QuestsTrackerAbandonDialog", UIParent, "BackdropTemplate")
-	dialog:SetSize(320, 110)
-	dialog:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
-	dialog:SetFrameStrata("DIALOG")
-	dialog:EnableMouse(true)
-	dialog:SetBackdrop({
-		bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-		tile = true, tileSize = 32, edgeSize = 32,
-		insets = { left = 11, right = 12, top = 12, bottom = 11 },
-	})
-	dialog.text = dialog:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	dialog.text:SetPoint("TOP", 0, -22)
-	dialog.text:SetWidth(280)
-	local yes = CreateFrame("Button", nil, dialog, "UIPanelButtonTemplate")
-	yes:SetSize(120, 24)
-	yes:SetPoint("BOTTOMRIGHT", dialog, "BOTTOM", -6, 18)
-	yes:SetText(L.CARD_ABANDON)
-	yes:SetScript("OnClick", function()
-		dialog:Hide()
-		abandonNow(dialog.questID)
-	end)
-	local no = CreateFrame("Button", nil, dialog, "UIPanelButtonTemplate")
-	no:SetSize(120, 24)
-	no:SetPoint("BOTTOMLEFT", dialog, "BOTTOM", 6, 18)
-	no:SetText(L.CANCEL)
-	no:SetScript("OnClick", function()
-		dialog:Hide()
-	end)
-	table.insert(UISpecialFrames, "QuestsTrackerAbandonDialog") -- Escape closes it
-	dialog:Hide()
-end
-
-local function confirmAbandon(quest)
-	if not dialog then
-		buildDialog()
-	end
-	dialog.questID = quest.id
-	dialog.text:SetText(L.CARD_ABANDON_CONFIRM:format(quest.title))
-	dialog:Show()
 end
 
 -- Building a card ------------------------------------------------------------------
@@ -219,18 +154,8 @@ local function newCard(parent)
 	card.lines = {}
 	card.font = font
 
-	card.close = roundButton(card, "close")
-	card.close:SetPoint("BOTTOMRIGHT", -10, 8)
-	card.close.fill:SetVertexColor(0.62, 0.13, 0.10)
-	card.close.ring:SetVertexColor(unpack(GOLD))
-	card.close.glyph:SetVertexColor(unpack(CREAM))
-	card.close:SetScript("OnClick", function(self)
-		confirmAbandon(self:GetParent().quest)
-	end)
-	tooltip(card.close, L.CARD_ABANDON)
-
 	card.eye = roundButton(card, "eye")
-	card.eye:SetPoint("RIGHT", card.close, "LEFT", -6, 0)
+	card.eye:SetPoint("BOTTOMRIGHT", -10, 8)
 	card.eye.fill:SetVertexColor(0.20, 0.15, 0.10)
 	card.eye:SetScript("OnClick", function(self)
 		toggleTrack(self:GetParent().quest.id)
@@ -290,9 +215,6 @@ local function fill(card, quest, width)
 	local tracked = quest.tracked
 	card.eye.ring:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.55, 0.45, 0.30 }))
 	card.eye.glyph:SetVertexColor(unpack(tracked and { 1, 0.82, 0.25 } or { 0.75, 0.70, 0.60 }))
-	local abandonable = canAbandon(quest.id)
-	card.close:SetEnabled(abandonable)
-	card.close:SetAlpha(abandonable and 1 or 0.4)
 
 	local height = y + 4 + BUTTON + 8
 	card:SetHeight(height)
@@ -392,11 +314,6 @@ function Cards.Each(fn)
 			end
 		end
 	end
-end
-
--- Whether a dialog of the cards is open (the abandon confirmation)
-function Cards.DialogOpen()
-	return dialog ~= nil and dialog:IsShown()
 end
 
 -- The same rows again (the tracker's width changed)

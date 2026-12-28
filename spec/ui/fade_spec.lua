@@ -16,13 +16,12 @@ describe("fading", function()
 		assert.are.equal(0.25, ns.db.fadeAlpha)
 	end)
 
-	it("fades only without the mouse, outside Edit Mode and with no dialog open", function()
+	it("fades only without the mouse and outside Edit Mode", function()
 		local F = load().Fade
-		assert.are.equal(0.35, F.Target(true, false, false, false, 0.35))
-		assert.are.equal(1, F.Target(true, true, false, false, 0.35)) -- mouse over it
-		assert.are.equal(1, F.Target(true, false, true, false, 0.35)) -- Edit Mode
-		assert.are.equal(1, F.Target(true, false, false, true, 0.35)) -- the abandon dialog
-		assert.are.equal(1, F.Target(false, false, false, false, 0.35)) -- turned off
+		assert.are.equal(0.35, F.Target(true, false, false, 0.35))
+		assert.are.equal(1, F.Target(true, true, false, 0.35)) -- mouse over it
+		assert.are.equal(1, F.Target(true, false, true, 0.35)) -- Edit Mode
+		assert.are.equal(1, F.Target(false, false, false, 0.35)) -- turned off
 	end)
 
 	it("moves smoothly towards the target without passing it", function()
