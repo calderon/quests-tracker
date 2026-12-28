@@ -2,7 +2,7 @@
 --
 -- ns.Quests.All() gives the quests of the log, in log order, each as
 --   { id, title, level, difficulty, dungeon, elite, objectives = { { text, done } },
---     complete, failed, zone, onMap, tracked }
+--     complete, failed, zone, onMap, tracked, logIndex, item = { link, texture, charges, whenComplete } }
 -- (zone: the log's header the quest is under, usually its zone or dungeon).
 -- ns.Quests.OnChange(owner, fn) calls fn(quests) whenever the model changes.
 --
@@ -109,16 +109,42 @@ function Quests.Objective(text)
 	return text, false
 end
 
+-- The item's name in an item objective's text: "Cajón con agujeros: 1/1"
+function Quests.ItemName(text)
+	local name = text:match("^(.-)%s*:%s*%d+%s*/%s*%d+%s*$")
+	return name ~= "" and name or nil
+end
+
 local function objectivesOf(questID)
 	local list, nameless = {}, false
 	for _, objective in ipairs(call(C_QuestLog.GetQuestObjectives, questID) or {}) do
 		if type(objective.text) == "string" and objective.text ~= "" then
 			local text, missing = Quests.Objective(objective.text)
-			list[#list + 1] = { text = text, done = objective.finished == true }
+			local entry = { text = text, done = objective.finished == true }
+			if objective.type == "item" and not missing then
+				-- the item it asks for, to find it in the bags (UI/Items.lua)
+				entry.itemName = Quests.ItemName(text)
+				entry.itemID = type(objective.objectID) == "number" and objective.objectID > 0 and objective.objectID or nil
+			end
+			list[#list + 1] = entry
 			nameless = nameless or missing
 		end
 	end
 	return list, nameless
+end
+
+-- The item the quest gives to use (the game's "special item"), or nil:
+-- { link, texture, charges, whenComplete (shown also once complete) }
+function Quests.ItemOf(logIndex)
+	local read = rawget(_G, "GetQuestLogSpecialItemInfo")
+	if not read then
+		return nil
+	end
+	local ok, link, texture, charges, whenComplete = pcall(read, logIndex)
+	if not ok or type(link) ~= "string" or not link:match("item:%d+") then
+		return nil
+	end
+	return { link = link, texture = texture, charges = charges, whenComplete = whenComplete == true or whenComplete == 1 }
 end
 
 local function isComplete(questID, info)
@@ -171,6 +197,8 @@ function Quests.Read()
 				zone = header,
 				onMap = info.isOnMap == true,
 				tracked = call(C_QuestLog.GetQuestWatchType, questID) ~= nil,
+				logIndex = i, -- for its item (UI/Items.lua)
+				item = Quests.ItemOf(i),
 			}
 		end
 	end
@@ -185,6 +213,7 @@ function Quests.Signature(list)
 		parts[#parts + 1] = table.concat({
 			q.id, q.title, q.level, q.difficulty, tostring(q.dungeon), tostring(q.elite),
 			tostring(q.complete), tostring(q.failed), q.zone or "", tostring(q.onMap), tostring(q.tracked),
+			q.item and q.item.link or "", q.logIndex or 0,
 		}, "\1")
 		for _, o in ipairs(q.objectives) do
 			parts[#parts + 1] = o.text .. "\1" .. tostring(o.done)

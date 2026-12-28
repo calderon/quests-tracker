@@ -27,6 +27,7 @@ UI/Border.lua
 UI/Tracker.lua
 UI/Cards.lua
 UI/Speaker.lua
+UI/Items.lua
 UI/Details.lua
 UI/Views.lua
 UI/EditMode.lua

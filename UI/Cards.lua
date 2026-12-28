@@ -196,6 +196,7 @@ local function fill(card, quest, width, ready)
 
 	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
+	local itemSize = ns.Items and ns.Items.SIZE or 0
 	local room = (speaker and ns.Speaker.SIZE + 4 or 0) + (compact and BUTTON + 6 or 0)
 	card.title:SetWidth(width - PAD * 2 - room)
 	card.title:SetText(Cards.Title(quest))
@@ -208,6 +209,9 @@ local function fill(card, quest, width, ready)
 	card.eye:ClearAllPoints()
 
 	if compact then
+		if ns.Items then
+			ns.Items.Attach(card, quest, true)
+		end
 		for _, line in ipairs(card.lines) do
 			line:Hide()
 		end
@@ -226,12 +230,16 @@ local function fill(card, quest, width, ready)
 		card.speaker:ClearAllPoints()
 		card.speaker:SetPoint("TOPRIGHT", -10, -8)
 	end
+	-- The quest's item on the left, under the title; the objectives beside it
+	local itemTop = y
+	local items = ns.Items and ns.Items.Attach(card, quest, false, PAD, itemTop) or 0
+	local left = items > 0 and PAD + itemSize + 8 or PAD
 	local lines = Cards.Lines(quest, ready)
 	for i, item in ipairs(lines) do
 		local line = lineAt(card, i)
 		line:ClearAllPoints()
-		line:SetPoint("TOPLEFT", PAD, -y)
-		line:SetWidth(width - PAD * 2)
+		line:SetPoint("TOPLEFT", left, -y)
+		line:SetWidth(width - left - PAD)
 		line:SetText(item.text)
 		line:SetTextColor(style.text[1], style.text[2], style.text[3], item.done and 0.55 or 1)
 		line:Show()
@@ -239,6 +247,9 @@ local function fill(card, quest, width, ready)
 	end
 	for i = #lines + 1, #card.lines do
 		card.lines[i]:Hide()
+	end
+	if items > 0 then
+		y = math.max(y, itemTop + items * (itemSize + 4))
 	end
 
 	local height = y + 4 + BUTTON + 8
@@ -312,6 +323,15 @@ function Cards.ShowRows(rows)
 	if not body then
 		return
 	end
+	if ns.Items and ns.Items.Busy() then
+		-- An item button on show, in combat: nothing may move. The texts change
+		-- in place, and the list is drawn again once combat ends.
+		Cards.UpdateTexts(rows)
+		ns.Items.WhenFree("cards", function()
+			Cards.ShowRows(rows)
+		end)
+		return
+	end
 	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
 	local y = inset
@@ -350,6 +370,37 @@ function Cards.ShowRows(rows)
 	ns.Tracker.Layout()
 	if ns.Fade then
 		ns.Fade.Apply() -- new cards start opaque
+	end
+end
+
+-- The cards' texts from new rows, without moving anything (in combat): each
+-- card on show takes its quest's new title and objectives, as long as it has
+-- the same number of lines
+function Cards.UpdateTexts(rows)
+	local byID = {}
+	for _, row in ipairs(rows) do
+		if row.quest then
+			byID[row.quest.id] = row
+		end
+	end
+	for _, card in ipairs(pool) do
+		local row = card:IsShown() and card.quest and byID[card.quest.id]
+		if row then
+			card.quest = row.quest
+			card.title:SetText(Cards.Title(row.quest))
+			local lines = Cards.Lines(row.quest, row.ready)
+			local shownLines = 0
+			for _, line in ipairs(card.lines) do
+				if line:IsShown() then
+					shownLines = shownLines + 1
+				end
+			end
+			if shownLines == #lines then
+				for i, item in ipairs(lines) do
+					card.lines[i]:SetText(item.text)
+				end
+			end
+		end
 	end
 end
 
