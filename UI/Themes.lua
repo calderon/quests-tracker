@@ -32,14 +32,18 @@ Themes.FLAT = {
 	-- the Edit Mode resize grips
 	grip = { normal = GOLD, active = { 1, 0.9, 0.5 } },
 	tabs = {
-		back = { 0.08, 0.06, 0.04, 0.9 },
+		box = { bg = { 0.08, 0.06, 0.04, 0.9 }, edge = { 0.08, 0.06, 0.04, 0.9 } }, -- the chosen tab's
 		selected = { 0.55, 0.95, 0.45 },
 		normal = { 1, 0.96, 0.88 },
 		bar = { 0.86, 0.66, 0.26, 0.8 },
 	},
 	section = { text = TITLE_GOLD },
 	-- the block of the quests ready to turn in: its header
-	ready = { bg = { 0.06, 0.13, 0.22, 0.92 }, edge = { 0.50, 0.78, 0.98 }, text = { 0.80, 0.91, 1 } },
+	ready = {
+		box = { bg = { 0.06, 0.13, 0.22, 0.92 }, edge = { 0.50, 0.78, 0.98 } },
+		button = { bg = { 0.06, 0.13, 0.22, 0.92 }, edge = { 0.50, 0.78, 0.98 } },
+		text = { 0.80, 0.91, 1 },
+	},
 	card = {
 		-- background, title and text colors per difficulty (and for ready quests);
 		-- light: a light background (dark accents on it)
@@ -69,13 +73,12 @@ Themes.FLAT = {
 	item = { back = { 0.08, 0.06, 0.04, 0.9 }, usable = GOLD, disabled = { 0.45, 0.43, 0.40 } },
 	pin = { normal = "pin", lit = "pin_hover" }, -- Bridge's own pin
 	banner = {
-		bg = { 0.97, 0.94, 0.87 },
-		edge = GOLD,
+		box = { bg = { 0.97, 0.94, 0.87 }, edge = GOLD },
 		heading = { 0.55, 0.12, 0.08 },
 		title = { 0.20, 0.13, 0.06 },
 		link = { 0.55, 0.12, 0.08 },
-		info = { bg = { 0.24, 0.17, 0.10 }, edge = { 0.55, 0.42, 0.22 }, text = { 0.97, 0.93, 0.85 }, heading = "ffd040" },
-		action = { bg = { 0.62, 0.13, 0.10 }, edge = GOLD, text = { 1, 0.86, 0.45 } },
+		info = { box = { bg = { 0.24, 0.17, 0.10 }, edge = { 0.55, 0.42, 0.22 } }, text = { 0.97, 0.93, 0.85 }, heading = "ffd040" },
+		action = { box = { bg = { 0.62, 0.13, 0.10 }, edge = GOLD }, text = { 1, 0.86, 0.45 } },
 	},
 }
 
@@ -99,6 +102,79 @@ function Themes.Merge(base, over)
 		end
 	end
 	return merged
+end
+
+-- Dressing a frame ------------------------------------------------------------------
+-- Themes.Dress(frame, surface [, opts]) dresses a frame (a BackdropTemplate)
+-- as a theme's surface. Its background, one of:
+--   slice = { file, corner, size }: an image in nine pieces, center included
+--   image = file: one image stretched over it
+--   tile = file: an image repeated (parchment)
+--   bg = color: a flat color
+-- and its edge, one of:
+--   frame = { file, corner, size }: an image in nine pieces, see-through center
+--   edge = color: the game's rounded border (opts.tooltip = its size) or ours
+--     (ns.Border, opts.thickness)
+-- Files are in Media/; corner = { px, imageWidth [, imageHeight] } (UI/Slice.lua).
+
+local MEDIA = "Interface\\AddOns\\QuestsTracker\\Media\\"
+local WHITE = "Interface\\Buttons\\WHITE8x8"
+local TOOLTIP = "Interface\\Tooltips\\UI-Tooltip-Border"
+
+function Themes.Dress(frame, surface, opts)
+	opts = opts or {}
+	local skin = frame.qtSkin or {}
+	frame.qtSkin = skin
+	for _, key in ipairs({ "slice", "frame", "border" }) do
+		if skin[key] then
+			skin[key]:SetShown(false)
+		end
+	end
+	if skin.image then
+		skin.image:Hide()
+	end
+	local inset = opts.inset or 3
+	local backdrop
+	if surface.slice then
+		skin.slice = skin.slice or ns.Slice.Add(frame, "BACKGROUND")
+		skin.slice:Set(MEDIA .. surface.slice.file, surface.slice.corner, surface.slice.size, true)
+	elseif surface.image then
+		skin.image = skin.image or frame:CreateTexture(nil, "BACKGROUND")
+		skin.image:SetAllPoints()
+		skin.image:SetTexture(MEDIA .. surface.image)
+		skin.image:Show()
+	elseif surface.tile then
+		backdrop = { bgFile = MEDIA .. surface.tile, tile = true, tileSize = 256 }
+	else
+		backdrop = { bgFile = WHITE }
+	end
+	if backdrop and surface.edge and opts.tooltip and not surface.frame then
+		backdrop.edgeFile, backdrop.edgeSize = TOOLTIP, opts.tooltip
+	end
+	if backdrop then
+		backdrop.insets = { left = inset, right = inset, top = inset, bottom = inset }
+		frame:SetBackdrop(backdrop)
+		if surface.tile then
+			frame:SetBackdropColor(1, 1, 1, 1)
+		else
+			local bg = surface.bg or { 0, 0, 0, 0 }
+			frame:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] or 1)
+		end
+		if backdrop.edgeFile then
+			frame:SetBackdropBorderColor(unpack(surface.edge))
+		end
+	else
+		frame:SetBackdrop(nil)
+	end
+	if surface.frame then
+		skin.frame = skin.frame or ns.Slice.Add(frame, "BORDER")
+		skin.frame:Set(MEDIA .. surface.frame.file, surface.frame.corner, surface.frame.size)
+	elseif surface.edge and not opts.tooltip and not surface.slice and not surface.image then
+		skin.border = skin.border or ns.Border.Add(frame)
+		skin.border:SetShown(true)
+		skin.border:SetColor(unpack(surface.edge))
+		skin.border:SetThickness(opts.thickness or 2)
+	end
 end
 
 -- The list -------------------------------------------------------------------------

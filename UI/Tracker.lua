@@ -71,20 +71,11 @@ end
 
 -- Colors come from the theme in use (ns.T(), UI/Themes.lua)
 
-local WHITE = "Interface\\Buttons\\WHITE8x8"
-local BORDER = "Interface\\Tooltips\\UI-Tooltip-Border"
 
 -- A frame with a flat background and the rounded border, in the colors of a
 -- theme's surface ({ bg, edge })
 local function dress(frame, surface, edgeSize)
-	frame:SetBackdrop({
-		bgFile = WHITE,
-		edgeFile = BORDER,
-		edgeSize = edgeSize,
-		insets = { left = 3, right = 3, top = 3, bottom = 3 },
-	})
-	frame:SetBackdropColor(unpack(surface.bg))
-	frame:SetBackdropBorderColor(unpack(surface.edge))
+	ns.Themes.Dress(frame, surface, { tooltip = edgeSize })
 end
 
 -- A width within its limits
