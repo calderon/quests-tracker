@@ -1,63 +1,218 @@
 # Quests Tracker
 
-A quest tracker for World of Warcraft that replaces the usual quest tracker and the world map's quest log. For WoW Forever.
+> *[Versión en español más abajo](#espanol)*
 
-*Work in progress: the tracker is being built piece by piece.*
+## English
 
-## Features
+**Quests Tracker** is a quest tracker that replaces the game's. Every quest of your log is a card colored by how hard it is for you, with its objectives, and the quests you track come first. Group them by where you are, by level or by zone, like the classic quest log.
 
-- **The tracker window**: a header with the Quests Tracker logo. Click **−** to collapse it to the header and **+** to expand it again; each character keeps its state.
-- **Place it in Edit Mode**: open the game's HUD Edit Mode to move Quests Tracker like any other part of the interface. Drag its right edge, its bottom edge or its corner to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
-- **A list that scrolls**: when your quests don't fit, scroll them with the mouse wheel.
-- **Fades while you play**: when the mouse isn't over it, the tracker fades so you can see what's behind it; the quests you track stay fully visible (unless you choose otherwise). Move the mouse over it and it's fully visible again.
-- **Replaces the game's tracker**: the game's own quest tracker is hidden while Quests Tracker is on. If Questie's tracker is on too, Quests Tracker leaves it alone and, at login, offers to open Questie's options right at the option that turns it off.
-- **Your quests in order**: the quests you track come first; the rest are under **In your zone** and **Rest of the world**. Each group goes by level, highest first, then by name; quests move between them as you travel. Click a section's **−** or **+** to collapse or expand it.
-- **Three views**: the **Log** tab groups your quests as above; the **By level** tab lists them all by level, the tracked ones first; the **By zone** tab is the classic quest log, each quest under its zone (the tracked ones first), starting with yours. Each character keeps its tab.
-- **Quest details**: click a quest to see its details in the world map (with MapScout, its quest card, and its place on the map highlighted).
-- **Quest cards**: every quest of your log as a card, colored by how hard it is for you (red, orange, yellow, green or gray, as the game's quest log). Dungeon quests show **M** after their level and a green frame; the quests you track, a light one. Each card lists its objectives, or "Ready to turn in" once complete. The **eye** tracks or stops tracking the quest; the **X** abandons it, after asking.
+It is **light and clear**: it shows only what you need while you play, fades when you don't need it, and you place it like any other part of the interface, in the game's Edit Mode.
 
-- **Settings**: click the gear (or type `/qt`) to hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale.
+### ✨ Features
 
-## Commands
-
-- `/qt` or `/queststracker`: open the settings
-- `/qt version`: show the version
-- `/qt help`: list the commands
-- `/qt quests`: list your quests as the tracker reads them (to check it)
-
-## Bugs and ideas
-
-Open an issue at https://github.com/calderon/quests-tracker/issues
+* **Every quest as a card**: colored by how hard it is for you (red, orange, yellow, green or grey, as the game's quest log), with `[level] Name`, its objectives (done ones dimmed) or *Ready to turn in*.
+* **See at a glance what each quest is**: dungeon quests show **M** after their level and a green border; the quests you track, a light one; a tracked dungeon quest, a light green one.
+* **Three views**, in tabs:
+  * **Log**: the quests you track first, then *In your zone* and *Rest of the world*.
+  * **By level**: the quests you track first, then all the rest by level.
+  * **By zone**: the classic quest log, each quest under its zone, starting with yours.
+  * Within each group, by level (highest first) and then by name. Each section and zone folds on its own.
+* **Track and abandon from the card**: the **eye** tracks a quest or stops tracking it; the **X** abandons it, after asking.
+* **Click a quest to see its details** in the world map. With MapScout, its quest card, and its place highlighted on the map.
+* **Fades while you play**: when the mouse isn't over it, it fades so you can see what's behind it; the quests you track stay fully visible (you can choose to fade them too). Move the mouse over it and it's fully visible again.
+* **Place it in Edit Mode**: move it like any other part of the interface, drag its edges to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
+* **A list that scrolls**: when your quests don't fit, scroll them with the mouse wheel.
+* **Replaces the game's tracker**: the game's own quest tracker is hidden while Quests Tracker is on.
 
 ---
 
-# Quests Tracker (español)
+### ⚙️ Installation
 
-Un seguimiento de misiones para World of Warcraft que sustituye al seguimiento habitual y al registro de misiones del mapa del mundo. Para WoW Forever.
+**With the CurseForge app (recommended):** search for **Quests Tracker** in the CurseForge app, under World of Warcraft (WoW Forever), and click **Install**. The app keeps it up to date.
 
-*En desarrollo: el seguimiento se está construyendo pieza a pieza.*
+**By hand:**
 
-## Funciones
+1. Close the game.
+2. Download the zip from the CurseForge page and copy its `QuestsTracker` folder into `World of Warcraft/<your version>/Interface/AddOns/`. *(On WoW Forever, `<your version>` is the Forever folder, for example `_forever_`).*
+   * **On Mac**, the folder is usually in `/Applications/World of Warcraft/`. If you can't find it: Battle.net app → game's gear icon → **Show in Finder**.
+3. Start the game: the tracker appears on the right, under the minimap.
 
-- **La ventana del seguimiento**: una cabecera con el logo de Quests Tracker. Pulsa **−** para plegarla hasta la cabecera y **+** para desplegarla otra vez; cada personaje guarda su estado.
-- **Colócalo en el modo edición**: abre el modo edición del HUD del juego para mover Quests Tracker como cualquier otra parte de la interfaz. Arrastra su borde derecho, su borde de abajo o su esquina para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.
-- **Una lista que se desplaza**: cuando tus misiones no caben, desplázalas con la rueda del ratón.
-- **Se disipa mientras juegas**: sin el ratón encima, el seguimiento se disipa para que veas lo que hay detrás; las misiones que sigues se quedan a plena vista (salvo que elijas lo contrario). Pasa el ratón por encima y vuelve a verse entero.
-- **Sustituye al seguimiento del juego**: el seguimiento de misiones del juego se oculta mientras Quests Tracker está activado. Si el rastreador de Questie también lo está, Quests Tracker no lo toca y, al entrar, se ofrece a abrir las opciones de Questie justo en la que lo desactiva.
-- **Tus misiones en orden**: primero las que sigues; el resto, bajo **En tu zona** y **En el resto del mundo**. Cada grupo va por nivel, de mayor a menor, y luego por nombre; las misiones pasan de una a otra según viajas. Pulsa el **−** o el **+** de una sección para plegarla o desplegarla.
-- **Tres vistas**: la pestaña **Registro** agrupa tus misiones como arriba; la pestaña **Por nivel** las lista todas por nivel, primero las seguidas; la pestaña **Por zona** es el registro clásico, cada misión bajo su zona (primero las seguidas), empezando por la tuya. Cada personaje guarda su pestaña.
-- **Detalles de la misión**: pulsa una misión para ver sus detalles en el mapa del mundo (con MapScout, su ficha de la misión y su sitio resaltado en el mapa).
-- **Tarjetas de misión**: cada misión de tu registro en una tarjeta, del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego). Las de mazmorra llevan **M** tras el nivel y un marco verde; las que sigues, uno claro. Cada tarjeta lista sus objetivos, o «Lista para entregar» al completarla. El **ojo** sigue o deja de seguir la misión; la **X** la abandona, tras preguntar.
+---
 
-- **Opciones**: pulsa el engranaje (o escribe `/qt`) para ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las que sigues y cuánto se disipa, y cambiar la escala del seguimiento.
+### 🖱️ Usage
 
-## Comandos
+| What you want to do | Windows | Mac |
+|---|---|---|
+| Fold the tracker to its header, or unfold it | Click **−** / **+** in the header | Same |
+| Change the view | Click **Log**, **By level** or **By zone** | Same |
+| Fold a section or a zone | Click its heading | Same |
+| See more quests | **Mouse wheel** over the list | Scroll with the trackpad or mouse |
+| See a quest's details | **Click** its card | Same |
+| Track a quest, or stop tracking it | Click its **eye** | Same |
+| Abandon a quest | Click its **X**, then *Abandon* | Same |
+| Move it, make it wider or taller | Open the game's **Edit Mode** (**Esc** → *Edit Mode*) and drag it, its edges or its corner | Same |
+| Options | The **gear** in the header, or `/qt` | Same |
 
-- `/qt` o `/queststracker`: abre las opciones
-- `/qt version`: muestra la versión
-- `/qt help`: lista los comandos
-- `/qt quests`: lista tus misiones tal como las lee el seguimiento (para comprobarlo)
+#### Options
 
-## Errores e ideas
+Hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale.
 
-Abre una issue en https://github.com/calderon/quests-tracker/issues
+---
+
+### ⌨️ Commands
+
+`/queststracker` works the same as `/qt`.
+
+| Command | Result |
+|---|---|
+| `/qt` | Open the options. |
+| `/qt help` | List of commands. |
+| `/qt version` | Show the installed version. |
+| `/qt quests` | List your quests as the tracker reads them (to check it). |
+
+---
+
+### 🤝 Synergies
+
+Quests Tracker works on its own, and it gets better with these addons:
+
+* **[MapScout](https://www.curseforge.com/wow/addons/mapscout)** (a search bar in the world map): clicking a quest opens MapScout's quest card, with who gives it and takes it, its chain and rewards, and goes to its place on the map, highlighted.
+* **[Questie](https://www.curseforge.com/wow/addons/questie)**: Quests Tracker never changes Questie's settings. If Questie's own tracker is on, you see two trackers: at login, a window offers to open Questie's options right at the option that turns it off (*Enable Tracker*).
+
+---
+
+### 🌍 Languages
+
+* **Spanish**: when the game is in Spanish (Spain or Mexico).
+* **English**: in any other language.
+
+---
+
+### 🧩 For developers
+
+* **Saved data**: `World of Warcraft/<your version>/WTF/Account/<ACCOUNT>/SavedVariables/QuestsTracker.lua` (options, and the place and size of each Edit Mode layout) and `…/WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables/QuestsTracker.lua` (folded tracker, sections and chosen view). The game writes them when you reload (`/reload`) or log out.
+* **License**: Quests Tracker is *All Rights Reserved*: its code may not be copied, modified or re-uploaded without permission.
+
+---
+
+### 🐞 Contact and bug reports
+
+* **Bugs, ideas and comments**: open an issue at [github.com/calderon/quests-tracker/issues](https://github.com/calderon/quests-tracker/issues) (you need a GitHub account), or leave a comment on the CurseForge project page. For a bug, say what you were doing, what you expected and, if the game showed a Lua error, copy it.
+
+---
+
+### 🙏 Credits
+
+* **Edit Mode**: through [LibEditMode](https://github.com/p3lim-wow/LibEditMode) by **p3lim**, included unmodified as its license allows.
+* World of Warcraft is a trademark of Blizzard Entertainment, Inc.
+
+<br>
+
+---
+---
+
+<a name="espanol"></a>
+
+## Español
+
+**Quests Tracker** es un seguimiento de misiones que sustituye al del juego. Cada misión de tu registro es una tarjeta del color de lo difícil que es para ti, con sus objetivos, y las que sigues van primero. Agrúpalas según dónde estás, por nivel o por zona, como el registro clásico.
+
+Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa cuando no lo necesitas, y lo colocas como cualquier otra parte de la interfaz, en el modo edición del juego.
+
+### ✨ Funciones
+
+* **Cada misión en una tarjeta**: del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego), con `[nivel] Nombre`, sus objetivos (los hechos, atenuados) o *Lista para entregar*.
+* **Qué es cada misión, de un vistazo**: las de mazmorra llevan **M** tras el nivel y un borde verde; las que sigues, uno claro; una de mazmorra que sigues, uno verde claro.
+* **Tres vistas**, en pestañas:
+  * **Registro**: primero las que sigues, después *En tu zona* y *En el resto del mundo*.
+  * **Por nivel**: primero las que sigues, después todas las demás por nivel.
+  * **Por zona**: el registro clásico, cada misión bajo su zona, empezando por la tuya.
+  * Dentro de cada grupo, por nivel (de mayor a menor) y luego por nombre. Cada sección y cada zona se pliega por separado.
+* **Seguir y abandonar desde la tarjeta**: el **ojo** sigue una misión o deja de seguirla; la **X** la abandona, tras preguntar.
+* **Pulsa una misión para ver sus detalles** en el mapa del mundo. Con MapScout, su ficha de la misión y su sitio resaltado en el mapa.
+* **Se disipa mientras juegas**: sin el ratón encima, se disipa para que veas lo que hay detrás; las misiones que sigues quedan a plena vista (puedes elegir que también se disipen). Pasa el ratón por encima y vuelve a verse entero.
+* **Colócalo en el modo edición**: muévelo como cualquier otra parte de la interfaz, arrastra sus bordes para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.
+* **Una lista que se desplaza**: cuando tus misiones no caben, desplázalas con la rueda del ratón.
+* **Sustituye al seguimiento del juego**: el seguimiento de misiones del juego se oculta mientras Quests Tracker está activado.
+
+---
+
+### ⚙️ Instalación
+
+**Con la aplicación de CurseForge (recomendado):** busca **Quests Tracker** en la aplicación de CurseForge, en World of Warcraft (WoW Forever), y pulsa **Instalar**. La aplicación lo mantiene al día.
+
+**A mano:**
+
+1. Cierra el juego.
+2. Descarga el zip de la página de CurseForge y copia su carpeta `QuestsTracker` en `World of Warcraft/<tu versión>/Interface/AddOns/`. *(En WoW Forever, `<tu versión>` es la carpeta de Forever, por ejemplo `_forever_`).*
+   * **En Mac**, la carpeta suele estar en `/Aplicaciones/World of Warcraft/`. Si no la encuentras: aplicación de Battle.net → rueda dentada del juego → **Mostrar en el Finder**.
+3. Abre el juego: el seguimiento aparece a la derecha, bajo el minimapa.
+
+---
+
+### 🖱️ Uso
+
+| Qué quieres hacer | Windows | Mac |
+|---|---|---|
+| Plegar el seguimiento hasta su cabecera, o desplegarlo | Pulsa **−** / **+** en la cabecera | Igual |
+| Cambiar de vista | Pulsa **Registro**, **Por nivel** o **Por zona** | Igual |
+| Plegar una sección o una zona | Pulsa su encabezado | Igual |
+| Ver más misiones | **Rueda del ratón** sobre la lista | Desliza con el trackpad o el ratón |
+| Ver los detalles de una misión | **Pulsa** su tarjeta | Igual |
+| Seguir una misión, o dejar de seguirla | Pulsa su **ojo** | Igual |
+| Abandonar una misión | Pulsa su **X** y después *Abandonar* | Igual |
+| Moverlo, hacerlo más ancho o más alto | Abre el **modo edición** del juego (**Esc** → *Modo edición*) y arrástralo, o arrastra sus bordes o su esquina | Igual |
+| Opciones | El **engranaje** de la cabecera, o `/qt` | Igual |
+
+#### Opciones
+
+Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento.
+
+---
+
+### ⌨️ Comandos
+
+`/queststracker` funciona igual que `/qt`.
+
+| Comando | Resultado |
+|---|---|
+| `/qt` | Abre las opciones. |
+| `/qt help` | Lista de comandos. |
+| `/qt version` | Muestra la versión instalada. |
+| `/qt quests` | Lista tus misiones tal como las lee el seguimiento (para comprobarlo). |
+
+---
+
+### 🤝 Sinergias
+
+Quests Tracker funciona solo, y mejora con estos addons:
+
+* **[MapScout](https://www.curseforge.com/wow/addons/mapscout)** (un buscador en el mapa del mundo): al pulsar una misión se abre la ficha de MapScout, con quién la da y quién la recibe, su cadena y sus recompensas, y el mapa va a su sitio, resaltado.
+* **[Questie](https://www.curseforge.com/wow/addons/questie)**: Quests Tracker nunca cambia las opciones de Questie. Si el rastreador de Questie está activado, verás dos seguimientos: al entrar, una ventana se ofrece a abrir las opciones de Questie justo en la que lo desactiva (*Activar rastreador*).
+
+---
+
+### 🌍 Idiomas
+
+* **Español**: con el juego en español (España o México).
+* **Inglés**: en cualquier otro idioma.
+
+---
+
+### 🧩 Para desarrolladores
+
+* **Datos guardados**: `World of Warcraft/<tu versión>/WTF/Account/<CUENTA>/SavedVariables/QuestsTracker.lua` (opciones, y el sitio y el tamaño de cada diseño del modo edición) y `…/WTF/Account/<CUENTA>/<reino>/<personaje>/SavedVariables/QuestsTracker.lua` (seguimiento plegado, secciones y vista elegida). El juego los escribe al recargar (`/reload`) o al salir.
+* **Licencia**: Quests Tracker es *All Rights Reserved* (todos los derechos reservados): su código no se puede copiar, modificar ni volver a subir sin permiso.
+
+---
+
+### 🐞 Contacto y errores
+
+* **Errores, ideas y comentarios**: abre una issue en [github.com/calderon/quests-tracker/issues](https://github.com/calderon/quests-tracker/issues) (necesitas una cuenta de GitHub), o deja un comentario en la página del proyecto en CurseForge. Si es un error, cuenta qué hacías, qué esperabas y, si el juego mostró un error de Lua, cópialo.
+
+---
+
+### 🙏 Créditos
+
+* **Modo edición**: con [LibEditMode](https://github.com/p3lim-wow/LibEditMode), de **p3lim**, incluida sin modificar como permite su licencia.
+* World of Warcraft es una marca registrada de Blizzard Entertainment, Inc.
