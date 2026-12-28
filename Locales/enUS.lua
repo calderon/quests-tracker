@@ -39,6 +39,8 @@ local EN = {
 	CARD_ABANDON = "Abandon",
 	CARD_ABANDON_CONFIRM = "Abandon \"%s\"?",
 	CANCEL = "Cancel",
+	DETAILS_IN_COMBAT = "the quest's details can't be opened in combat: try again when it ends.",
+	DETAILS_GAMEPAD = "with the controller interface, open the quest log with your controller.",
 	CLOSE = "Close",
 
 	-- Settings

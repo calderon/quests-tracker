@@ -162,6 +162,7 @@ function ResetWoW()
 	LibStub, CopyTable, UIParent = nil, nil, nil
 	ObjectiveTrackerFrame, InCombatLockdown, Questie, QuestieLoader = nil, nil, nil, nil
 	Settings = nil
+	C_Map, GetQuestUiMapID, OpenWorldMap, MapScoutAPI, InputUtil = nil, nil, nil, nil, nil
 	QuestsTrackerDB, QuestsTrackerCharDB = nil, nil
 end
 

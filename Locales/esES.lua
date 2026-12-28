@@ -44,6 +44,8 @@ L.CARD_UNTRACK = "Dejar de seguir"
 L.CARD_ABANDON = "Abandonar"
 L.CARD_ABANDON_CONFIRM = "¿Abandonar «%s»?"
 L.CANCEL = "Cancelar"
+L.DETAILS_IN_COMBAT = "los detalles de la misión no se pueden abrir en combate: vuelve a intentarlo al acabar."
+L.DETAILS_GAMEPAD = "con la interfaz del mando, abre el registro de misiones con el mando."
 L.CLOSE = "Cerrar"
 
 -- Opciones
