@@ -158,7 +158,6 @@ local function newCard(parent)
 	card.title = card:CreateFontString(nil, "ARTWORK")
 	card.title:SetFont(font, 14, "")
 	card.title:SetJustifyH("LEFT")
-	card.title:SetPoint("TOPLEFT", PAD, -10)
 	card.lines = {}
 	card.font = font
 
@@ -197,8 +196,14 @@ local function fill(card, quest, width, ready)
 	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
 	local itemSize = ns.Items and ns.Items.SIZE or 0
+	-- The left column (#52): the route pin, and the item buttons under it
+	local hasPin = ns.Route and ns.Route.Attach(card, quest)
+	local column = math.max(itemSize, ns.Route and ns.Route.SIZE or 0)
+	local titleLeft = hasPin and PAD + column + 8 or PAD
 	local room = (speaker and ns.Speaker.SIZE + 4 or 0) + (compact and BUTTON + 6 or 0)
-	card.title:SetWidth(width - PAD * 2 - room)
+	card.title:ClearAllPoints()
+	card.title:SetPoint("TOPLEFT", titleLeft, -10)
+	card.title:SetWidth(width - titleLeft - PAD - room)
 	card.title:SetText(Cards.Title(quest))
 	card.title:SetTextColor(unpack(style.title))
 	local y = 10 + card.title:GetStringHeight() + 6
@@ -217,6 +222,10 @@ local function fill(card, quest, width, ready)
 		end
 		local height = math.max(y + 4, BUTTON + 14)
 		card.eye:SetPoint("RIGHT", card, "TOPRIGHT", -8, -height / 2)
+		if hasPin then
+			card.pin:ClearAllPoints()
+			card.pin:SetPoint("CENTER", card, "TOPLEFT", PAD + column / 2, -height / 2)
+		end
 		if speaker then
 			card.speaker:ClearAllPoints()
 			card.speaker:SetPoint("RIGHT", card.eye, "LEFT", -6, 0)
@@ -230,10 +239,17 @@ local function fill(card, quest, width, ready)
 		card.speaker:ClearAllPoints()
 		card.speaker:SetPoint("TOPRIGHT", -10, -8)
 	end
-	-- The quest's item on the left, under the title; the objectives beside it
-	local itemTop = y
-	local items = ns.Items and ns.Items.Attach(card, quest, false, PAD, itemTop) or 0
-	local left = items > 0 and PAD + itemSize + 8 or PAD
+	-- The pin and the items on the left (the items under the pin, or under
+	-- the title without one); the title and the objectives beside them
+	local pinBottom = 0
+	if hasPin then
+		card.pin:ClearAllPoints()
+		card.pin:SetPoint("TOP", card, "TOPLEFT", PAD + column / 2, -8)
+		pinBottom = 8 + ns.Route.SIZE + 6
+	end
+	local itemTop = hasPin and pinBottom or y
+	local items = ns.Items and ns.Items.Attach(card, quest, false, PAD + (column - itemSize) / 2, itemTop) or 0
+	local left = (hasPin or items > 0) and PAD + column + 8 or PAD
 	local lines = Cards.Lines(quest, ready)
 	for i, item in ipairs(lines) do
 		local line = lineAt(card, i)
@@ -251,6 +267,7 @@ local function fill(card, quest, width, ready)
 	if items > 0 then
 		y = math.max(y, itemTop + items * (itemSize + 4))
 	end
+	y = math.max(y, pinBottom)
 
 	local height = y + 4 + BUTTON + 8
 	card:SetHeight(height)
@@ -331,6 +348,13 @@ function Cards.ShowRows(rows)
 			Cards.ShowRows(rows)
 		end)
 		return
+	end
+	if ns.Route then
+		local quests = {}
+		for _, row in ipairs(rows) do
+			quests[#quests + 1] = row.quest
+		end
+		ns.Route.BeginDraw(quests) -- the game's places, once for every card
 	end
 	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET

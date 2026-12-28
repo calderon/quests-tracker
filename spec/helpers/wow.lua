@@ -165,7 +165,7 @@ function ResetWoW()
 	C_Map, GetQuestUiMapID, OpenWorldMap, MapScoutAPI, InputUtil = nil, nil, nil, nil, nil
 	QuestsTrackerDB, QuestsTrackerCharDB = nil, nil
 	C_AddOns, IsAddOnLoaded, VoiceOver, Spoken = nil, nil, nil, nil
-	GetQuestLogSpecialItemInfo = nil
+	GetQuestLogSpecialItemInfo, BridgeAPI, C_SuperTrack, UiMapPoint = nil, nil, nil, nil
 end
 
 -- StubGlobals({ name = value, ... }): replaces WoW globals for one test
