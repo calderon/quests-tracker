@@ -27,3 +27,4 @@ UI/Tracker.lua
 UI/Cards.lua
 UI/EditMode.lua
 UI/OtherTrackers.lua
+UI/Fade.lua

@@ -9,6 +9,7 @@ A quest tracker for World of Warcraft that replaces the usual quest tracker and 
 - **The tracker window**: a header with the Quests Tracker logo. Click **−** to collapse it to the header and **+** to expand it again; each character keeps its state.
 - **Place it in Edit Mode**: open the game's HUD Edit Mode to move Quests Tracker like any other part of the interface. Drag its right edge, its bottom edge or its corner to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
 - **A list that scrolls**: when your quests don't fit, scroll them with the mouse wheel.
+- **Fades while you play**: when the mouse isn't over it, the tracker fades so you can see what's behind it; the quests you track stay fully visible. Move the mouse over it and it's fully visible again.
 - **Replaces the game's tracker**: the game's own quest tracker is hidden while Quests Tracker is on. If Questie's tracker is on too, Quests Tracker leaves it alone and, at login, offers to open Questie's options right at the option that turns it off.
 - **Quest cards**: every quest of your log as a card, colored by how hard it is for you (red, orange, yellow, green or gray, as the game's quest log). Dungeon quests show **M** after their level and a golden frame. Each card lists its objectives, or "Ready to turn in" once complete. The **eye** tracks or stops tracking the quest; the **X** abandons it, after asking.
 
@@ -35,6 +36,7 @@ Un seguimiento de misiones para World of Warcraft que sustituye al seguimiento h
 - **La ventana del seguimiento**: una cabecera con el logo de Quests Tracker. Pulsa **−** para plegarla hasta la cabecera y **+** para desplegarla otra vez; cada personaje guarda su estado.
 - **Colócalo en el modo edición**: abre el modo edición del HUD del juego para mover Quests Tracker como cualquier otra parte de la interfaz. Arrastra su borde derecho, su borde de abajo o su esquina para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.
 - **Una lista que se desplaza**: cuando tus misiones no caben, desplázalas con la rueda del ratón.
+- **Se disipa mientras juegas**: sin el ratón encima, el seguimiento se disipa para que veas lo que hay detrás; las misiones que sigues se quedan a plena vista. Pasa el ratón por encima y vuelve a verse entero.
 - **Sustituye al seguimiento del juego**: el seguimiento de misiones del juego se oculta mientras Quests Tracker está activado. Si el rastreador de Questie también lo está, Quests Tracker no lo toca y, al entrar, se ofrece a abrir las opciones de Questie justo en la que lo desactiva.
 - **Tarjetas de misión**: cada misión de tu registro en una tarjeta, del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego). Las de mazmorra llevan **M** tras el nivel y un marco dorado. Cada tarjeta lista sus objetivos, o «Lista para entregar» al completarla. El **ojo** sigue o deja de seguir la misión; la **X** la abandona, tras preguntar.
 

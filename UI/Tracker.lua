@@ -402,6 +402,10 @@ local function newGrip(frame, width, height)
 	return grip
 end
 
+function Tracker.IsEditing()
+	return editing
+end
+
 -- Edit Mode entered or left (UI/EditMode.lua)
 function Tracker.SetEditing(on)
 	editing = on

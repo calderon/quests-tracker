@@ -73,6 +73,18 @@ describe("saved settings", function()
 		assert.are.equal(_G.QuestsTrackerCharDB, ns.charDB)
 	end)
 
+	it("read their defaults without saving them, so a new default reaches everyone", function()
+		local ns = loadInit()
+		ns.DEFAULTS.opacity = 0.85
+		ns.DEFAULTS.layouts = {}
+		FireEvent("ADDON_LOADED", "QuestsTracker")
+		assert.are.equal(0.85, ns.db.opacity)
+		assert.is_nil(rawget(_G.QuestsTrackerDB, "opacity")) -- not written to the saved file
+		assert.is_table(rawget(_G.QuestsTrackerDB, "layouts")) -- tables are, to write in them
+		ns.db.opacity = 0.5
+		assert.are.equal(0.5, rawget(_G.QuestsTrackerDB, "opacity")) -- what the player sets is
+	end)
+
 	it("keep what was saved", function()
 		StubGlobals({ QuestsTrackerDB = { kept = 1 } })
 		local ns = loadInit()

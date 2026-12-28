@@ -75,26 +75,27 @@ end)
 
 -- Saved settings -------------------------------------------------------------
 -- ns.db (account) and ns.charDB (character) are ready from ADDON_LOADED on.
--- Defaults fill in what is missing, so a new setting needs no migration.
+-- A setting missing from them reads its default, so a new setting needs no
+-- migration.
 -- Each module adds its own defaults to ns.DEFAULTS / ns.CHAR_DEFAULTS when
 -- it loads (before ADDON_LOADED).
 
 ns.DEFAULTS, ns.CHAR_DEFAULTS = {}, {}
 local DEFAULTS, CHAR_DEFAULTS = ns.DEFAULTS, ns.CHAR_DEFAULTS
 
+-- Defaults are read through, never written: only what the player changes is
+-- saved, so a later change of a default reaches everyone who kept it. Tables
+-- (like layouts) are made in the saved settings, since modules write in them.
 local function fillDefaults(saved, defaults)
 	for key, value in pairs(defaults) do
-		if saved[key] == nil then
-			if type(value) == "table" then
-				saved[key] = fillDefaults({}, value)
-			else
-				saved[key] = value
+		if type(value) == "table" then
+			if type(saved[key]) ~= "table" then
+				saved[key] = {}
 			end
-		elseif type(value) == "table" and type(saved[key]) == "table" then
 			fillDefaults(saved[key], value)
 		end
 	end
-	return saved
+	return setmetatable(saved, { __index = defaults })
 end
 
 ns.RegisterEvent("ADDON_LOADED", "Init", function(_, name)
