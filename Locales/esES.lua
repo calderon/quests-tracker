@@ -27,6 +27,10 @@ L.EDIT_GRIP_WIDTH = "Arrastra para hacerlo más ancho o más estrecho"
 L.EDIT_GRIP_HEIGHT = "Arrastra para hacer la lista más alta o más baja"
 L.EDIT_GRIP_SIZE = "Arrastra para cambiar su ancho y su alto"
 
+-- Vistas
+L.SECTION_HERE = "En tu zona"
+L.SECTION_REST = "En el resto del mundo"
+
 -- Tarjetas de misión
 L.CARD_READY = "Lista para entregar"
 L.CARD_FAILED = "Fallida"

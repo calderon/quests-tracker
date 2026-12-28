@@ -1,0 +1,79 @@
+-- UI/Views.lua: the rows of the Log view.
+
+local function load()
+	local ns = LoadAddonFile("Core/Init.lua")
+	LoadAddonFile("Core/Quests.lua", ns)
+	return LoadAddonFile("UI/Views.lua", ns)
+end
+
+local function titles(rows)
+	local out = {}
+	for _, row in ipairs(rows) do
+		out[#out + 1] = row.quest and row.quest.title or ("[" .. row.section .. (row.collapsed and "+" or "-") .. "]")
+	end
+	return out
+end
+
+local A = { title = "A", level = 30, zone = "Ashenvale", tracked = true }
+local B = { title = "B", level = 30, zone = "Ashenvale" }
+local C = { title = "C", level = 30, zone = "Desolace" }
+local D = { title = "D", level = 30, zone = "Gnomeregan", onMap = true }
+local E = { title = "E", level = 30, zone = "Desolace", tracked = true }
+
+describe("Log view", function()
+	before_each(ResetWoW)
+
+	it("puts the tracked quests first, then your zone, then the rest of the world", function()
+		local V = load().Views
+		assert.are.same({ "A", "E", "[here-]", "B", "D", "[rest-]", "C" },
+			titles(V.LogRows({ A, B, C, D, E }, "Ashenvale", {})))
+	end)
+
+	it("keeps a collapsed section's heading, without its quests", function()
+		local V = load().Views
+		assert.are.same({ "A", "E", "[here+]", "[rest-]", "C" },
+			titles(V.LogRows({ A, B, C, D, E }, "Ashenvale", { here = true })))
+	end)
+
+	it("leaves out a section with no quest", function()
+		local V = load().Views
+		assert.are.same({ "A", "[rest-]", "B", "C" }, titles(V.LogRows({ A, B, C }, "Durotar", {})))
+		assert.are.same({ "[here-]", "B" }, titles(V.LogRows({ B }, "Ashenvale", {})))
+	end)
+
+	it("moves quests between sections when the zone changes", function()
+		local V = load().Views
+		assert.are.same({ "[here-]", "C", "[rest-]", "B" }, titles(V.LogRows({ B, C }, "Desolace", {})))
+	end)
+
+	it("orders each group by level, highest first, then by title", function()
+		local V = load().Views
+		local quests = {
+			{ title = "lobos", level = 22, zone = "Ashenvale" },
+			{ title = "Arañas", level = 26, zone = "Ashenvale" },
+			{ title = "Zarpas", level = 26, zone = "Ashenvale" },
+			{ title = "Metaleador", level = 30, zone = "Desolace", tracked = true },
+			{ title = "Kolkar", level = 32, zone = "Desolace", tracked = true },
+			{ title = "Cubil", level = 29, zone = "Stonetalon" },
+			{ title = "Ascuas", level = 29, zone = "Stonetalon" },
+		}
+		assert.are.same({ "Kolkar", "Metaleador", "[here-]", "Arañas", "Zarpas", "lobos", "[rest-]", "Ascuas", "Cubil" },
+			titles(V.LogRows(quests, "Ashenvale", {})))
+	end)
+
+	it("names the sections in the player's language", function()
+		StubGlobals({ GetLocale = function() return "esES" end })
+		local rows = load().Views.LogRows({ B, C }, "Ashenvale", {})
+		assert.are.equal("En tu zona", rows[1].title)
+		assert.are.equal("En el resto del mundo", rows[3].title)
+	end)
+
+	it("saves which sections are collapsed, per character", function()
+		local ns = load()
+		FireEvent("ADDON_LOADED", "QuestsTracker")
+		ns.Views.ToggleSection("rest")
+		assert.is_true(ns.charDB.sections.rest)
+		ns.Views.ToggleSection("rest")
+		assert.is_nil(ns.charDB.sections.rest)
+	end)
+end)
