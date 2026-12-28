@@ -19,7 +19,8 @@ Tracker.MIN_WIDTH = 220
 Tracker.MAX_WIDTH = 500
 Tracker.HEADER_HEIGHT = 40
 Tracker.INSET = 4 -- room around the cards inside the list, for their frames
-Tracker.GAP = 6 -- between the header and the list
+Tracker.TABS_HEIGHT = 30 -- the views' tabs, under the header (UI/Views.lua fills them)
+Tracker.GAP = 6 -- between the tabs and the list
 Tracker.MIN_HEIGHT = 120 -- the shortest the list can be
 Tracker.MAX_HEIGHT = 1000
 Tracker.DEFAULT_HEIGHT = 500
@@ -203,6 +204,7 @@ function Tracker.SetCollapsed(collapsed)
 	ns.charDB.collapsed = collapsed
 	Tracker.frame.collapse.plus:SetShown(collapsed)
 	Tracker.list:SetShown(not collapsed)
+	Tracker.tabs:SetShown(not collapsed)
 	Tracker.Layout()
 end
 
@@ -212,7 +214,7 @@ local function room()
 	if not top then
 		return Tracker.MAX_HEIGHT -- not placed yet: no limit until it is
 	end
-	return top - Tracker.HEADER_HEIGHT - Tracker.GAP - Tracker.SCREEN_MARGIN
+	return top - Tracker.HEADER_HEIGHT - Tracker.TABS_HEIGHT - Tracker.GAP - Tracker.SCREEN_MARGIN
 end
 
 local function maxHeight()
@@ -281,7 +283,8 @@ function Tracker.Layout()
 	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll(), content, view))
 	-- The window covers header and list, so Edit Mode highlights all of it
 	local collapsed = ns.charDB.collapsed
-	Tracker.frame:SetHeight(Tracker.HEADER_HEIGHT + (collapsed and 0 or Tracker.GAP + math.max(view, 1)))
+	Tracker.frame:SetHeight(Tracker.HEADER_HEIGHT
+		+ (collapsed and 0 or Tracker.TABS_HEIGHT + Tracker.GAP + math.max(view, 1)))
 end
 
 local function scrollBy(delta)
@@ -473,8 +476,15 @@ local function create()
 	-- the header, so the cards' frames have room; its child, the body, is
 	-- where the views put their cards
 	local list = CreateFrame("ScrollFrame", nil, frame)
-	list:SetPoint("TOPLEFT", header, "BOTTOMLEFT", -Tracker.INSET, -Tracker.GAP)
-	list:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", Tracker.INSET, -Tracker.GAP)
+	-- The views' tabs: a child of the header, so they fade with it
+	local tabs = CreateFrame("Frame", nil, header)
+	tabs:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
+	tabs:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, 0)
+	tabs:SetHeight(Tracker.TABS_HEIGHT)
+	Tracker.tabs = tabs
+
+	list:SetPoint("TOPLEFT", tabs, "BOTTOMLEFT", -Tracker.INSET, -Tracker.GAP)
+	list:SetPoint("TOPRIGHT", tabs, "BOTTOMRIGHT", Tracker.INSET, -Tracker.GAP)
 	list:SetHeight(1)
 	list:EnableMouseWheel(true)
 	list:SetScript("OnMouseWheel", function(_, delta)

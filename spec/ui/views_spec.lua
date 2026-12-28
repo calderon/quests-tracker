@@ -77,3 +77,39 @@ describe("Log view", function()
 		assert.is_nil(ns.charDB.sections.rest)
 	end)
 end)
+
+describe("By level view", function()
+	before_each(ResetWoW)
+
+	it("puts the tracked quests first, then all the rest by level and title, with no sections", function()
+		local V = load().Views
+		local quests = {
+			{ title = "Zarpas", level = 26, zone = "Ashenvale" },
+			{ title = "Metaleador", level = 30, zone = "Desolace", tracked = true },
+			{ title = "Cubil", level = 29, zone = "Stonetalon" },
+			{ title = "Kolkar", level = 32, zone = "Desolace", tracked = true },
+			{ title = "Arañas", level = 26, zone = "Ashenvale" },
+		}
+		assert.are.same({ "Kolkar", "Metaleador", "Cubil", "Arañas", "Zarpas" }, titles(V.LevelRows(quests)))
+	end)
+end)
+
+describe("choosing a view", function()
+	before_each(ResetWoW)
+
+	it("starts on the Log view and saves the chosen one, per character", function()
+		local ns = load()
+		FireEvent("ADDON_LOADED", "QuestsTracker")
+		assert.are.equal("log", ns.charDB.view)
+		ns.Views.Choose("level")
+		assert.are.equal("level", ns.charDB.view)
+		assert.are.equal("level", rawget(_G.QuestsTrackerCharDB, "view"))
+	end)
+
+	it("names the tabs in the player's language", function()
+		StubGlobals({ GetLocale = function() return "esES" end })
+		local V = load().Views
+		assert.are.equal("Registro", V.LIST[1].title())
+		assert.are.equal("Por nivel", V.LIST[2].title())
+	end)
+end)

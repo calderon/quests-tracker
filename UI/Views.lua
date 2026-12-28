@@ -1,10 +1,14 @@
 -- Quests Tracker: the views of the quests.
 --
+-- Two views, chosen with the tabs under the header (saved per character):
+--
 -- The Log view: the tracked quests first, without a heading, then "In your
 -- zone" (the quests of the zone the player is in, or that the game puts on
 -- the map) and "Rest of the world", each with its collapse button. A section
 -- with no quest isn't shown. Within each, quests go by level (highest first)
 -- and then by title. Collapsed sections are saved per character.
+-- The By level view: the tracked quests first, then all the rest by level
+-- (highest first) and title, with no sections.
 -- The view is drawn again when the quests change and when the player changes
 -- zone.
 
@@ -15,6 +19,7 @@ local Views = {}
 ns.Views = Views
 
 ns.CHAR_DEFAULTS.sections = {} -- [section key] = true while collapsed
+ns.CHAR_DEFAULTS.view = "log" -- the chosen tab: "log" or "level"
 
 -- Quests by level, highest first, then by title A to Z (ignoring case and,
 -- with the game's comparison, accents)
@@ -71,16 +76,122 @@ function Views.LogRows(quests, zone, collapsed)
 	return rows
 end
 
+-- The rows of the By level view (pure: tested): the tracked quests first,
+-- then the rest, each by level (highest first) and then by title; no sections
+function Views.LevelRows(quests)
+	local tracked, rest = {}, {}
+	for _, quest in ipairs(quests) do
+		if quest.tracked then
+			tracked[#tracked + 1] = quest
+		else
+			rest[#rest + 1] = quest
+		end
+	end
+	local rows = {}
+	for _, group in ipairs({ Views.Sort(tracked), Views.Sort(rest) }) do
+		for _, quest in ipairs(group) do
+			rows[#rows + 1] = { quest = quest }
+		end
+	end
+	return rows
+end
+
+-- The views, in the tabs' order
+Views.LIST = {
+	{ key = "log", title = function() return L.VIEW_LOG end, rows = function(quests, zone, collapsed)
+		return Views.LogRows(quests, zone, collapsed)
+	end },
+	{ key = "level", title = function() return L.VIEW_LEVEL end, rows = function(quests)
+		return Views.LevelRows(quests)
+	end },
+}
+
+local function chosen()
+	for _, view in ipairs(Views.LIST) do
+		if view.key == ns.charDB.view then
+			return view
+		end
+	end
+	return Views.LIST[1]
+end
+
 local function currentZone()
 	return GetRealZoneText and GetRealZoneText() or nil
 end
 
--- Draws the view again with the current quests and zone
-function Views.Refresh()
-	if ns.Cards and ns.charDB then
-		ns.Cards.ShowRows(Views.LogRows(ns.Quests.All(), currentZone(), ns.charDB.sections))
+local tabs = {} -- [view key] = tab button
+
+local function paintTabs()
+	for key, tab in pairs(tabs) do
+		local selected = key == chosen().key
+		tab.back:SetShown(selected)
+		tab.label:SetTextColor(unpack(selected and { 0.55, 0.95, 0.45 } or { 1, 0.96, 0.88 }))
 	end
 end
+
+-- Draws the chosen view again with the current quests and zone
+function Views.Refresh()
+	if ns.Cards and ns.charDB then
+		ns.Cards.ShowRows(chosen().rows(ns.Quests.All(), currentZone(), ns.charDB.sections))
+		paintTabs()
+	end
+end
+
+function Views.Choose(key)
+	ns.charDB.view = key
+	Views.Refresh()
+end
+
+-- The tabs under the header: "Log | By level"; the chosen one on a dark
+-- rounded background, in green
+local function buildTabs(parent)
+	local font = GameFontNormal:GetFont()
+	local previous
+	for _, view in ipairs(Views.LIST) do
+		if previous then
+			local bar = parent:CreateFontString(nil, "ARTWORK")
+			bar:SetFont(font, 13, "")
+			bar:SetTextColor(0.86, 0.66, 0.26, 0.8)
+			bar:SetText("|")
+			bar:SetPoint("LEFT", previous, "RIGHT", 4, 0)
+			previous = bar
+		end
+		local tab = CreateFrame("Button", nil, parent)
+		tab:SetHeight(24)
+		tab.label = tab:CreateFontString(nil, "ARTWORK")
+		tab.label:SetFont(font, 13, "")
+		tab.label:SetText(view.title())
+		tab.label:SetPoint("CENTER")
+		tab:SetWidth(tab.label:GetStringWidth() + 20)
+		tab.back = CreateFrame("Frame", nil, tab, "BackdropTemplate")
+		tab.back:SetAllPoints()
+		tab.back:SetFrameLevel(tab:GetFrameLevel())
+		tab.back:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			edgeSize = 10, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+		tab.back:SetBackdropColor(0.08, 0.06, 0.04, 0.9)
+		tab.back:SetBackdropBorderColor(0.08, 0.06, 0.04, 0.9)
+		local glow = tab:CreateTexture(nil, "HIGHLIGHT")
+		glow:SetColorTexture(1, 1, 1, 0.08)
+		glow:SetAllPoints()
+		if previous then
+			tab:SetPoint("LEFT", previous, "RIGHT", 4, 0)
+		else
+			tab:SetPoint("LEFT", 2, 0)
+		end
+		tab:SetScript("OnClick", function()
+			Views.Choose(view.key)
+		end)
+		tabs[view.key] = tab
+		previous = tab
+	end
+	paintTabs()
+end
+
+ns.RegisterEvent("PLAYER_LOGIN", "Views", function()
+	if ns.Tracker.tabs then
+		buildTabs(ns.Tracker.tabs)
+	end
+end)
 
 function Views.ToggleSection(key)
 	local sections = ns.charDB.sections
