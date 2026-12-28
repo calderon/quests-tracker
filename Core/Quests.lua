@@ -40,6 +40,41 @@ function Quests.Difficulty(questLevel, playerLevel, trivialGap)
 	return "trivial" -- gray
 end
 
+-- The game's own color for a quest, as its quest log shows it: from
+-- C_PlayerInfo.GetContentDifficultyQuestForPlayer (modern clients), else from
+-- GetQuestDifficultyColor. Returns the difficulty key and where it came from,
+-- or nil when the game gives neither (then Quests.Difficulty is used).
+local RELATIVE = { Trivial = "trivial", Easy = "standard", Fair = "difficult", Difficult = "verydifficult", Impossible = "impossible" }
+local RELATIVE_BY_NUMBER = { [0] = "trivial", [1] = "standard", [2] = "difficult", [3] = "verydifficult", [4] = "impossible" }
+
+function Quests.GameDifficulty(questID, level)
+	local info = rawget(_G, "C_PlayerInfo")
+	if info and info.GetContentDifficultyQuestForPlayer then
+		local value = info.GetContentDifficultyQuestForPlayer(questID)
+		local enum = Enum and Enum.RelativeContentDifficulty
+		if enum and value ~= nil then
+			for name, number in pairs(enum) do
+				if number == value and RELATIVE[name] then
+					return RELATIVE[name], "content"
+				end
+			end
+		end
+		if RELATIVE_BY_NUMBER[value] then
+			return RELATIVE_BY_NUMBER[value], "content"
+		end
+	end
+	local colorOf, colors = rawget(_G, "GetQuestDifficultyColor"), rawget(_G, "QuestDifficultyColors")
+	if colorOf and type(colors) == "table" then
+		local color = colorOf(level)
+		for key, value in pairs(colors) do
+			if value == color and key ~= "header" then
+				return key, "color"
+			end
+		end
+	end
+	return nil
+end
+
 -- Tags -----------------------------------------------------------------------
 -- C_QuestLog.GetQuestTagInfo: tagID 81 (Dungeon) and 85 (Heroic) are dungeon
 -- quests; isElite, or tagID 1 (Group, shown as Elite in this client), elite.
@@ -115,13 +150,18 @@ function Quests.Read()
 		elseif info and not info.isHidden and info.questID and info.questID > 0 and info.title then
 			local questID = info.questID
 			local level = info.level and info.level > 0 and info.level or playerLevel
+			local difficulty, source = Quests.GameDifficulty(questID, info.difficultyLevel or level)
+			if not difficulty then
+				difficulty, source = Quests.Difficulty(info.difficultyLevel or level, playerLevel, gap), "formula"
+			end
 			local dungeon, elite = Quests.Tags(call(C_QuestLog.GetQuestTagInfo, questID))
 			local objectives, nameless = objectivesOf(questID)
 			list[#list + 1] = {
 				id = questID,
 				title = info.title,
 				level = level,
-				difficulty = Quests.Difficulty(level, playerLevel, gap),
+				difficulty = difficulty,
+				difficultySource = source, -- content, color or formula (/qt quests)
 				dungeon = dungeon,
 				elite = elite,
 				objectives = objectives,
@@ -273,7 +313,8 @@ ns.RegisterCommand("quests", function()
 		local flags = (q.dungeon and " dungeon" or "") .. (q.elite and " elite" or "")
 			.. (q.complete and " complete" or "") .. (q.failed and " failed" or "")
 			.. (q.tracked and " tracked" or "") .. (q.onMap and " onMap" or "")
-		DEFAULT_CHAT_FRAME:AddMessage(("  [%d] %s (%d, %s) %s%s"):format(q.level, q.title, q.id, q.difficulty, q.zone or "-", flags))
+		DEFAULT_CHAT_FRAME:AddMessage(("  [%d] %s (%d, %s by %s) %s%s"):format(q.level, q.title, q.id, q.difficulty,
+			q.difficultySource, q.zone or "-", flags))
 		for _, o in ipairs(q.objectives) do
 			DEFAULT_CHAT_FRAME:AddMessage("      " .. (o.done and "done: " or "") .. o.text)
 		end
