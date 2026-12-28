@@ -1,0 +1,22 @@
+-- Quests Tracker: texts in English (the base: every key is defined here).
+-- Other locales only override what they translate; a key missing everywhere
+-- shows the key itself, so a forgotten text is visible, never an error.
+-- To add a language: copy Locales/esES.lua, change the GetLocale() check,
+-- translate, and add the file to QuestsTracker.toc after this one.
+
+local _, ns = ...
+
+local EN = {
+	-- Slash commands
+	HELP_TITLE = "commands (/queststracker or /qt):",
+	HELP_HELP = "this list",
+	HELP_VERSION = "show the version",
+	VERSION = "version %s",
+	UNKNOWN_COMMAND = "unknown command \"%s\". Type /qt help for the list.",
+}
+
+ns.L = setmetatable({}, {
+	__index = function(_, key)
+		return EN[key] or key
+	end,
+})

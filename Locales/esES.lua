@@ -1,0 +1,18 @@
+-- Quests Tracker: textos en español (esES y esMX).
+-- Solo los textos traducidos: lo que falte sale en inglés (Locales/enUS.lua).
+
+local _, ns = ...
+
+local locale = GetLocale()
+if locale ~= "esES" and locale ~= "esMX" then
+	return
+end
+
+local L = ns.L
+
+-- Comandos
+L.HELP_TITLE = "comandos (/queststracker o /qt):"
+L.HELP_HELP = "esta lista"
+L.HELP_VERSION = "muestra la versión"
+L.VERSION = "versión %s"
+L.UNKNOWN_COMMAND = "no conozco el comando «%s». Escribe /qt help para ver la lista."
