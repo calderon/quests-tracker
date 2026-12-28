@@ -45,6 +45,25 @@ function Tracker.ClampScroll(offset, content, view)
 	return math.max(0, math.min(offset, math.max(0, content - view)))
 end
 
+-- The list fades out at its edges (#57): at the bottom while there is more
+-- below, at the top once scrolled down. Textures (backgrounds, frames, icons)
+-- go through a gradient mask; text can't be masked, so each line gets an
+-- alpha by how close it is to the edge.
+Tracker.EDGE = 40 -- the height of the fading band, in pixels
+
+-- How opaque something at height y is (screen coordinates, growing upwards),
+-- in a list from top to bottom that fades at the top and/or the bottom
+function Tracker.EdgeFade(y, top, bottom, fadeTop, fadeBottom, band)
+	local alpha = 1
+	if fadeBottom then
+		alpha = math.min(alpha, (y - bottom) / band)
+	end
+	if fadeTop then
+		alpha = math.min(alpha, (top - y) / band)
+	end
+	return math.max(0, math.min(1, alpha))
+end
+
 -- The list's maximum height, within the minimum and the room on screen
 function Tracker.ClampHeight(height, room)
 	return math.floor(math.max(Tracker.MIN_HEIGHT, math.min(height, math.max(Tracker.MIN_HEIGHT, room))) + 0.5)
@@ -281,16 +300,63 @@ function Tracker.Layout()
 	local view = editing and maxHeight() or Tracker.ViewHeight(content, maxHeight())
 	list:SetHeight(math.max(view, 1))
 	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll(), content, view))
+	Tracker.FadeEdges()
 	-- The window covers header and list, so Edit Mode highlights all of it
 	local collapsed = ns.charDB.collapsed
 	Tracker.frame:SetHeight(Tracker.HEADER_HEIGHT
 		+ (collapsed and 0 or Tracker.TABS_HEIGHT + Tracker.GAP + math.max(view, 1)))
 end
 
+-- Fading the edges -------------------------------------------------------------------
+
+local masked = setmetatable({}, { __mode = "k" }) -- textures that have the masks
+
+-- Gives every texture under frame the two masks, and every text its alpha
+local function fadeRegions(frame, top, bottom, fadeTop, fadeBottom)
+	for _, region in ipairs({ frame:GetRegions() }) do
+		local kind = region:GetObjectType()
+		if kind == "Texture" and not masked[region] then
+			masked[region] = true
+			region:AddMaskTexture(Tracker.maskTop)
+			region:AddMaskTexture(Tracker.maskBottom)
+		elseif kind == "FontString" then
+			local high, low = region:GetTop(), region:GetBottom()
+			region:SetAlpha(high and low
+				and Tracker.EdgeFade((high + low) / 2, top, bottom, fadeTop, fadeBottom, Tracker.EDGE) or 1)
+		end
+	end
+	for _, child in ipairs({ frame:GetChildren() }) do
+		fadeRegions(child, top, bottom, fadeTop, fadeBottom)
+	end
+end
+
+-- Places the masks (out of the list when an edge has nothing past it) and fades the text
+function Tracker.FadeEdges()
+	local list, body = Tracker.list, Tracker.body
+	if not (list and Tracker.maskBottom) then
+		return
+	end
+	local scroll, view, content = list:GetVerticalScroll(), list:GetHeight(), body:GetHeight()
+	local fadeTop, fadeBottom = scroll > 0.5, scroll < content - view - 0.5
+	local band = Tracker.EDGE
+	local maskTop, maskBottom = Tracker.maskTop, Tracker.maskBottom
+	maskBottom:ClearAllPoints()
+	maskBottom:SetPoint("BOTTOMLEFT", list, "BOTTOMLEFT", -20, fadeBottom and 0 or -band)
+	maskBottom:SetPoint("BOTTOMRIGHT", list, "BOTTOMRIGHT", 20, fadeBottom and 0 or -band)
+	maskTop:ClearAllPoints()
+	maskTop:SetPoint("TOPLEFT", list, "TOPLEFT", -20, fadeTop and 0 or band)
+	maskTop:SetPoint("TOPRIGHT", list, "TOPRIGHT", 20, fadeTop and 0 or band)
+	local top, bottom = list:GetTop(), list:GetBottom()
+	if top and bottom then
+		fadeRegions(body, top, bottom, fadeTop, fadeBottom)
+	end
+end
+
 local function scrollBy(delta)
 	local list = Tracker.list
 	local content, view = Tracker.body:GetHeight(), list:GetHeight()
 	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll() - delta * Tracker.SCROLL_STEP, content, view))
+	Tracker.FadeEdges()
 end
 
 -- Resizing in Edit Mode -------------------------------------------------------------
@@ -493,6 +559,15 @@ local function create()
 	local body = CreateFrame("Frame", nil, list)
 	body:SetSize(Tracker.DEFAULT_WIDTH + Tracker.INSET * 2, 1)
 	list:SetScrollChild(body)
+	-- The masks of the fading edges: opaque past their band (clamped), clear at the edge
+	local masks = {}
+	for key, file in pairs({ maskTop = "fadeup", maskBottom = "fadedown" }) do
+		local mask = list:CreateMaskTexture()
+		mask:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\" .. file, "CLAMP", "CLAMP")
+		mask:SetHeight(Tracker.EDGE)
+		masks[key] = mask
+	end
+	Tracker.maskTop, Tracker.maskBottom = masks.maskTop, masks.maskBottom
 
 	newGrip(frame, true, false)
 	newGrip(frame, false, true)

@@ -24,7 +24,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 * **Click a quest to see its details** in the world map. With MapScout, its quest card, and its place highlighted on the map.
 * **Fades while you play**: when the mouse isn't over it, it fades so you can see what's behind it; the quests you track stay fully visible (you can choose to fade them too). Move the mouse over it and it's fully visible again.
 * **Place it in Edit Mode**: move it like any other part of the interface, drag its edges to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
-* **A list that scrolls**: when your quests don't fit, scroll them with the mouse wheel.
+* **A list that scrolls**: when your quests don't fit, scroll them with the mouse wheel. It fades out at its edges while there are more quests past them.
 * **Replaces the game's tracker**: the game's own quest tracker is hidden while Quests Tracker is on.
 
 ---
@@ -140,7 +140,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 * **Pulsa una misión para ver sus detalles** en el mapa del mundo. Con MapScout, su ficha de la misión y su sitio resaltado en el mapa.
 * **Se disipa mientras juegas**: sin el ratón encima, se disipa para que veas lo que hay detrás; las misiones que sigues quedan a plena vista (puedes elegir que también se disipen). Pasa el ratón por encima y vuelve a verse entero.
 * **Colócalo en el modo edición**: muévelo como cualquier otra parte de la interfaz, arrastra sus bordes para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.
-* **Una lista que se desplaza**: cuando tus misiones no caben, desplázalas con la rueda del ratón.
+* **Una lista que se desplaza**: cuando tus misiones no caben, desplázalas con la rueda del ratón. Se desvanece en sus bordes mientras hay más misiones detrás.
 * **Sustituye al seguimiento del juego**: el seguimiento de misiones del juego se oculta mientras Quests Tracker está activado.
 
 ---
