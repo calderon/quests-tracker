@@ -19,3 +19,4 @@
 Locales/enUS.lua
 Locales/esES.lua
 Core/Init.lua
+Core/Quests.lua

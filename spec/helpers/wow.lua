@@ -81,6 +81,51 @@ function RunTimers()
 	end
 end
 
+function PendingTimers()
+	return #timers
+end
+
+-- FakeQuestLog(entries): a quest log made of entries like the game's
+-- C_QuestLog.GetInfo gives ({ isHeader = true, title = "Elwynn Forest" } or
+-- { questID, title, level }), with extra fields the fake reads for the other
+-- calls: objectives, complete, failed, tag, tracked.
+function FakeQuestLog(entries)
+	local byID = {}
+	for _, e in ipairs(entries) do
+		if e.questID then
+			byID[e.questID] = e
+		end
+	end
+	C_QuestLog = {
+		GetNumQuestLogEntries = function()
+			return #entries
+		end,
+		GetInfo = function(i)
+			return entries[i]
+		end,
+		GetQuestObjectives = function(id)
+			return byID[id].objectives or {}
+		end,
+		IsComplete = function(id)
+			return byID[id].complete == true
+		end,
+		IsFailed = function(id)
+			return byID[id].failed == true
+		end,
+		GetQuestTagInfo = function(id)
+			return byID[id].tag
+		end,
+		GetQuestWatchType = function(id)
+			return byID[id].tracked and 0 or nil
+		end,
+		requested = {}, -- the quests RequestLoadQuestByID was called for, in order
+		RequestLoadQuestByID = function(id)
+			table.insert(C_QuestLog.requested, id)
+		end,
+	}
+	return C_QuestLog
+end
+
 -- Puts the WoW stubs back as they start, with no frames, chat or errors.
 -- Call it in each spec's before_each.
 function ResetWoW()
@@ -103,11 +148,16 @@ function ResetWoW()
 		return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 	end
 	C_Timer = {
-		After = function(_, callback)
-			timers[#timers + 1] = { callback = callback }
+		After = function(seconds, callback)
+			timers[#timers + 1] = { seconds = seconds, callback = callback }
 		end,
 	}
 	SlashCmdList = {}
+	UnitLevel = function()
+		return 30
+	end
+	UnitQuestTrivialLevelRange = nil
+	C_QuestLog = nil
 	QuestsTrackerDB, QuestsTrackerCharDB = nil, nil
 end
 

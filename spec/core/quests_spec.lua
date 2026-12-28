@@ -1,0 +1,229 @@
+-- Core/Quests.lua: the model of the player's quests.
+
+local function load()
+	local ns = LoadAddonFile("Core/Init.lua")
+	return LoadAddonFile("Core/Quests.lua", ns)
+end
+
+local ELWYNN = { isHeader = true, title = "Elwynn Forest" }
+local function quest(id, fields)
+	local e = { questID = id, title = "Quest " .. id, level = 30 }
+	for k, v in pairs(fields or {}) do
+		e[k] = v
+	end
+	return e
+end
+
+describe("difficulty", function()
+	before_each(ResetWoW)
+
+	it("follows the quest log's colors", function()
+		local Q = load().Quests
+		assert.are.equal("impossible", Q.Difficulty(35, 30, 8))
+		assert.are.equal("verydifficult", Q.Difficulty(33, 30, 8))
+		assert.are.equal("difficult", Q.Difficulty(32, 30, 8))
+		assert.are.equal("difficult", Q.Difficulty(28, 30, 8))
+		assert.are.equal("standard", Q.Difficulty(27, 30, 8))
+		assert.are.equal("standard", Q.Difficulty(22, 30, 8))
+		assert.are.equal("trivial", Q.Difficulty(21, 30, 8))
+	end)
+
+	it("uses the game's gray range when it gives one", function()
+		StubGlobals({ UnitQuestTrivialLevelRange = function() return 5 end })
+		local Q = load().Quests
+		assert.are.equal(5, Q.TrivialGap())
+	end)
+end)
+
+describe("tags", function()
+	before_each(ResetWoW)
+
+	it("tells dungeon and elite quests", function()
+		local Q = load().Quests
+		assert.are.same({ true, false }, { Q.Tags({ tagID = 81 }) })
+		assert.are.same({ true, false }, { Q.Tags({ tagID = 85 }) })
+		assert.are.same({ false, true }, { Q.Tags({ tagID = 1 }) })
+		assert.are.same({ true, true }, { Q.Tags({ tagID = 81, isElite = true }) })
+		assert.are.same({ false, false }, { Q.Tags({ tagID = 62 }) })
+		assert.are.same({ false, false }, { Q.Tags(nil) })
+	end)
+end)
+
+describe("reading the log", function()
+	before_each(ResetWoW)
+
+	it("gives each quest with its header as zone, skipping headers and hidden quests", function()
+		StubGlobals({ C_QuestLog = FakeQuestLog({
+			ELWYNN,
+			quest(1, { level = 32, objectives = { { text = "Wolf: 2/5", finished = false }, { text = "Bear: 1/1", finished = true } } }),
+			quest(2, { isHidden = true }),
+			{ isHeader = true, title = "Gnomeregan" },
+			quest(3, { level = 28, tag = { tagID = 81 }, tracked = true, complete = true }),
+		}) })
+		local list = load().Quests.Read()
+		assert.are.equal(2, #list)
+		assert.are.same({
+			id = 1, title = "Quest 1", level = 32, difficulty = "difficult", dungeon = false, elite = false,
+			objectives = { { text = "Wolf: 2/5", done = false }, { text = "Bear: 1/1", done = true } },
+			complete = false, failed = false, zone = "Elwynn Forest", onMap = false, tracked = false,
+		}, list[1])
+		assert.are.equal("Gnomeregan", list[2].zone)
+		assert.is_true(list[2].dungeon and list[2].tracked and list[2].complete)
+	end)
+
+	it("leaves out empty objectives", function()
+		StubGlobals({ C_QuestLog = FakeQuestLog({ quest(1, { objectives = { { text = "" }, { text = "Ore: 0/6" } } }) }) })
+		assert.are.equal(1, #load().Quests.Read()[1].objectives)
+	end)
+
+	it("gives the player's level to a quest without one", function()
+		StubGlobals({ C_QuestLog = FakeQuestLog({ quest(1, { level = 0 }) }) })
+		assert.are.equal(30, load().Quests.Read()[1].level)
+	end)
+
+	it("is empty without the quest log API", function()
+		assert.are.same({}, load().Quests.Read())
+	end)
+end)
+
+describe("zones", function()
+	before_each(ResetWoW)
+
+	it("splits the quests in the player's zone from the rest, keeping their order", function()
+		local Q = load().Quests
+		local a = { zone = "Elwynn Forest" }
+		local b = { zone = "Westfall" }
+		local c = { zone = "Gnomeregan", onMap = true }
+		local d = { zone = "Elwynn Forest" }
+		local here, rest = Q.SplitByZone({ a, b, c, d }, "Elwynn Forest")
+		assert.are.same({ a, c, d }, here)
+		assert.are.same({ b }, rest)
+	end)
+end)
+
+describe("keeping it up to date", function()
+	before_each(ResetWoW)
+
+	it("rebuilds once per burst of events and tells the listeners", function()
+		local log = FakeQuestLog({ ELWYNN, quest(1) })
+		StubGlobals({ C_QuestLog = log })
+		local Q = load().Quests
+		local told = 0
+		Q.OnChange("view", function() told = told + 1 end)
+		FireEvent("QUEST_LOG_UPDATE")
+		FireEvent("QUEST_LOG_UPDATE")
+		FireEvent("UNIT_QUEST_LOG_CHANGED", "player")
+		RunTimers()
+		assert.are.equal(1, told)
+		assert.are.equal(1, #Q.All())
+	end)
+
+	it("doesn't tell the listeners when nothing they show changed", function()
+		StubGlobals({ C_QuestLog = FakeQuestLog({ quest(1) }) })
+		local Q = load().Quests
+		local told = 0
+		Q.OnChange("view", function() told = told + 1 end)
+		FireEvent("QUEST_LOG_UPDATE")
+		RunTimers()
+		FireEvent("QUEST_LOG_UPDATE")
+		RunTimers()
+		assert.are.equal(1, told)
+	end)
+
+	it("tells them when an objective moves", function()
+		local entry = quest(1, { objectives = { { text = "Wolf: 1/5" } } })
+		StubGlobals({ C_QuestLog = FakeQuestLog({ entry }) })
+		local Q = load().Quests
+		local told = 0
+		Q.OnChange("view", function() told = told + 1 end)
+		FireEvent("QUEST_LOG_UPDATE")
+		RunTimers()
+		entry.objectives = { { text = "Wolf: 2/5" } }
+		FireEvent("QUEST_LOG_UPDATE")
+		RunTimers()
+		assert.are.equal(2, told)
+		assert.are.equal("Wolf: 2/5", Q.All()[1].objectives[1].text)
+	end)
+
+	it("ignores quest log changes of other units", function()
+		StubGlobals({ C_QuestLog = FakeQuestLog({ quest(1) }) })
+		local Q = load().Quests
+		local told = 0
+		Q.OnChange("view", function() told = told + 1 end)
+		FireEvent("UNIT_QUEST_LOG_CHANGED", "party1")
+		RunTimers()
+		assert.are.equal(0, told)
+	end)
+
+	it("keeps telling the other listeners when one fails", function()
+		StubGlobals({ C_QuestLog = FakeQuestLog({ quest(1) }) })
+		local Q = load().Quests
+		local told = false
+		Q.OnChange("bad", function() error("boom") end)
+		Q.OnChange("good", function() told = true end)
+		Q.Rebuild()
+		assert.is_true(told)
+		assert.are.equal(1, #ReportedErrors())
+	end)
+end)
+
+describe("objectives without a name yet", function()
+	before_each(ResetWoW)
+
+	it("keep only their progress", function()
+		local Q = load().Quests
+		assert.are.same({ "0/6", true }, { Q.Objective(" : 0/6") })
+		assert.are.same({ "0/6", true }, { Q.Objective(": 0/6") })
+		assert.are.same({ "Wolf: 0/6", false }, { Q.Objective("Wolf: 0/6") })
+		assert.are.same({ "Explore the hut.", false }, { Q.Objective("Explore the hut.") })
+	end)
+
+	it("make the model ask for the quest once and read it again until the name comes", function()
+		local entry = quest(1, { objectives = { { text = " : 0/6" } } })
+		local log = FakeQuestLog({ entry, quest(2) })
+		StubGlobals({ C_QuestLog = log })
+		local Q = load().Quests
+		local told = 0
+		Q.OnChange("view", function() told = told + 1 end)
+		FireEvent("QUEST_LOG_UPDATE")
+		RunTimers()
+		assert.are.equal("0/6", Q.All()[1].objectives[1].text)
+		assert.is_true(Q.All()[1].nameless)
+		assert.are.same({ 1 }, log.requested)
+		assert.are.equal(1, PendingTimers()) -- tries again in a second
+		RunTimers() -- still nameless: asked only once, nothing new for the views
+		assert.are.same({ 1 }, log.requested)
+		assert.are.equal(1, told)
+		entry.objectives = { { text = "Sentinel core: 0/6" } }
+		RunTimers()
+		assert.are.equal("Sentinel core: 0/6", Q.All()[1].objectives[1].text)
+		assert.is_nil(Q.All()[1].nameless)
+		assert.are.equal(2, told)
+		assert.are.equal(0, PendingTimers()) -- stops trying
+	end)
+
+	it("stop trying after a while", function()
+		StubGlobals({ C_QuestLog = FakeQuestLog({ quest(1, { objectives = { { text = " : 0/6" } } }) }) })
+		local Q = load().Quests
+		Q.Rebuild()
+		for _ = 1, Q.MAX_RETRIES + 5 do
+			RunTimers()
+		end
+		assert.are.equal(0, PendingTimers())
+	end)
+
+	it("read the log again when the game gets an item, only while a name is missing", function()
+		local entry = quest(1, { objectives = { { text = "Wolf: 0/6" } } })
+		StubGlobals({ C_QuestLog = FakeQuestLog({ entry }) })
+		local Q = load().Quests
+		Q.Rebuild()
+		FireEvent("GET_ITEM_INFO_RECEIVED", 123)
+		assert.are.equal(0, PendingTimers())
+		Q.MAX_RETRIES = 0 -- no retry timer, to see the event's own
+		entry.objectives = { { text = " : 0/6" } }
+		Q.Rebuild()
+		assert.are.equal(0, PendingTimers())
+		FireEvent("GET_ITEM_INFO_RECEIVED", 123)
+		assert.are.equal(1, PendingTimers())
+	end)
+end)

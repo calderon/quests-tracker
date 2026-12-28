@@ -14,17 +14,17 @@ ignore = {
 }
 
 -- Unit tests (busted): its globals, and the helpers defined in spec/helpers/wow.lua
-local testHelpers = { "LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers" }
+local testHelpers = { "LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers", "PendingTimers", "FakeQuestLog" }
 files["spec/"] = {
 	std = "+busted",
 	read_globals = testHelpers,
 }
 files["spec/helpers/"] = {
 	globals = {
-		"LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers",
+		"LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers", "PendingTimers", "FakeQuestLog",
 		-- WoW API stubs
 		"GetLocale", "CreateFrame", "DEFAULT_CHAT_FRAME", "geterrorhandler", "strtrim", "C_Timer", "SlashCmdList",
-		"QuestsTrackerDB", "QuestsTrackerCharDB",
+		"QuestsTrackerDB", "QuestsTrackerCharDB", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
 	},
 }
 
@@ -46,7 +46,7 @@ read_globals = {
 	-- Namespaces
 	"C_AddOns", "C_Map", "C_QuestLog", "C_Timer", "Enum",
 	-- Functions
-	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel",
+	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "UnitQuestTrivialLevelRange",
 	-- Frames and UI
 	"UIParent", "DEFAULT_CHAT_FRAME",
 }
