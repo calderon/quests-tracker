@@ -13,6 +13,21 @@ ignore = {
 	"212/%.%.%.", -- unused vararg (the addon name and namespace in every file)
 }
 
+-- Unit tests (busted): its globals, and the helpers defined in spec/helpers/wow.lua
+local testHelpers = { "LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers" }
+files["spec/"] = {
+	std = "+busted",
+	read_globals = testHelpers,
+}
+files["spec/helpers/"] = {
+	globals = {
+		"LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers",
+		-- WoW API stubs
+		"GetLocale", "CreateFrame", "DEFAULT_CHAT_FRAME", "geterrorhandler", "strtrim", "C_Timer", "SlashCmdList",
+		"QuestsTrackerDB", "QuestsTrackerCharDB",
+	},
+}
+
 -- Globals Quests Tracker defines
 globals = {
 	"QuestsTrackerDB",
