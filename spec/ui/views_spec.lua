@@ -159,3 +159,48 @@ describe("By zone view", function()
 		assert.are.same({ "[zone:Other-]", "X" }, titles(V.ZoneRows({ { title = "X", level = 10 } }, "Durotar", {})))
 	end)
 end)
+
+describe("quests ready to turn in", function()
+	before_each(ResetWoW)
+
+	local R1 = { title = "R1", level = 24, zone = "Ashenvale", complete = true, tracked = true }
+	local R2 = { title = "R2", level = 40, zone = "Desolace", complete = true }
+	local F = { title = "F", level = 30, zone = "Desolace", complete = true, failed = true }
+
+	local function log(V, quests, sections)
+		return V.WithReady(quests, sections, function(rest)
+			return V.LogRows(rest, "Ashenvale", sections)
+		end)
+	end
+
+	it("go first, in a folded block, out of their sections (tracked ones too)", function()
+		local V = load().Views
+		local rows = log(V, { A, B, R1, C, R2 }, {})
+		assert.are.same({ "[ready+]", "A", "[here-]", "B", "[rest-]", "C" }, titles(rows))
+		assert.are.equal("2 quests ready to turn in", rows[1].title)
+		assert.is_true(rows[1].ready)
+	end)
+
+	it("show all of them, by level, once unfolded", function()
+		local V = load().Views
+		local rows = log(V, { A, R1, R2 }, { ready = true })
+		assert.are.same({ "[ready-]", "R2", "R1", "A" }, titles(rows))
+		assert.is_true(rows[2].ready)
+	end)
+
+	it("say one quest in the singular, in the player's language", function()
+		StubGlobals({ GetLocale = function() return "esES" end })
+		local V = load().Views
+		assert.are.equal("1 misión lista para entregar", log(V, { R2 }, {})[1].title)
+	end)
+
+	it("leave no block when there is none, and failed quests stay where they were", function()
+		local V = load().Views
+		assert.are.same({ "A", "[rest-]", "F" }, titles(log(V, { A, F }, {})))
+	end)
+
+	it("work in the other views too", function()
+		local V = load().Views
+		assert.are.same({ "[ready+]", "A", "B" }, titles(V.WithReady({ A, B, R2 }, {}, V.LevelRows)))
+	end)
+end)

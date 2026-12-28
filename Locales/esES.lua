@@ -38,6 +38,8 @@ L.SECTION_REST = "En el resto del mundo"
 
 -- Tarjetas de misión
 L.CARD_READY = "Lista para entregar"
+L.READY_ONE = "1 misión lista para entregar"
+L.READY_MANY = "%d misiones listas para entregar"
 L.CARD_FAILED = "Fallida"
 L.CARD_TRACK = "Seguir"
 L.CARD_UNTRACK = "Dejar de seguir"

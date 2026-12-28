@@ -33,6 +33,13 @@ describe("card lines", function()
 			Cards.Lines({ complete = true, objectives = { { text = "Wolf: 5/5", done = true } } }))
 	end)
 
+	it("in the block of the quests ready to turn in, are their objectives, all done", function()
+		local Cards = load().Cards
+		local objectives = { { text = "Wolf: 5/5", done = true } }
+		assert.are.equal(objectives, Cards.Lines({ complete = true, objectives = objectives }, true))
+		assert.are.same({ { text = "Ready to turn in", done = false } }, Cards.Lines({ complete = true, objectives = {} }, true))
+	end)
+
 	it("say it failed", function()
 		local Cards = load().Cards
 		assert.are.same({ { text = "Failed", done = false } }, Cards.Lines({ failed = true, objectives = {} }))

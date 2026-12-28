@@ -33,6 +33,8 @@ local EN = {
 
 	-- Quest cards
 	CARD_READY = "Ready to turn in",
+	READY_ONE = "1 quest ready to turn in",
+	READY_MANY = "%d quests ready to turn in",
 	CARD_FAILED = "Failed",
 	CARD_TRACK = "Track",
 	CARD_UNTRACK = "Stop tracking",

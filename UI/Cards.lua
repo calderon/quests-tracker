@@ -33,7 +33,12 @@ Cards.STYLES = {
 	difficult = { bg = { 0.88, 0.72, 0.22 }, title = { 0.17, 0.10, 0.03 }, text = DARK_TEXT, light = true },
 	standard = { bg = { 0.17, 0.33, 0.12 }, title = { 0.62, 0.95, 0.50 }, text = CREAM },
 	trivial = { bg = { 0.37, 0.35, 0.33 }, title = { 0.88, 0.88, 0.88 }, text = { 0.92, 0.92, 0.92 } },
+	-- in the block of the quests ready to turn in (#58)
+	ready = { bg = { 0.55, 0.78, 0.93 }, title = { 0.07, 0.15, 0.25 }, text = { 0.12, 0.22, 0.33 }, light = true },
 }
+
+-- The block of the quests ready to turn in: its header's colors
+Cards.READY_HEADER = { bg = { 0.06, 0.13, 0.22, 0.92 }, edge = { 0.50, 0.78, 0.98 }, text = { 0.80, 0.91, 1 } }
 
 -- The card's border color (updated design, #41): green for dungeon quests,
 -- light for tracked ones, light green for a tracked dungeon quest; nil for
@@ -62,11 +67,12 @@ function Cards.Title(quest)
 end
 
 -- The lines under the title: the objectives, or one line once it is complete
--- or failed. Each { text, done }.
-function Cards.Lines(quest)
+-- or failed. In the block of the quests ready to turn in (ready), their
+-- objectives, all done. Each { text, done }.
+function Cards.Lines(quest, ready)
 	if quest.failed then
 		return { { text = L.CARD_FAILED, done = false } }
-	elseif quest.complete then
+	elseif quest.complete and not (ready and quest.objectives and #quest.objectives > 0) then
 		return { { text = L.CARD_READY, done = false } }
 	end
 	return quest.objectives
@@ -178,8 +184,8 @@ local function lineAt(card, i)
 end
 
 -- Fills a card with a quest and returns its height
-local function fill(card, quest, width)
-	local style = Cards.STYLES[quest.difficulty] or Cards.STYLES.standard
+local function fill(card, quest, width, ready)
+	local style = ready and Cards.STYLES.ready or Cards.STYLES[quest.difficulty] or Cards.STYLES.standard
 	card.quest = quest
 	card:SetWidth(width)
 	card:SetBackdropColor(style.bg[1], style.bg[2], style.bg[3], 1)
@@ -197,7 +203,7 @@ local function fill(card, quest, width)
 	card.title:SetTextColor(unpack(style.title))
 	local y = 10 + card.title:GetStringHeight() + 6
 
-	local lines = Cards.Lines(quest)
+	local lines = Cards.Lines(quest, ready)
 	for i, item in ipairs(lines) do
 		local line = lineAt(card, i)
 		line:ClearAllPoints()
@@ -234,13 +240,16 @@ Cards.HEADER_HEIGHT = 30
 local function newHeader(body)
 	local header = CreateFrame("Button", nil, body)
 	header:SetHeight(Cards.HEADER_HEIGHT)
+	-- The box of the block of the quests ready to turn in (shown only there)
+	header.box = CreateFrame("Frame", nil, header, "BackdropTemplate")
+	header.box:SetAllPoints()
+	header.box:SetFrameLevel(header:GetFrameLevel())
+	header.box:SetBackdrop({ bgFile = WHITE, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+	header.box.border = ns.Border.Add(header.box)
 	header.button = ns.Tracker.CollapseButton(header)
 	header.button:SetSize(22, 22)
-	header.button:SetPoint("LEFT", 2, 0)
 	header.button:EnableMouse(false) -- the whole row is the button
 	header.label = header:CreateFontString(nil, "ARTWORK")
-	header.label:SetFont(GameFontNormal:GetFont(), 15, "")
-	header.label:SetTextColor(1, 0.82, 0.25)
 	header.label:SetPoint("LEFT", header.button, "RIGHT", 8, 0)
 	header:SetScript("OnClick", function(self)
 		if ns.Views then
@@ -248,6 +257,34 @@ local function newHeader(body)
 		end
 	end)
 	return header
+end
+
+-- A section header's look: gold on nothing, or the blue box of the quests ready to turn in
+local function paintHeader(header, ready)
+	local T, button = ns.Tracker, header.button
+	header.box:SetShown(ready == true)
+	button:ClearAllPoints()
+	if ready then
+		local colors = Cards.READY_HEADER
+		header.box:SetBackdropColor(unpack(colors.bg))
+		header.box.border:SetColor(unpack(colors.edge))
+		header.box.border:SetThickness(2)
+		button:SetPoint("LEFT", 8, 0)
+		button:SetBackdropColor(unpack(colors.bg))
+		button:SetBackdropBorderColor(unpack(colors.edge))
+		button.plus:SetColorTexture(unpack(colors.text))
+		button.across:SetColorTexture(unpack(colors.text))
+		header.label:SetFont(GameFontNormal:GetFont(), 14, "")
+		header.label:SetTextColor(unpack(colors.text))
+	else
+		button:SetPoint("LEFT", 2, 0)
+		button:SetBackdropColor(unpack(T.BUTTON_RED))
+		button:SetBackdropBorderColor(unpack(T.GOLD))
+		button.plus:SetColorTexture(unpack(T.CREAM))
+		button.across:SetColorTexture(unpack(T.CREAM))
+		header.label:SetFont(GameFontNormal:GetFont(), 15, "")
+		header.label:SetTextColor(1, 0.82, 0.25)
+	end
 end
 
 -- Stacks the rows in the tracker's body, top to bottom
@@ -268,12 +305,13 @@ function Cards.ShowRows(rows)
 			pool[cards] = item
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
-			y = y + fill(item, row.quest, width) + Cards.GAP
+			y = y + fill(item, row.quest, width, row.ready) + Cards.GAP
 		else
 			sections = sections + 1
 			item = headers[sections] or newHeader(body)
 			headers[sections] = item
 			item.section = row.section
+			paintHeader(item, row.ready)
 			item.label:SetText(row.title)
 			item.button.plus:SetShown(row.collapsed)
 			item:SetWidth(width)

@@ -165,7 +165,7 @@ local function collapseButton(parent)
 	down:SetColorTexture(unpack(CREAM))
 	down:SetSize(3, 12)
 	down:SetPoint("CENTER")
-	button.plus = down
+	button.plus, button.across = down, across
 	local glow = button:CreateTexture(nil, "HIGHLIGHT")
 	glow:SetColorTexture(1, 1, 1, 0.15)
 	glow:SetPoint("TOPLEFT", 3, -3)
@@ -174,6 +174,7 @@ local function collapseButton(parent)
 end
 
 Tracker.CollapseButton = collapseButton -- also for the views' section headers
+Tracker.BUTTON_RED, Tracker.GOLD, Tracker.CREAM = BUTTON_RED, GOLD, CREAM
 
 -- The logo: our "Q" icon, then "uests" in cream and "Tracker" in gold
 local function logo(parent)
