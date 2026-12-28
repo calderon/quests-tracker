@@ -1,9 +1,11 @@
 -- Quests Tracker: the tracker window (flat style).
 --
--- A header (collapse button, logo, settings gear) and, under it, the body
--- where the views put their cards. Collapsed, only the header shows.
--- Dragging the header moves the window. Both the collapsed state and the
--- position are saved per character.
+-- A header (collapse button, logo, settings gear) and, under it, the list:
+-- a scroll frame whose child (the body) holds the views' cards. The mouse
+-- wheel scrolls the list when the cards don't fit; a grip under it drags the
+-- list's height. Collapsed, only the header shows. Dragging the header moves
+-- the window. The collapsed state, the position and the list's height are
+-- saved per character.
 
 local _, ns = ...
 local L = ns.L
@@ -13,9 +15,34 @@ ns.Tracker = Tracker
 
 Tracker.WIDTH = 300
 Tracker.HEADER_HEIGHT = 40
+Tracker.INSET = 4 -- room around the cards inside the list, for their frames
+Tracker.GAP = 6 -- between the header and the list
+Tracker.GRIP_HEIGHT = 12
+Tracker.MIN_HEIGHT = 120 -- the shortest the list can be dragged
+Tracker.SCREEN_MARGIN = 20 -- kept free under the list, at the bottom of the screen
+Tracker.SCROLL_STEP = 40
 
 ns.CHAR_DEFAULTS.collapsed = false
 -- ns.charDB.position = { point, relativePoint, x, y } once the player moves it
+-- ns.charDB.listHeight = the list's height once the player drags the grip
+-- (until then, down to the bottom of the screen)
+
+-- Pure helpers (tested) -------------------------------------------------------------
+
+-- The list's height: what it shows of the cards, at most its maximum
+function Tracker.ViewHeight(content, maximum)
+	return math.max(0, math.min(content, maximum))
+end
+
+-- A scroll offset kept between the top and the last card
+function Tracker.ClampScroll(offset, content, view)
+	return math.max(0, math.min(offset, math.max(0, content - view)))
+end
+
+-- A height dragged with the grip, within the minimum and the room on screen
+function Tracker.ClampHeight(height, room)
+	return math.floor(math.max(Tracker.MIN_HEIGHT, math.min(height, math.max(Tracker.MIN_HEIGHT, room))) + 0.5)
+end
 
 -- Flat style colors (prototype, docs/design/*-flat.png)
 local GOLD = { 0.86, 0.66, 0.26 }
@@ -124,7 +151,89 @@ function Tracker.SetCollapsed(collapsed)
 	ns.charDB.collapsed = collapsed
 	local frame = Tracker.frame
 	frame.collapse.plus:SetShown(collapsed)
-	Tracker.body:SetShown(not collapsed)
+	Tracker.list:SetShown(not collapsed)
+	Tracker.grip:SetShown(not collapsed and not Tracker.IsLocked())
+end
+
+-- Whether the window is locked (the settings, #22, lock it): no grip then
+function Tracker.IsLocked()
+	return ns.charDB and ns.charDB.locked == true
+end
+
+-- Room on screen for the list, from under the header to the bottom margin
+local function room()
+	local top = Tracker.frame:GetTop()
+	if not top then
+		return Tracker.MIN_HEIGHT
+	end
+	return top - Tracker.HEADER_HEIGHT - Tracker.GAP - Tracker.GRIP_HEIGHT - Tracker.SCREEN_MARGIN
+end
+
+local function maxHeight()
+	return Tracker.ClampHeight(ns.charDB.listHeight or room(), room())
+end
+
+-- Sizes the list to its cards (body height), up to its maximum, and keeps the
+-- scroll inside. Called by the views after they fill the body.
+function Tracker.Layout()
+	local list, body = Tracker.list, Tracker.body
+	if not list then
+		return
+	end
+	local content = body:GetHeight()
+	local view = Tracker.ViewHeight(content, maxHeight())
+	list:SetHeight(math.max(view, 1))
+	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll(), content, view))
+end
+
+local function scrollBy(delta)
+	local list = Tracker.list
+	local content, view = Tracker.body:GetHeight(), list:GetHeight()
+	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll() - delta * Tracker.SCROLL_STEP, content, view))
+end
+
+-- The grip: drag it up or down to change the list's height
+local function newGrip(frame)
+	local grip = CreateFrame("Frame", nil, frame)
+	grip:SetHeight(Tracker.GRIP_HEIGHT)
+	grip:EnableMouse(true)
+	local bar = grip:CreateTexture(nil, "ARTWORK")
+	bar:SetColorTexture(unpack(GOLD))
+	bar:SetSize(48, 3)
+	bar:SetPoint("CENTER")
+	bar:SetAlpha(0.6)
+	grip:SetScript("OnEnter", function()
+		bar:SetAlpha(1)
+		GameTooltip:SetOwner(grip, "ANCHOR_BOTTOM")
+		GameTooltip:SetText(L.TRACKER_RESIZE)
+		GameTooltip:Show()
+	end)
+	grip:SetScript("OnLeave", function()
+		if not grip.dragging then
+			bar:SetAlpha(0.6)
+		end
+		GameTooltip:Hide()
+	end)
+	grip:SetScript("OnMouseDown", function(_, button)
+		if button ~= "LeftButton" then
+			return
+		end
+		local scale = frame:GetEffectiveScale()
+		local _, y = GetCursorPosition()
+		grip.dragging = { y = y / scale, height = Tracker.list:GetHeight() } -- from what it shows now
+		grip:SetScript("OnUpdate", function()
+			local _, now = GetCursorPosition()
+			local start = grip.dragging
+			ns.charDB.listHeight = Tracker.ClampHeight(start.height + (start.y - now / scale), room())
+			Tracker.Layout()
+		end)
+	end)
+	grip:SetScript("OnMouseUp", function()
+		grip.dragging = nil
+		grip:SetScript("OnUpdate", nil)
+		bar:SetAlpha(0.6)
+	end)
+	return grip
 end
 
 local function create()
@@ -148,6 +257,7 @@ local function create()
 	header:SetScript("OnDragStop", function()
 		frame:StopMovingOrSizing()
 		savePosition(frame)
+		Tracker.Layout() -- the room on screen changed
 	end)
 
 	local collapse = collapseButton(header)
@@ -161,13 +271,26 @@ local function create()
 
 	gearButton(header):SetPoint("RIGHT", -10, 0)
 
-	-- Where the views put their content, under the header
-	local body = CreateFrame("Frame", nil, frame)
-	body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -6)
-	body:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, -6)
-	body:SetHeight(1)
+	-- The list: a scroll frame (it clips what doesn't fit) a little wider than
+	-- the header, so the cards' frames have room; its child, the body, is
+	-- where the views put their cards
+	local list = CreateFrame("ScrollFrame", nil, frame)
+	list:SetPoint("TOPLEFT", header, "BOTTOMLEFT", -Tracker.INSET, -Tracker.GAP)
+	list:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", Tracker.INSET, -Tracker.GAP)
+	list:SetHeight(1)
+	list:EnableMouseWheel(true)
+	list:SetScript("OnMouseWheel", function(_, delta)
+		scrollBy(delta)
+	end)
+	local body = CreateFrame("Frame", nil, list)
+	body:SetSize(Tracker.WIDTH + Tracker.INSET * 2, 1)
+	list:SetScrollChild(body)
 
-	Tracker.frame, Tracker.header, Tracker.body = frame, header, body
+	local grip = newGrip(frame)
+	grip:SetPoint("TOPLEFT", list, "BOTTOMLEFT", Tracker.INSET, 0)
+	grip:SetPoint("TOPRIGHT", list, "BOTTOMRIGHT", -Tracker.INSET, 0)
+
+	Tracker.frame, Tracker.header, Tracker.list, Tracker.body, Tracker.grip = frame, header, list, body, grip
 	return frame
 end
 

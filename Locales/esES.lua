@@ -20,6 +20,7 @@ L.UNKNOWN_COMMAND = "no conozco el comando «%s». Escribe /qt help para ver la 
 
 -- El seguimiento
 L.TRACKER_SETTINGS = "Opciones"
+L.TRACKER_RESIZE = "Arrastra para hacer la lista más alta o más baja"
 
 -- Tarjetas de misión
 L.CARD_READY = "Lista para entregar"
