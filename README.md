@@ -8,6 +8,8 @@
 
 It is **light and clear**: it shows only what you need while you play, fades when you don't need it, and you place it like any other part of the interface, in the game's Edit Mode.
 
+![Quests Tracker in the game: tracked quests on top, with their light and green borders, and the rest of the world below](https://raw.githubusercontent.com/calderon/quests-tracker/main/docs/images/tracker.png)
+
 ### ✨ Features
 
 * **Every quest as a card**: colored by how hard it is for you (red, orange, yellow, green or grey, as the game's quest log), with `[level] Name`, its objectives (done ones dimmed) or *Ready to turn in*.
@@ -118,6 +120,8 @@ Quests Tracker works on its own, and it gets better with these addons:
 **Quests Tracker** es un seguimiento de misiones que sustituye al del juego. Cada misión de tu registro es una tarjeta del color de lo difícil que es para ti, con sus objetivos, y las que sigues van primero. Agrúpalas según dónde estás, por nivel o por zona, como el registro clásico.
 
 Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa cuando no lo necesitas, y lo colocas como cualquier otra parte de la interfaz, en el modo edición del juego.
+
+![Quests Tracker en el juego: arriba las misiones seguidas, con sus bordes claro y verde, y debajo el resto del mundo](https://raw.githubusercontent.com/calderon/quests-tracker/main/docs/images/tracker.png)
 
 ### ✨ Funciones
 
