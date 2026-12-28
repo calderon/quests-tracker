@@ -4,6 +4,7 @@
 -- for dungeon quests), a colored border for dungeon and tracked quests, its objectives (done ones dimmed),
 -- "Ready to turn in" once complete, and two buttons: the eye (track /
 -- untrack, lit while tracked) and the X (abandon, after a confirmation).
+-- With Spoken Quests, a speaker on the right of the title (UI/Speaker.lua).
 -- Cards.ShowRows(rows) stacks cards and section headers in the tracker's
 -- body; the views (UI/Views.lua) decide which quests, in what order.
 
@@ -30,7 +31,7 @@ local EDGE = { 0.55, 0.5, 0.45 }
 Cards.STYLES = {
 	impossible = { bg = { 0.42, 0.10, 0.07 }, title = { 1, 0.72, 0.62 }, text = CREAM },
 	verydifficult = { bg = { 0.63, 0.26, 0.07 }, title = { 1, 0.82, 0.62 }, text = CREAM },
-	difficult = { bg = { 0.88, 0.72, 0.22 }, title = { 0.17, 0.10, 0.03 }, text = DARK_TEXT },
+	difficult = { bg = { 0.88, 0.72, 0.22 }, title = { 0.17, 0.10, 0.03 }, text = DARK_TEXT, light = true },
 	standard = { bg = { 0.17, 0.33, 0.12 }, title = { 0.62, 0.95, 0.50 }, text = CREAM },
 	trivial = { bg = { 0.37, 0.35, 0.33 }, title = { 0.88, 0.88, 0.88 }, text = { 0.92, 0.92, 0.92 } },
 }
@@ -261,7 +262,12 @@ local function fill(card, quest, width)
 	card.border:SetColor(unpack(frameColor or EDGE))
 	card.border:SetThickness(frameColor and 3 or 2)
 
-	card.title:SetWidth(width - PAD * 2)
+	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
+	if speaker then
+		card.speaker:ClearAllPoints()
+		card.speaker:SetPoint("TOPRIGHT", -10, -8)
+	end
+	card.title:SetWidth(width - PAD * 2 - (speaker and ns.Speaker.SIZE + 4 or 0))
 	card.title:SetText(Cards.Title(quest))
 	card.title:SetTextColor(unpack(style.title))
 	local y = 10 + card.title:GetStringHeight() + 6
