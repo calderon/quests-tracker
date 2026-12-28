@@ -176,4 +176,7 @@ ns.RegisterEvent("PLAYER_LOGIN", "Tracker", function()
 	place(frame)
 	Tracker.SetCollapsed(ns.charDB.collapsed)
 	frame:Show()
+	if ns.Cards then
+		ns.Cards.Show(ns.Quests.All())
+	end
 end)

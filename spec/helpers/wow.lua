@@ -158,6 +158,7 @@ function ResetWoW()
 	end
 	UnitQuestTrivialLevelRange = nil
 	C_QuestLog = nil
+	Enum, C_PlayerInfo, QuestDifficultyColors, GetQuestDifficultyColor = nil, nil, nil, nil
 	QuestsTrackerDB, QuestsTrackerCharDB = nil, nil
 end
 

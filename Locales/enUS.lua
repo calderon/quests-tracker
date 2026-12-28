@@ -16,6 +16,15 @@ local EN = {
 	-- The tracker
 	TRACKER_SETTINGS = "Settings",
 
+	-- Quest cards
+	CARD_READY = "Ready to turn in",
+	CARD_FAILED = "Failed",
+	CARD_TRACK = "Track",
+	CARD_UNTRACK = "Stop tracking",
+	CARD_ABANDON = "Abandon",
+	CARD_ABANDON_CONFIRM = "Abandon \"%s\"?",
+	CANCEL = "Cancel",
+
 	UNKNOWN_COMMAND = "unknown command \"%s\". Type /qt help for the list.",
 }
 

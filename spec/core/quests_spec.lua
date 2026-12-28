@@ -35,6 +35,44 @@ describe("difficulty", function()
 	end)
 end)
 
+describe("the game's own color", function()
+	before_each(ResetWoW)
+
+	it("comes first from the content difficulty, by the game's names", function()
+		StubGlobals({
+			Enum = { RelativeContentDifficulty = { Trivial = 0, Easy = 1, Fair = 2, Difficult = 3, Impossible = 4 } },
+			C_PlayerInfo = { GetContentDifficultyQuestForPlayer = function(id) return id end },
+		})
+		local Q = load().Quests
+		assert.are.same({ "trivial", "content" }, { Q.GameDifficulty(0, 20) })
+		assert.are.same({ "standard", "content" }, { Q.GameDifficulty(1, 20) })
+		assert.are.same({ "difficult", "content" }, { Q.GameDifficulty(2, 20) })
+		assert.are.same({ "verydifficult", "content" }, { Q.GameDifficulty(3, 20) })
+		assert.are.same({ "impossible", "content" }, { Q.GameDifficulty(4, 20) })
+	end)
+
+	it("else from the game's color for the level", function()
+		local colors = { trivial = {}, standard = {}, difficult = {}, header = {} }
+		StubGlobals({
+			QuestDifficultyColors = colors,
+			GetQuestDifficultyColor = function(level) return level < 25 and colors.standard or colors.difficult end,
+		})
+		local Q = load().Quests
+		assert.are.same({ "standard", "color" }, { Q.GameDifficulty(1, 21) })
+		assert.are.same({ "difficult", "color" }, { Q.GameDifficulty(1, 30) })
+	end)
+
+	it("is used by the model instead of the formula", function()
+		StubGlobals({
+			C_PlayerInfo = { GetContentDifficultyQuestForPlayer = function() return 1 end },
+			C_QuestLog = FakeQuestLog({ quest(1, { level = 21 }) }),
+		})
+		local q = load().Quests.Read()[1]
+		assert.are.equal("standard", q.difficulty) -- the formula would say trivial at level 30
+		assert.are.equal("content", q.difficultySource)
+	end)
+end)
+
 describe("tags", function()
 	before_each(ResetWoW)
 
@@ -63,7 +101,7 @@ describe("reading the log", function()
 		local list = load().Quests.Read()
 		assert.are.equal(2, #list)
 		assert.are.same({
-			id = 1, title = "Quest 1", level = 32, difficulty = "difficult", dungeon = false, elite = false,
+			id = 1, title = "Quest 1", level = 32, difficulty = "difficult", difficultySource = "formula", dungeon = false, elite = false,
 			objectives = { { text = "Wolf: 2/5", done = false }, { text = "Bear: 1/1", done = true } },
 			complete = false, failed = false, zone = "Elwynn Forest", onMap = false, tracked = false,
 		}, list[1])

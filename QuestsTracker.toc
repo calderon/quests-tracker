@@ -21,3 +21,4 @@ Locales/esES.lua
 Core/Init.lua
 Core/Quests.lua
 UI/Tracker.lua
+UI/Cards.lua

@@ -25,6 +25,7 @@ files["spec/helpers/"] = {
 		-- WoW API stubs
 		"GetLocale", "CreateFrame", "DEFAULT_CHAT_FRAME", "geterrorhandler", "strtrim", "C_Timer", "SlashCmdList",
 		"QuestsTrackerDB", "QuestsTrackerCharDB", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
+		"Enum", "C_PlayerInfo", "QuestDifficultyColors", "GetQuestDifficultyColor",
 	},
 }
 
@@ -49,5 +50,5 @@ read_globals = {
 	-- Functions
 	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "UnitQuestTrivialLevelRange",
 	-- Frames and UI
-	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal",
+	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames",
 }

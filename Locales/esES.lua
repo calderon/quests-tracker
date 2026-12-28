@@ -20,3 +20,12 @@ L.UNKNOWN_COMMAND = "no conozco el comando «%s». Escribe /qt help para ver la 
 
 -- El seguimiento
 L.TRACKER_SETTINGS = "Opciones"
+
+-- Tarjetas de misión
+L.CARD_READY = "Lista para entregar"
+L.CARD_FAILED = "Fallida"
+L.CARD_TRACK = "Seguir"
+L.CARD_UNTRACK = "Dejar de seguir"
+L.CARD_ABANDON = "Abandonar"
+L.CARD_ABANDON_CONFIRM = "¿Abandonar «%s»?"
+L.CANCEL = "Cancelar"

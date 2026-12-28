@@ -1,0 +1,56 @@
+-- UI/Cards.lua: the texts of a card (the card itself is checked in game).
+
+local function load()
+	local ns = LoadAddonFile("Core/Init.lua")
+	LoadAddonFile("Core/Quests.lua", ns)
+	LoadAddonFile("UI/Tracker.lua", ns)
+	return LoadAddonFile("UI/Cards.lua", ns)
+end
+
+describe("card title", function()
+	before_each(ResetWoW)
+
+	it("shows the level, with M for dungeon quests", function()
+		local Cards = load().Cards
+		assert.are.equal("[30] Metaleador", Cards.Title({ level = 30, title = "Metaleador" }))
+		assert.are.equal("[28M] Los tubérculos hojazul", Cards.Title({ level = 28, title = "Los tubérculos hojazul", dungeon = true }))
+	end)
+end)
+
+describe("card lines", function()
+	before_each(ResetWoW)
+
+	it("are the objectives while the quest is going on", function()
+		local Cards = load().Cards
+		local objectives = { { text = "Wolf: 1/5", done = false } }
+		assert.are.equal(objectives, Cards.Lines({ objectives = objectives }))
+	end)
+
+	it("say it is ready once complete", function()
+		local Cards = load().Cards
+		assert.are.same({ { text = "Ready to turn in", done = false } },
+			Cards.Lines({ complete = true, objectives = { { text = "Wolf: 5/5", done = true } } }))
+	end)
+
+	it("say it failed", function()
+		local Cards = load().Cards
+		assert.are.same({ { text = "Failed", done = false } }, Cards.Lines({ failed = true, objectives = {} }))
+	end)
+
+	it("are in Spanish in a Spanish client", function()
+		StubGlobals({ GetLocale = function() return "esES" end })
+		local Cards = load().Cards
+		assert.are.equal("Lista para entregar", Cards.Lines({ complete = true, objectives = {} })[1].text)
+	end)
+end)
+
+describe("card styles", function()
+	before_each(ResetWoW)
+
+	it("cover every difficulty the model gives", function()
+		local ns = load()
+		for _, key in ipairs({ "impossible", "verydifficult", "difficult", "standard", "trivial" }) do
+			assert.is_table(ns.Cards.STYLES[key], key)
+		end
+	end)
+end)
