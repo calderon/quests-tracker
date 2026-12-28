@@ -24,7 +24,7 @@ files["spec/helpers/"] = {
 		"LoadAddonFile", "NewNamespace", "ResetWoW", "StubGlobals", "FireEvent", "ChatLog", "ReportedErrors", "RunTimers", "PendingTimers", "FakeQuestLog",
 		-- WoW API stubs
 		"GetLocale", "CreateFrame", "DEFAULT_CHAT_FRAME", "geterrorhandler", "strtrim", "C_Timer", "SlashCmdList",
-		"QuestsTrackerDB", "QuestsTrackerCharDB", "LibStub", "CopyTable", "UIParent", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
+		"QuestsTrackerDB", "QuestsTrackerCharDB", "LibStub", "CopyTable", "UIParent", "ObjectiveTrackerFrame", "InCombatLockdown", "Questie", "QuestieLoader", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
 		"Enum", "C_PlayerInfo", "QuestDifficultyColors", "GetQuestDifficultyColor",
 	},
 }
@@ -50,5 +50,5 @@ read_globals = {
 	-- Functions
 	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "UnitQuestTrivialLevelRange",
 	-- Frames and UI
-	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames", "LibStub", "CopyTable", "GetCursorPosition",
+	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames", "LibStub", "CopyTable", "GetCursorPosition", "GameFontNormalLarge",
 }
