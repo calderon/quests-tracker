@@ -1,7 +1,7 @@
 -- Quests Tracker: quest cards (flat style).
 --
 -- One card per quest: background by difficulty, "[level] Title" ("[levelM]"
--- and a golden frame for dungeon quests), its objectives (done ones dimmed),
+-- for dungeon quests), a colored border for dungeon and tracked quests, its objectives (done ones dimmed),
 -- "Ready to turn in" once complete, and two buttons: the eye (track /
 -- untrack, lit while tracked) and the X (abandon, after a confirmation).
 -- Cards.ShowRows(rows) stacks cards and section headers in the tracker's
@@ -15,7 +15,6 @@ ns.Cards = Cards
 
 local MEDIA = "Interface\\AddOns\\QuestsTracker\\Media\\"
 local WHITE = "Interface\\Buttons\\WHITE8x8"
-local BORDER = "Interface\\Tooltips\\UI-Tooltip-Border"
 
 Cards.GAP = 8 -- between cards
 local PAD = 14 -- inside a card, left and right
@@ -35,6 +34,27 @@ Cards.STYLES = {
 	standard = { bg = { 0.17, 0.33, 0.12 }, title = { 0.62, 0.95, 0.50 }, text = CREAM },
 	trivial = { bg = { 0.37, 0.35, 0.33 }, title = { 0.88, 0.88, 0.88 }, text = { 0.92, 0.92, 0.92 } },
 }
+
+-- The card's border color (updated design, #41): green for dungeon quests,
+-- light for tracked ones, light green for a tracked dungeon quest; nil for
+-- the rest (the usual thin grey one)
+Cards.FRAMES = {
+	dungeon = { 0.25, 0.85, 0.40 },
+	tracked = { 1, 0.97, 0.90 },
+	trackedDungeon = { 0.65, 1, 0.70 },
+}
+
+
+function Cards.FrameColor(quest)
+	if quest.dungeon and quest.tracked then
+		return Cards.FRAMES.trackedDungeon
+	elseif quest.dungeon then
+		return Cards.FRAMES.dungeon
+	elseif quest.tracked then
+		return Cards.FRAMES.tracked
+	end
+	return nil
+end
 
 -- "[30] Title", "[28M] Title" for a dungeon quest
 function Cards.Title(quest)
@@ -166,8 +186,9 @@ end
 
 local function newCard(parent)
 	local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-	card:SetBackdrop({ bgFile = WHITE, edgeFile = BORDER, edgeSize = 12,
-		insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+	-- The background stops inside the rounded border's corners (ns.Border)
+	card:SetBackdrop({ bgFile = WHITE, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+	card.border = ns.Border.Add(card)
 
 	-- A click on the card (not on its buttons) shows the quest's details
 	card:EnableMouse(true)
@@ -188,13 +209,6 @@ local function newCard(parent)
 		end
 	end)
 
-	-- The golden frame of dungeon quests: a second gold border around the card
-	card.gold = CreateFrame("Frame", nil, card, "BackdropTemplate")
-	card.gold:SetPoint("TOPLEFT", -3, 3)
-	card.gold:SetPoint("BOTTOMRIGHT", 3, -3)
-	card.gold:SetBackdrop({ edgeFile = BORDER, edgeSize = 12 })
-	card.gold:SetBackdropBorderColor(unpack(GOLD))
-	card.gold:SetFrameLevel(card:GetFrameLevel())
 
 	local font = GameFontNormal:GetFont()
 	card.title = card:CreateFontString(nil, "ARTWORK")
@@ -243,8 +257,9 @@ local function fill(card, quest, width)
 	card.quest = quest
 	card:SetWidth(width)
 	card:SetBackdropColor(style.bg[1], style.bg[2], style.bg[3], 1)
-	card:SetBackdropBorderColor(unpack(quest.dungeon and GOLD or EDGE))
-	card.gold:SetShown(quest.dungeon)
+	local frameColor = Cards.FrameColor(quest)
+	card.border:SetColor(unpack(frameColor or EDGE))
+	card.border:SetThickness(frameColor and 3 or 2)
 
 	card.title:SetWidth(width - PAD * 2)
 	card.title:SetText(Cards.Title(quest))
