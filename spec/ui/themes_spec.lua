@@ -72,6 +72,8 @@ describe("themes", function()
 		assert.is_true(look.card.styles.difficult.light) -- kept from the plain look
 		assert.are.equal(5, look.card.frameOutset)
 		assert.are.equal(8, look.banner.box.frame.outset)
+		assert.are.equal(128, look.card.tileSize) -- backgrounds at half their size (#108)
+		assert.are.equal(128, look.banner.box.tileSize)
 		assert.are.equal("horde/elite_wing", look.elite.wing)
 		ns.db.flat = true
 		assert.are.equal(ns.Themes.FLAT.card.styles, ns.T().card.styles) -- the plain look
