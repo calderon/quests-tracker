@@ -275,6 +275,9 @@ function Views.Refresh()
 		local rows = ns.Banner and ns.Banner.Rows(quests) or {} -- the New quest banner first (#69)
 		-- inside a dungeon, only its quests (#61); else the chosen view
 		local inside = ns.Dungeon and ns.Dungeon.ViewRows(quests)
+		if ns.Tracker.SetTabsHidden then
+			ns.Tracker.SetTabsHidden(inside ~= nil) -- inside a dungeon, only its view (#62)
+		end
 		for _, row in ipairs(inside or Views.WithReady(quests, sections, function(rest)
 			return chosen().rows(rest, zone, sections)
 		end)) do

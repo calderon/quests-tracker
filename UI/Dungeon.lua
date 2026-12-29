@@ -76,25 +76,36 @@ function Dungeon.Missing(known, quests, faction, isDone, done)
 	return list
 end
 
--- The rows inside the instance: its quests of the log (by level, the ready
--- ones in their light blue), then the missing ones, then those done
-function Dungeon.Rows(quests, instance, known, faction, isDone)
+-- The rows inside the instance: its header (#62: its name, the quests to ask
+-- the group for and those to share), its quests of the log (by level, the
+-- ready ones in their light blue), then the missing ones, then those done.
+-- canShare(questID) says whether a quest of the log can be shared.
+function Dungeon.Rows(quests, instance, known, faction, isDone, canShare)
 	local rows = {}
 	local mine = Dungeon.InLog(quests, instance.name)
 	if ns.Views then
 		ns.Views.Sort(mine)
 	end
+	local missing = Dungeon.Missing(known, quests, faction, isDone, false)
+	local share = {}
+	for _, quest in ipairs(mine) do
+		-- those the game lets share (ready to turn in too: a partner may still need it)
+		if canShare and canShare(quest.id) then
+			share[#share + 1] = quest.id
+		end
+	end
+	rows[1] = { dungeonHeader = { name = instance.name, ask = missing, share = share } }
 	for _, quest in ipairs(mine) do
 		rows[#rows + 1] = { quest = quest, ready = quest.complete and not quest.failed or nil }
 	end
-	for _, missing in ipairs(Dungeon.Missing(known, quests, faction, isDone, false)) do
-		rows[#rows + 1] = { missing = missing }
+	for _, quest in ipairs(missing) do
+		rows[#rows + 1] = { missing = quest }
 	end
 	for _, done in ipairs(Dungeon.Missing(known, quests, faction, isDone, true)) do
 		rows[#rows + 1] = { missing = done, done = true }
 	end
-	if #rows == 0 then -- nothing left here: say so, the list isn't broken
-		rows[1] = { note = L.DUNGEON_NONE }
+	if #rows == 1 then -- nothing left here: say so, the list isn't broken
+		rows[2] = { note = L.DUNGEON_NONE }
 	end
 	return rows
 end
@@ -107,6 +118,11 @@ function Dungeon.Known(instance)
 	end
 	local ok, list = pcall(api.DungeonQuests, api, instance.id, instance.name)
 	return ok and type(list) == "table" and list or nil
+end
+
+local function canShare(questID)
+	local log = rawget(_G, "C_QuestLog")
+	return log ~= nil and log.IsPushableQuest ~= nil and log.IsPushableQuest(questID) == true
 end
 
 local function isDone(questID)
@@ -126,14 +142,14 @@ local PREVIEW = {
 -- The rows for the list, or nil outside an instance (UI/Views.lua)
 function Dungeon.ViewRows(quests)
 	if Dungeon.preview then
-		return Dungeon.Rows(quests, { name = "" }, PREVIEW, nil, function(id) return id < -1 end)
+		return Dungeon.Rows(quests, { name = "Gnomeregan" }, PREVIEW, nil, function(id) return id < -1 end, canShare)
 	end
 	local instance = Dungeon.Current()
 	if not instance then
 		return nil
 	end
 	local faction = UnitFactionGroup and UnitFactionGroup("player")
-	return Dungeon.Rows(quests, instance, Dungeon.Known(instance), faction, isDone)
+	return Dungeon.Rows(quests, instance, Dungeon.Known(instance), faction, isDone, canShare)
 end
 
 -- The cards of the missing and done quests ---------------------------------------------
@@ -292,6 +308,214 @@ function Dungeon.PlaceNote(body, text, width)
 	note:Show()
 	return note, height
 end
+
+-- The header: asking and sharing (#62) ---------------------------------------------------
+
+Dungeon.LINE = 255 -- the most a chat line holds
+
+-- The group's chat: the dungeon finder's instance chat, a raid, a party, or nil alone
+function Dungeon.GroupChannel()
+	if not (IsInGroup and IsInGroup()) then
+		return nil
+	end
+	local instance = rawget(_G, "LE_PARTY_CATEGORY_INSTANCE")
+	if instance and IsInGroup(instance) then
+		return "INSTANCE_CHAT"
+	end
+	return IsInRaid and IsInRaid() and "RAID" or "PARTY"
+end
+
+-- A quest's chat link
+function Dungeon.Link(quest)
+	return ("|cffffff00|Hquest:%d:%d|h[%s]|h|r"):format(quest.id, quest.level or -1, quest.title)
+end
+
+-- The chat lines asking for the quests: "Can someone share: [a] [b]", as
+-- many lines as they need (pure: tested)
+function Dungeon.AskLines(quests, limit)
+	limit = limit or Dungeon.LINE
+	local lines, line = {}, L.DUNGEON_ASK_TEXT
+	local empty = line
+	for _, quest in ipairs(quests) do
+		local link = Dungeon.Link(quest)
+		if #line + 1 + #link > limit and line ~= empty then
+			lines[#lines + 1] = line
+			line = empty
+		end
+		line = line .. " " .. link
+	end
+	if line ~= empty then
+		lines[#lines + 1] = line
+	end
+	return lines
+end
+
+function Dungeon.Ask(quests)
+	local channel = Dungeon.GroupChannel()
+	if not channel or #quests == 0 then
+		return false
+	end
+	for _, line in ipairs(Dungeon.AskLines(quests)) do
+		SendChatMessage(line, channel)
+	end
+	return true
+end
+
+Dungeon.SHARE_GAP = 0.5 -- seconds between quests shared (the game shares one at a time)
+
+function Dungeon.Share(ids)
+	local log = rawget(_G, "C_QuestLog")
+	local push = rawget(_G, "QuestLogPushQuest")
+	if not (Dungeon.GroupChannel() and log and log.SetSelectedQuest and push) or #ids == 0 then
+		return false
+	end
+	for i, id in ipairs(ids) do
+		C_Timer.After((i - 1) * Dungeon.SHARE_GAP, function()
+			log.SetSelectedQuest(id)
+			push()
+		end)
+	end
+	return true
+end
+
+-- DungeonJournal's window on the dungeon, when it is loaded (its window only)
+local function journal()
+	local fdj = rawget(_G, "FDJ")
+	return type(fdj) == "table" and type(fdj.OpenBossPage) == "function" and fdj or nil
+end
+
+function Dungeon.OpenJournal(name)
+	local fdj = journal()
+	if not fdj then
+		return false
+	end
+	local frame = rawget(_G, "ForeverDungeonJournalFrame")
+	if frame and not frame:IsShown() and fdj.ToggleJournal then
+		pcall(fdj.ToggleJournal)
+	end
+	pcall(fdj.OpenBossPage, name)
+	return true
+end
+
+local header
+
+local function headerButton(parent)
+	local button = CreateFrame("Button", nil, parent)
+	button:SetHeight(32)
+	button.slice = ns.Slice.Add(button, "BACKGROUND")
+	button.label = button:CreateFontString(nil, "ARTWORK")
+	button.label:SetFont(GameFontNormal:GetFont(), 14, "")
+	button.label:SetPoint("CENTER")
+	local glow = button:CreateTexture(nil, "HIGHLIGHT")
+	glow:SetColorTexture(1, 1, 1, 0.12)
+	glow:SetPoint("TOPLEFT", 3, -3)
+	glow:SetPoint("BOTTOMRIGHT", -3, 3)
+	return button
+end
+
+local function buildHeader(body)
+	header = CreateFrame("Frame", nil, body, "BackdropTemplate")
+	header.name = header:CreateFontString(nil, "ARTWORK")
+	header.name:SetFont(GameFontNormal:GetFont(), 16, "")
+	header.name:SetJustifyH("LEFT")
+	header.name:SetPoint("TOPLEFT", 16, -12)
+	header.ask = headerButton(header)
+	header.share = headerButton(header)
+	header.ask:SetScript("OnClick", function(self)
+		Dungeon.Ask(self.quests or {})
+	end)
+	header.share:SetScript("OnClick", function(self)
+		Dungeon.Share(self.ids or {})
+	end)
+	header.journal = CreateFrame("Button", nil, header)
+	header.journal:SetSize(26, 26)
+	header.journal:SetPoint("TOPRIGHT", -14, -8)
+	header.journal.icon = header.journal:CreateTexture(nil, "ARTWORK")
+	header.journal.icon:SetAllPoints()
+	header.journal.icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+	header.journal:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+	header.journal:SetScript("OnClick", function()
+		Dungeon.OpenJournal(header.dungeon)
+	end)
+	header.journal:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+		GameTooltip:SetText(L.DUNGEON_JOURNAL)
+		GameTooltip:Show()
+	end)
+	header.journal:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+end
+
+local MEDIA_BUTTONS = { 16, 256, 64 }
+
+-- "Ask for 3", or just "Ask for" with none (pure: tested)
+function Dungeon.ButtonText(text, count)
+	return count > 0 and ("%s %d"):format(text, count) or text
+end
+
+-- A button on or off, in the theme's art
+local function paintButton(button, text, on, look)
+	local file = on and look.button or look.buttonOff
+	if file then
+		button.slice:Set(MEDIA .. file, MEDIA_BUTTONS, 10, true)
+	else
+		button.slice:SetShown(false)
+	end
+	button.label:SetText(text)
+	button.label:SetTextColor(unpack(on and look.buttonText or look.buttonOffText))
+	button:SetEnabled(on)
+end
+
+-- Puts the dungeon's header in the list's body; returns it and its height
+function Dungeon.PlaceHeader(body, info, width)
+	if not header then
+		buildHeader(body)
+	end
+	local theme = ns.T()
+	local look = theme.dungeon
+	header.dungeon = info.name
+	header:SetWidth(width)
+	-- a dark box with the dungeon's frame (the theme's), or the plain look's
+	local files = theme.card.frameFiles
+	ns.Themes.Dress(header, {
+		bg = { 0.08, 0.07, 0.06, 0.92 },
+		edge = theme.card.frames.dungeon,
+		frame = files and { file = files.dungeon, corner = theme.card.frameCorner, size = theme.card.frameSize } or nil,
+	}, { thickness = 2 })
+	header.name:SetText(info.name)
+	header.name:SetTextColor(unpack(theme.tabs.selected))
+	header.name:SetWidth(width - 60)
+	header.journal:SetShown(journal() ~= nil)
+	local group = Dungeon.GroupChannel() ~= nil
+	header.ask.quests, header.share.ids = info.ask, info.share
+	local half = (width - 16 * 2 - 10) / 2
+	header.ask:SetWidth(half)
+	header.share:SetWidth(half)
+	header.ask:ClearAllPoints()
+	header.ask:SetPoint("TOPLEFT", 16, -42)
+	header.share:ClearAllPoints()
+	header.share:SetPoint("TOPRIGHT", -16, -42)
+	paintButton(header.ask, Dungeon.ButtonText(L.DUNGEON_ASK, #info.ask), group and #info.ask > 0, look)
+	paintButton(header.share, Dungeon.ButtonText(L.DUNGEON_SHARE, #info.share), group and #info.share > 0, look)
+	local height = 42 + 32 + 14
+	header:SetHeight(height)
+	header:Show()
+	return header, height
+end
+
+function Dungeon.HideHeader()
+	if header then
+		header:Hide()
+	end
+end
+
+-- The group changes: the buttons turn on or off
+ns.RegisterEvent("GROUP_ROSTER_UPDATE", "Dungeon", function()
+	if header and header:IsShown() and ns.Views then
+		ns.Views.Refresh()
+	end
+end)
 
 -- Entering or leaving an instance: the list again
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", "Dungeon", function()

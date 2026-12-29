@@ -254,6 +254,24 @@ end
 
 -- The window ---------------------------------------------------------------------
 
+-- The tabs' height: none while they're hidden (inside a dungeon, #62)
+function Tracker.TabsHeight()
+	return Tracker.tabsHidden and 0 or Tracker.TABS_HEIGHT
+end
+
+-- Hides the views' tabs (inside a dungeon there is only its view) or shows them
+function Tracker.SetTabsHidden(hidden)
+	hidden = hidden == true
+	if Tracker.tabsHidden == hidden or not Tracker.tabs then
+		Tracker.tabsHidden = hidden
+		return
+	end
+	Tracker.tabsHidden = hidden
+	Tracker.tabs:SetHeight(hidden and 0.001 or Tracker.TABS_HEIGHT)
+	Tracker.tabs:SetShown(not hidden and not ns.charDB.collapsed)
+	Tracker.Layout()
+end
+
 function Tracker.SetCollapsed(collapsed)
 	if ns.Items and ns.Items.Busy() then -- an item button on show, in combat
 		ns.Items.WhenFree("collapse", function()
@@ -264,7 +282,7 @@ function Tracker.SetCollapsed(collapsed)
 	ns.charDB.collapsed = collapsed
 	Tracker.frame.collapse.plus:SetShown(collapsed)
 	Tracker.list:SetShown(not collapsed)
-	Tracker.tabs:SetShown(not collapsed)
+	Tracker.tabs:SetShown(not collapsed and not Tracker.tabsHidden)
 	Tracker.Layout()
 end
 
@@ -274,7 +292,7 @@ local function room()
 	if not top then
 		return Tracker.MAX_HEIGHT -- not placed yet: no limit until it is
 	end
-	return top - Tracker.HEADER_HEIGHT - Tracker.TABS_HEIGHT - Tracker.GAP - Tracker.SCREEN_MARGIN
+	return top - Tracker.HEADER_HEIGHT - Tracker.TabsHeight() - Tracker.GAP - Tracker.SCREEN_MARGIN
 end
 
 local function maxHeight()
@@ -345,7 +363,7 @@ function Tracker.Layout()
 	-- The window covers header and list, so Edit Mode highlights all of it
 	local collapsed = ns.charDB.collapsed
 	Tracker.frame:SetHeight(Tracker.HEADER_HEIGHT
-		+ (collapsed and 0 or Tracker.TABS_HEIGHT + Tracker.GAP + math.max(view, 1)))
+		+ (collapsed and 0 or Tracker.TabsHeight() + Tracker.GAP + math.max(view, 1)))
 end
 
 -- Fading the edges -------------------------------------------------------------------

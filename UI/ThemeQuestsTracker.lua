@@ -49,6 +49,7 @@ local function look(folder)
 		dungeon = ns.Themes.DungeonLook(folder, {
 			title = { 0.839, 0.800, 0.714 }, note = { 0.702, 0.663, 0.576 },
 			mark = { 0.541, 0.510, 0.451 }, check = { 0.561, 0.941, 0.416 },
+			buttonText = { 1.000, 0.886, 0.478 }, buttonOffText = { 0.663, 0.612, 0.502 },
 			tag = { gris = { 0.769, 0.753, 0.714 }, verde = { 0.561, 0.878, 0.439 }, amarillo = { 1.000, 0.847, 0.290 },
 				naranja = { 1.000, 0.659, 0.376 }, rojo = { 1.000, 0.541, 0.439 } },
 		}),
