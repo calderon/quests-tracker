@@ -4,8 +4,8 @@
 --   * Fade when the mouse isn't over it (fade), the tracked quests too or not
 --     (fadeTracked), and how much (fadeAlpha)
 --   * Scale (scale)
---   * Theme (theme), and its two options: Flat version (flat) and No
---     ornaments (noOrnaments) (#23)
+--   * Theme (theme), and its two options: No backgrounds (noBackgrounds) and
+--     No ornaments (noOrnaments) (#23, #110)
 -- Where it goes and its size are set in Edit Mode (UI/EditMode.lua).
 
 local _, ns = ...
@@ -133,10 +133,10 @@ local function build()
 		end)
 
 	local theme = themeRow(frame, scale)
-	local flat = checkbox(frame, theme, L.SETTINGS_FLAT,
-		function() return ns.db.flat end,
-		function(on) ns.Themes.SetOption("flat", on) end)
-	checkbox(frame, flat, L.SETTINGS_NO_ORNAMENTS,
+	local backgrounds = checkbox(frame, theme, L.SETTINGS_NO_BACKGROUNDS,
+		function() return ns.db.noBackgrounds end,
+		function(on) ns.Themes.SetOption("noBackgrounds", on) end)
+	checkbox(frame, backgrounds, L.SETTINGS_NO_ORNAMENTS,
 		function() return ns.db.noOrnaments end,
 		function(on) ns.Themes.SetOption("noOrnaments", on) end)
 
