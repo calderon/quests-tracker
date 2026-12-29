@@ -77,6 +77,15 @@ describe("themes", function()
 		assert.are.equal(ns.Themes.FLAT.card.styles, ns.T().card.styles) -- the plain look
 	end)
 
+	it("have the Alliance: its art and colors", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeWorld.lua", ns)
+		ns.db.theme = "alliance"
+		assert.are.equal("Alliance", ns.T().name)
+		assert.are.equal("alliance/card_blue", ns.T().card.styles.ready.texture)
+		assert.are.same({ 1.000, 0.843, 0.369 }, ns.T().section.text)
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)

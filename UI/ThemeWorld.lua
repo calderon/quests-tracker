@@ -1,4 +1,4 @@
--- Quests Tracker: the themes of the world's peoples (#93–#96).
+-- Quests Tracker: the themes of the world's peoples (#93–#96): Horde, Alliance.
 --
 -- Daniel's art (made with Claude design, Media/<id>/) with the same pieces
 -- as the Quests Tracker theme, and its colors (his temas.lua): per
@@ -86,4 +86,17 @@ ns.Themes.Register("horde", people("horde", L.THEME_HORDE, {
 }, {
 	heading = { 1.000, 0.635, 0.478 }, active = { 1.000, 0.635, 0.478 }, text = { 0.973, 0.925, 0.867 },
 	idle = { 0.737, 0.678, 0.627 }, button = { 1.000, 0.925, 0.812 },
+}, 5, 8))
+
+-- The Alliance (#93): blue and gold
+ns.Themes.Register("alliance", people("alliance", L.THEME_ALLIANCE, {
+	trivial = { title = { 0.902, 0.922, 0.949 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.827, 0.859, 0.902 }, speaker = { 0.902, 0.925, 0.965 } },
+	standard = { title = { 0.725, 0.953, 0.706 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.827, 0.859, 0.902 }, speaker = { 0.902, 0.925, 0.965 } },
+	difficult = { title = { 0.063, 0.125, 0.247 }, objective = { 0.063, 0.125, 0.247 }, done = { 0.200, 0.188, 0.165 }, speaker = { 0.063, 0.125, 0.247 } },
+	verydifficult = { title = { 1.000, 0.835, 0.659 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.925, 0.827, 0.722 }, speaker = { 0.902, 0.925, 0.965 } },
+	impossible = { title = { 1.000, 0.753, 0.741 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.827, 0.859, 0.902 }, speaker = { 0.902, 0.925, 0.965 } },
+	ready = { title = { 0.051, 0.141, 0.314 }, objective = { 0.051, 0.141, 0.314 }, done = { 0.141, 0.251, 0.431 }, speaker = { 0.051, 0.141, 0.314 } },
+}, {
+	heading = { 1.000, 0.843, 0.369 }, active = { 1.000, 0.843, 0.369 }, text = { 0.969, 0.976, 0.992 },
+	idle = { 0.663, 0.725, 0.831 }, button = { 1.000, 0.941, 0.722 },
 }, 5, 8))
