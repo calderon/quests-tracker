@@ -4,6 +4,8 @@
 --   * Fade when the mouse isn't over it (fade), the tracked quests too or not
 --     (fadeTracked), and how much (fadeAlpha)
 --   * Scale (scale)
+--   * Theme (theme), and its two options: Flat version (flat) and No
+--     ornaments (noOrnaments) (#23)
 -- Where it goes and its size are set in Edit Mode (UI/EditMode.lua).
 
 local _, ns = ...
@@ -57,6 +59,38 @@ local function slider(parent, anchor, label, minValue, maxValue, step, get, set)
 	return row
 end
 
+-- The theme: a dropdown of the themes (the game's menu dropdown; a label
+-- with the theme's name where the client has none)
+local function themeRow(parent, anchor)
+	local row = CreateFrame("Frame", nil, parent)
+	row:SetSize(460, 32)
+	row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -12)
+	local text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	text:SetPoint("LEFT", 4, 0)
+	text:SetText(L.SETTINGS_THEME)
+	local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil, row, "WowStyle1DropdownTemplate")
+	if ok and dropdown and dropdown.SetupMenu then
+		dropdown:SetWidth(220)
+		dropdown:SetPoint("LEFT", 200, 0)
+		dropdown:SetupMenu(function(_, root)
+			for _, theme in ipairs(ns.Themes.List()) do
+				root:CreateRadio(theme.name, function()
+					return ns.Themes.InUse() == theme.id
+				end, function()
+					ns.Themes.Set(theme.id)
+				end)
+			end
+		end)
+	else
+		local name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+		name:SetPoint("LEFT", 200, 0)
+		row:SetScript("OnShow", function()
+			name:SetText(ns.Themes.Name(ns.Themes.InUse()))
+		end)
+	end
+	return row
+end
+
 local function build()
 	frame = CreateFrame("Frame", "QuestsTrackerSettings")
 	frame:Hide()
@@ -91,12 +125,20 @@ local function build()
 	local opacity = slider(frame, fadeTracked, L.SETTINGS_FADE_ALPHA, 10, 100, 5,
 		function() return math.floor(ns.db.fadeAlpha * 100 + 0.5) end,
 		function(value) ns.db.fadeAlpha = value / 100 end)
-	slider(frame, opacity, L.SETTINGS_SCALE, 50, 150, 5,
+	local scale = slider(frame, opacity, L.SETTINGS_SCALE, 50, 150, 5,
 		function() return math.floor(ns.db.scale * 100 + 0.5) end,
 		function(value)
 			ns.db.scale = value / 100
 			ns.Tracker.ApplyScale()
 		end)
+
+	local theme = themeRow(frame, scale)
+	local flat = checkbox(frame, theme, L.SETTINGS_FLAT,
+		function() return ns.db.flat end,
+		function(on) ns.Themes.SetOption("flat", on) end)
+	checkbox(frame, flat, L.SETTINGS_NO_ORNAMENTS,
+		function() return ns.db.noOrnaments end,
+		function(on) ns.Themes.SetOption("noOrnaments", on) end)
 
 	category = Settings.RegisterCanvasLayoutCategory(frame, "Quests Tracker")
 	Settings.RegisterAddOnCategory(category)
