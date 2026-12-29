@@ -497,7 +497,7 @@ function Cards.ShowRows(rows)
 	local outset = ns.T().card.frameOutset or 0
 	local gap = Cards.GAP + outset * 2
 	local y = inset + outset
-	local cards, sections, banner = 0, 0, false
+	local cards, sections, banner, missing, noted = 0, 0, false, 0, false
 	for _, row in ipairs(rows) do
 		local item
 		if row.banner then -- the New quest banner (UI/Banner.lua)
@@ -508,6 +508,20 @@ function Cards.ShowRows(rows)
 			item.top, item.bottom = y, y + height
 			y = y + height + gap
 			banner = true
+		elseif row.note then -- inside a dungeon with no quest left (UI/Dungeon.lua)
+			local height
+			item, height = ns.Dungeon.PlaceNote(body, row.note, width)
+			item:ClearAllPoints()
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
+			y = y + height + gap
+			noted = true
+		elseif row.missing then -- a quest of the dungeon not in the log (UI/Dungeon.lua)
+			missing = missing + 1
+			local height
+			item, height = ns.Dungeon.Place(body, missing, row.missing, width, row.done)
+			item:ClearAllPoints()
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
+			y = y + height + gap
 		elseif row.quest then
 			cards = cards + 1
 			item = pool[cards] or newCard(body)
@@ -535,6 +549,9 @@ function Cards.ShowRows(rows)
 	end
 	if not banner and ns.Banner then
 		ns.Banner.HideFrame()
+	end
+	if ns.Dungeon then
+		ns.Dungeon.HideFrom(missing, noted)
 	end
 	for i = sections + 1, #headers do
 		headers[i]:Hide()

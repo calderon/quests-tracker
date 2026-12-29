@@ -81,6 +81,21 @@ Themes.FLAT = {
 	speaker = { speaking = { 1, 0.82, 0.25 }, speakingLight = { 0.62, 0.13, 0.10 } },
 	item = { back = { 0.08, 0.06, 0.04, 0.9 }, usable = GOLD, disabled = { 0.45, 0.43, 0.40 } },
 	pin = { normal = "pin", lit = "pin_hover" }, -- Bridge's own pin
+	-- inside a dungeon (#61): the cards of its quests missing from the log and of
+	-- those done. A theme with art gives missing, done (images in nine pieces;
+	-- the missing one's sides repeat), corner, size, and mark.icon / check.icon
+	-- (white, tinted with their color); title and note are the texts' colors,
+	-- tag the level's ("[30M]") per difficulty
+	dungeon = {
+		title = { 0.84, 0.80, 0.71 },
+		note = { 0.70, 0.66, 0.58 },
+		mark = { color = { 0.80, 0.76, 0.66 } },
+		check = { color = { 0.56, 0.94, 0.42 } },
+		tag = {
+			impossible = { 1, 0.40, 0.35 }, verydifficult = { 1, 0.60, 0.25 }, difficult = { 1, 0.85, 0.30 },
+			standard = { 0.55, 0.90, 0.40 }, trivial = { 0.70, 0.70, 0.70 },
+		},
+	},
 	banner = {
 		box = { bg = { 0.97, 0.94, 0.87 }, edge = GOLD },
 		heading = { 0.55, 0.12, 0.08 },
@@ -90,6 +105,26 @@ Themes.FLAT = {
 		action = { box = { bg = { 0.62, 0.13, 0.10 }, edge = GOLD }, text = { 1, 0.86, 0.45 } },
 	},
 }
+
+-- A theme's dungeon cards from its art folder and Daniel's colors (temas.lua):
+-- { title, note, mark, check, tag = { gris, verde, amarillo, naranja, rojo } }
+function Themes.DungeonLook(folder, colors)
+	local tag = colors.tag
+	return {
+		missing = folder .. "/quest_missing",
+		done = folder .. "/quest_done",
+		corner = { 16, 64 },
+		size = 12,
+		title = colors.title,
+		note = colors.note,
+		mark = { icon = folder .. "/icon_missing", color = colors.mark },
+		check = { icon = folder .. "/icon_check", color = colors.check },
+		tag = {
+			trivial = tag.gris, standard = tag.verde, difficult = tag.amarillo,
+			verydifficult = tag.naranja, impossible = tag.rojo,
+		},
+	}
+end
 
 -- Pure helpers (tested) ------------------------------------------------------------
 

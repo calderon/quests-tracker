@@ -17,6 +17,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 * **Quests ready to turn in, apart**: they leave their sections and gather at the top in a folded block, *N quests ready to turn in*. Unfold it to see them all, in light blue.
 * **See at a glance what each quest is**: elite quests have a golden dragon wing (without ornaments, a red frame, or a red line inside their frame); dungeon quests show **M** after their level and a green border; the quests you track, a light one; a tracked dungeon quest, a light green one.
 * **Show or hide the details**: the button next to the gear turns every card into a single row (name, speaker and eye), to fit more quests; click it again to see their objectives.
+* **Inside a dungeon, only its quests**: the others hide until you leave. With MapScout, once it knows the dungeon's quests, also those you haven't got (*Not in your log: ask the group*) and those you've done (to look them up or tell your group where to get them). Click one to see its details.
 * **Three views**, in tabs:
   * **Log**: the quests you track first, then *In your zone* and *Rest of the world*. Its tab says how full your log is (*Log 12/25*), in red when it's full.
   * **By level**: the quests you track first, then all the rest by level.
@@ -144,6 +145,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 * **Las listas para entregar, aparte**: salen de sus secciones y se juntan arriba en un bloque plegado, *N misiones listas para entregar*. Despliégalo para verlas todas, en azul claro.
 * **Qué es cada misión, de un vistazo**: las de élite llevan un ala de dragón dorada (sin adornos, un marco rojo, o una línea roja dentro de su marco); las de mazmorra llevan **M** tras el nivel y un borde verde; las que sigues, uno claro; una de mazmorra que sigues, uno verde claro.
 * **Muestra u oculta los detalles**: el botón junto al engranaje deja cada tarjeta en una sola fila (nombre, altavoz y ojo), para que quepan más misiones; púlsalo otra vez para ver sus objetivos.
+* **Dentro de una mazmorra, solo sus misiones**: las demás se ocultan hasta que sales. Con MapScout, cuando conozca las misiones de la mazmorra, salen también las que no tienes (*No la tienes: pídela al grupo*) y las que ya hiciste (para consultarlas o decirle a tu grupo dónde conseguirlas). Pulsa una para ver su ficha.
 * **Tres vistas**, en pestañas:
   * **Registro**: primero las que sigues, después *En tu zona* y *En el resto del mundo*. Su pestaña dice cuánto tienes lleno el registro (*Registro 12/25*), en rojo si está lleno.
   * **Por nivel**: primero las que sigues, después todas las demás por nivel.

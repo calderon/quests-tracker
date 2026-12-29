@@ -273,7 +273,9 @@ function Views.Refresh()
 	if ns.Cards and ns.charDB then
 		local zone, sections, quests = currentZone(), ns.charDB.sections, ns.Quests.All()
 		local rows = ns.Banner and ns.Banner.Rows(quests) or {} -- the New quest banner first (#69)
-		for _, row in ipairs(Views.WithReady(quests, sections, function(rest)
+		-- inside a dungeon, only its quests (#61); else the chosen view
+		local inside = ns.Dungeon and ns.Dungeon.ViewRows(quests)
+		for _, row in ipairs(inside or Views.WithReady(quests, sections, function(rest)
 			return chosen().rows(rest, zone, sections)
 		end)) do
 			rows[#rows + 1] = row

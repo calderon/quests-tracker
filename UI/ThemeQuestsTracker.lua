@@ -46,6 +46,12 @@ local function look(folder)
 		-- the eye on a round button, lit while tracked
 		eye = { textures = { normal = art("button_round"), on = art("button_round_active") } },
 		item = { frame = art("item_frame") },
+		dungeon = ns.Themes.DungeonLook(folder, {
+			title = { 0.839, 0.800, 0.714 }, note = { 0.702, 0.663, 0.576 },
+			mark = { 0.541, 0.510, 0.451 }, check = { 0.561, 0.941, 0.416 },
+			tag = { gris = { 0.769, 0.753, 0.714 }, verde = { 0.561, 0.878, 0.439 }, amarillo = { 1.000, 0.847, 0.290 },
+				naranja = { 1.000, 0.659, 0.376 }, rojo = { 1.000, 0.541, 0.439 } },
+		}),
 		-- the elite quests' dragon wing, its claws and the curl (#79)
 		elite = { wing = art("elite_wing"), curl = art("elite_curl") },
 		-- the header, the tabs, the sections and the banner (#78)
