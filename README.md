@@ -68,7 +68,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 
 #### Options
 
-Hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, *Horde*, *Alliance*, *Dwarves* or *Undead*) and its two options: *Flat version* (no backgrounds nor relief) and *No ornaments* (elite quests get a red frame instead of the dragon wing).
+Hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, *Horde*, *Alliance*, *Dwarves* or *Undead*) and its two options: *No backgrounds* (flat colors instead of parchment) and *No ornaments*.
 
 ---
 
@@ -82,7 +82,7 @@ Hide or show the game's tracker, turn fading on or off, choose whether the quest
 | `/qt help` | List of commands. |
 | `/qt version` | Show the installed version. |
 | `/qt quests` | List your quests as the tracker reads them (to check it). |
-| `/qt theme` | The theme in use and its options. `/qt theme flat` turns the flat version on or off; `/qt theme ornaments`, the ornaments. |
+| `/qt theme` | The theme in use and its options. `/qt theme backgrounds` turns the backgrounds on or off; `/qt theme ornaments`, the ornaments. |
 
 ---
 
@@ -195,7 +195,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 
 #### Opciones
 
-Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (*Quests Tracker*, con relieve, *Horda*, *Alianza*, *Enanos* o *No muertos*) y sus dos opciones: *Versión plana* (sin fondos ni relieve) y *Quitar adornos* (las élite llevan un marco rojo en lugar del ala de dragón).
+Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (*Quests Tracker*, con relieve, *Horda*, *Alianza*, *Enanos* o *No muertos*) y sus dos opciones: *Quitar fondos* (colores lisos en lugar del pergamino) y *Quitar adornos*.
 
 ---
 
@@ -209,7 +209,7 @@ Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir
 | `/qt help` | Lista de comandos. |
 | `/qt version` | Muestra la versión instalada. |
 | `/qt quests` | Lista tus misiones tal como las lee el seguimiento (para comprobarlo). |
-| `/qt theme` | El tema en uso y sus opciones. `/qt theme flat` pone o quita la versión plana; `/qt theme ornaments`, los adornos. |
+| `/qt theme` | El tema en uso y sus opciones. `/qt theme backgrounds` pone o quita los fondos; `/qt theme ornaments`, los adornos. |
 
 ---
 

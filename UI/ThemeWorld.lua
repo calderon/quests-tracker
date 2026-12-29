@@ -4,8 +4,7 @@
 -- as the Quests Tracker theme, and its colors (his temas.lua): per
 -- difficulty, the title's, the objectives', the done objectives' and the
 -- speaker's; and the interface's. Each has its own ornament for elite
--- quests (the Horde's axe). No flat art: the Flat version option uses the
--- plain look.
+-- quests (the Horde's axe).
 
 local _, ns = ...
 local L = ns.L
@@ -74,7 +73,7 @@ local function people(folder, name, levels, colors, outset, bannerOutset)
 			},
 		},
 	}
-	return { name = name, relief = relief }
+	return { name = name, art = relief }
 end
 
 -- The Horde (#94): red and iron, the axe

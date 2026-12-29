@@ -1,9 +1,8 @@
 -- Quests Tracker: the Quests Tracker theme (#77–#79, #83, #87), the default.
 --
--- Daniel's art (made with Claude design), the same pieces in two looks: in
--- relief (Media/queststracker/) and flat, for the "Flat version" option
--- (Media/queststracker-flat/). Each has its elite ornaments (the dragon
--- wing), left out with the "No ornaments" option.
+-- Daniel's art (made with Claude design), in relief (Media/queststracker/),
+-- with its elite ornament (the dragon wing), left out with the "No
+-- ornaments" option.
 -- Only what changes from the plain look (UI/Themes.lua): parchment
 -- backgrounds per difficulty, framed cards (elite frames for when there are
 -- no ornaments), round buttons, the item frame, the header, the tabs, the
@@ -66,6 +65,5 @@ end
 
 ns.Themes.Register("queststracker", {
 	name = "Quests Tracker",
-	relief = look("queststracker"),
-	flat = look("queststracker-flat"),
+	art = look("queststracker"),
 })

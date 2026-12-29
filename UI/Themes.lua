@@ -187,24 +187,23 @@ function Themes.Dress(frame, surface, opts)
 end
 
 -- The list -------------------------------------------------------------------------
--- A theme is a style (Quests Tracker; others later), registered with what it
--- changes from the plain look: its art in relief, its flat art (optional)
--- and its ornaments (optional):
---   Themes.Register(id, { name, relief = {...}, flat = {...} })
--- (each art's ornaments are in it: elite = { wing, curl })
--- Two options apply to whichever theme is in use (#87):
--- * db.flat: its flat art (the plain look, when it has none);
--- * db.noOrnaments: no ornaments; elite quests get a red frame instead
---   (card.eliteFrames), as they do in a theme with no ornaments at all.
+-- A theme is a style (Quests Tracker, the peoples'...), registered with what
+-- it changes from the plain look, its ornaments included (elite = { wing, curl }):
+--   Themes.Register(id, { name, art = {...} })
+-- Two options apply to whichever theme is in use (#87, #110):
+-- * db.noBackgrounds: no backgrounds: the cards (and the banner) lose their
+--   parchment for the plain look's flat color of each difficulty;
+-- * db.noOrnaments: no ornaments; elite quests get a red frame instead, as
+--   they do in a theme with no ornaments at all.
 -- The plain look itself (Themes.FLAT) is not a theme to choose: every theme
 -- falls back on it.
 
-ns.DEFAULTS.flat = false
+ns.DEFAULTS.noBackgrounds = false
 ns.DEFAULTS.noOrnaments = false
 
 local themes = {}
 Themes.ORDER = {}
-local built = {} -- [id .. flat .. noOrnaments] = the merged theme
+local built = {} -- [id .. noBackgrounds .. noOrnaments] = the merged look
 
 function Themes.Register(id, theme)
 	if not themes[id] then
@@ -214,20 +213,36 @@ function Themes.Register(id, theme)
 	built = {}
 end
 
+-- A look without its backgrounds: flat colors on the cards and the banner
+local function withoutBackgrounds(look)
+	local card = Themes.Merge(look.card, {})
+	card.styles = {}
+	for key, style in pairs(look.card.styles) do
+		local plain = Themes.Merge(style, {})
+		plain.texture, plain.slice = nil, nil
+		card.styles[key] = plain
+	end
+	local banner = Themes.Merge(look.banner, {})
+	banner.box = Themes.Merge(banner.box, {})
+	banner.box.tile = nil
+	local copy = Themes.Merge(look, {})
+	copy.card, copy.banner = card, banner
+	return copy
+end
+
 -- The look of a theme with the two options (pure: tested)
-function Themes.Build(id, flat, noOrnaments)
-	local key = tostring(id) .. ":" .. tostring(flat) .. ":" .. tostring(noOrnaments)
+function Themes.Build(id, noBackgrounds, noOrnaments)
+	local key = tostring(id) .. ":" .. tostring(noBackgrounds) .. ":" .. tostring(noOrnaments)
 	if built[key] then
 		return built[key]
 	end
 	local theme = themes[id]
 	local look = Themes.FLAT
 	if theme then
-		local art = flat and theme.flat or (not flat and theme.relief) or nil
-		if art then
-			look = Themes.Merge(look, art)
-		end
-		look = Themes.Merge(look, { name = theme.name })
+		look = Themes.Merge(Themes.Merge(look, theme.art or {}), { name = theme.name })
+	end
+	if noBackgrounds then
+		look = withoutBackgrounds(look)
 	end
 	-- no ornaments: the art's elite wing goes (elite quests get a red frame)
 	if noOrnaments and look.elite then
@@ -268,7 +283,7 @@ function Themes.Current()
 		return Themes.FLAT
 	end
 	local id = themes[db.theme] and db.theme or ns.DEFAULTS.theme
-	return Themes.Build(id, db.flat == true, db.noOrnaments == true)
+	return Themes.Build(id, db.noBackgrounds == true, db.noOrnaments == true)
 end
 
 ns.T = Themes.Current
@@ -304,9 +319,9 @@ function Themes.Set(id)
 	return true
 end
 
--- The two options: "flat" or "noOrnaments", on or off
+-- The two options: "noBackgrounds" or "noOrnaments", on or off
 function Themes.SetOption(key, on)
-	if key ~= "flat" and key ~= "noOrnaments" then
+	if key ~= "noBackgrounds" and key ~= "noOrnaments" then
 		return false
 	end
 	ns.db[key] = on == true
@@ -314,23 +329,27 @@ function Themes.SetOption(key, on)
 	return true
 end
 
--- The themes of 1.3's first builds ("flat", "queststracker-flat") are now the
--- Quests Tracker theme with its options
+-- What earlier builds saved: the themes "flat" and "queststracker-flat" and
+-- the Flat version option (flat) are now Quests Tracker and No backgrounds
 ns.RegisterEvent("PLAYER_LOGIN", "Themes", function()
 	local db = ns.db
 	if db.theme == "queststracker-flat" then
-		db.theme, db.flat = nil, true
+		db.theme, db.noBackgrounds = nil, true
 	elseif db.theme == "flat" then
 		db.theme = nil
 	end
+	if rawget(db, "flat") ~= nil then
+		db.noBackgrounds = db.flat == true or nil
+		db.flat = nil
+	end
 end)
 
--- /qt theme [id | flat | ornaments]: the themes and options, or switch
+-- /qt theme [id | backgrounds | ornaments]: the themes and options, or switch
 ns.RegisterCommand("theme", function(rest)
 	local word = (rest or ""):lower()
 	local db = ns.db
-	if word == "flat" then
-		Themes.SetOption("flat", not db.flat)
+	if word == "backgrounds" then
+		Themes.SetOption("noBackgrounds", not db.noBackgrounds)
 	elseif word == "ornaments" then
 		Themes.SetOption("noOrnaments", not db.noOrnaments)
 	elseif word ~= "" and not Themes.Set(word) then
@@ -339,5 +358,5 @@ ns.RegisterCommand("theme", function(rest)
 	end
 	local id = themes[db.theme] and db.theme or ns.DEFAULTS.theme
 	ns.Print(L.THEME_LIST:format(table.concat(Themes.ORDER, ", "), id,
-		db.flat and L.ON or L.OFF, db.noOrnaments and L.OFF or L.ON))
+		db.noBackgrounds and L.OFF or L.ON, db.noOrnaments and L.OFF or L.ON))
 end, "HELP_THEME")
