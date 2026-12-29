@@ -46,7 +46,10 @@ Themes.FLAT = {
 	},
 	card = {
 		-- background, title and text colors per difficulty (and for ready quests);
-		-- light: a light background (dark accents on it)
+		-- light: a light background (dark accents on it). A theme may also give
+		-- (#92): texture (a tiled background) or slice = { file, corner, size } (a
+		-- background in nine pieces), done (the done objectives' color, else the
+		-- text's dimmed) and speaker (the speaker's color, else the title's)
 		styles = {
 			impossible = { bg = { 0.42, 0.10, 0.07 }, title = { 1, 0.72, 0.62 }, text = CREAM },
 			verydifficult = { bg = { 0.63, 0.26, 0.07 }, title = { 1, 0.82, 0.62 }, text = CREAM },
@@ -63,7 +66,11 @@ Themes.FLAT = {
 			elite = { 0.90, 0.25, 0.18 }, -- elite quests with no ornaments (#87)
 		},
 		edge = { 0.55, 0.5, 0.45 }, -- the frame of the rest
+		-- a theme with framed cards gives frameFiles, frameCorner, frameSize and
+		-- frameOutset (how far the frame sticks out of the card, #92)
 	},
+	-- a theme's elite ornament: elite = { wing, curl [, geometry] }; geometry
+	-- changes UI/Cards.lua's Cards.WING (where its pieces are in the image, #92)
 	eye = {
 		fill = { 0.20, 0.15, 0.10 },
 		on = { 1, 0.82, 0.25 }, -- ring and glyph while tracked
@@ -169,7 +176,7 @@ function Themes.Dress(frame, surface, opts)
 	end
 	if surface.frame then
 		skin.frame = skin.frame or ns.Slice.Add(frame, "BORDER")
-		skin.frame:Set(MEDIA .. surface.frame.file, surface.frame.corner, surface.frame.size)
+		skin.frame:Set(MEDIA .. surface.frame.file, surface.frame.corner, surface.frame.size, false, surface.frame.outset)
 	elseif surface.edge and not opts.tooltip and not surface.slice and not surface.image then
 		skin.border = skin.border or ns.Border.Add(frame)
 		skin.border:SetShown(true)

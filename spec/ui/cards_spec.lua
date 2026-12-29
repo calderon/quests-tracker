@@ -90,3 +90,16 @@ describe("card frame images", function()
 		assert.are.equal("eliteTrackedDungeon", Cards.FrameKey({ dungeon = true, tracked = true }, true))
 	end)
 end)
+
+describe("elite ornament shapes", function()
+	before_each(ResetWoW)
+
+	it("are the dragon wing's unless the art says otherwise", function()
+		local Cards = load().Cards
+		assert.are.equal(Cards.WING, Cards.Geometry({ wing = "w" }))
+		local axe = Cards.Geometry({ wing = "axe", geometry = { spine = 60, wingRows = { 0, 150 } } })
+		assert.are.equal(60, axe.spine)
+		assert.are.same({ 0, 150 }, axe.wingRows)
+		assert.are.same(Cards.WING.clawRows, axe.clawRows)
+	end)
+end)

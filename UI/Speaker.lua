@@ -57,7 +57,7 @@ end
 -- The glyph's color: the title's while quiet, gold (red on a light card) while speaking
 function Speaker.Color(style, speaking)
 	if not speaking then
-		return style.title
+		return style.speaker or style.title
 	end
 	local colors = ns.T().speaker
 	return style.light and colors.speakingLight or colors.speaking
