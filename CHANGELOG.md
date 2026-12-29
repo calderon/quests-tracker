@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.0](https://github.com/calderon/quests-tracker/compare/v1.3.0...v1.4.0) (2026-12-29)
+
+
+### Features
+
+* add the Alliance theme ([cbab5ac](https://github.com/calderon/quests-tracker/commit/cbab5acee8b27c3cae4b18c7c425933056cb09fa)), refs [#93](https://github.com/calderon/quests-tracker/issues/93)
+* add the Dwarves theme ([b99dd11](https://github.com/calderon/quests-tracker/commit/b99dd116e8c92d779c79ef91240c5443a30550eb)), refs [#95](https://github.com/calderon/quests-tracker/issues/95)
+* add the Horde theme ([e1cc281](https://github.com/calderon/quests-tracker/commit/e1cc2812ef8ed0f0194f1d6b9b1e381cd4106a5b)), refs [#94](https://github.com/calderon/quests-tracker/issues/94)
+* add the Undead theme ([270e442](https://github.com/calderon/quests-tracker/commit/270e4427c5fe9c5c531cc92b43f2fb248612c14a)), refs [#96](https://github.com/calderon/quests-tracker/issues/96)
+* replace the flat version with a No backgrounds option ([d815cb6](https://github.com/calderon/quests-tracker/commit/d815cb655ecab853db3fb6564e045f24088fbdd0)), refs [#110](https://github.com/calderon/quests-tracker/issues/110)
+
+
+### Bug Fixes
+
+* draw the peoples' theme backgrounds at their design's scale ([818a024](https://github.com/calderon/quests-tracker/commit/818a0245cc442e906299d46932a483a19afa1443)), refs [#108](https://github.com/calderon/quests-tracker/issues/108)
+
 ## [1.3.0](https://github.com/calderon/quests-tracker/compare/v1.2.0...v1.3.0) (2026-12-29)
 
 
