@@ -67,7 +67,8 @@ Themes.FLAT = {
 		},
 		edge = { 0.55, 0.5, 0.45 }, -- the frame of the rest
 		-- a theme with framed cards gives frameFiles, frameCorner, frameSize and
-		-- frameOutset (how far the frame sticks out of the card, #92)
+		-- frameOutset (how far the frame sticks out of the card, #92); tileSize:
+		-- how big a tiled background repeats (256 by default, #108)
 	},
 	-- a theme's elite ornament: elite = { wing, curl [, geometry] }; geometry
 	-- changes UI/Cards.lua's Cards.WING (where its pieces are in the image, #92)
@@ -117,7 +118,7 @@ end
 -- as a theme's surface. Its background, one of:
 --   slice = { file, corner, size }: an image in nine pieces, center included
 --   image = file: one image stretched over it
---   tile = file: an image repeated (parchment)
+--   tile = file: an image repeated (parchment), every tileSize px (256 by default)
 --   bg = color: a flat color
 -- and its edge, one of:
 --   frame = { file, corner, size }: an image in nine pieces, see-through center
@@ -152,7 +153,7 @@ function Themes.Dress(frame, surface, opts)
 		skin.image:SetTexture(MEDIA .. surface.image)
 		skin.image:Show()
 	elseif surface.tile then
-		backdrop = { bgFile = MEDIA .. surface.tile, tile = true, tileSize = 256 }
+		backdrop = { bgFile = MEDIA .. surface.tile, tile = true, tileSize = surface.tileSize or 256 }
 	else
 		backdrop = { bgFile = WHITE }
 	end

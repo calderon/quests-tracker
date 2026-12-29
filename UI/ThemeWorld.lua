@@ -46,6 +46,7 @@ local function people(folder, name, levels, colors, outset, bannerOutset)
 			frameCorner = { 16, 64 },
 			frameSize = 16,
 			frameOutset = outset,
+			tileSize = 128, -- the backgrounds at half their size, as in the design (#108)
 		},
 		eye = { textures = { normal = art("button_round"), on = art("button_round_active") } },
 		item = { frame = art("item_frame") },
@@ -64,6 +65,7 @@ local function people(folder, name, levels, colors, outset, bannerOutset)
 		banner = {
 			box = {
 				tile = art("parchment_cream"),
+				tileSize = 128,
 				frame = { file = art("banner_frame"), corner = { 32, 128 }, size = 20, outset = bannerOutset },
 			},
 			action = {

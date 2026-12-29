@@ -181,12 +181,13 @@ function Cards.PaintCard(card, quest, style, theme)
 			card.bgSlice:SetShown(false)
 		end
 		local background = style.texture and MEDIA .. style.texture or WHITE
-		if card.background ~= background then
-			card.background = background
+		local tileSize = theme.card.tileSize or 256 -- how big the background repeats (#108)
+		if card.background ~= background or card.tileSize ~= tileSize then
+			card.background, card.tileSize = background, tileSize
 			card:SetBackdrop({
 				bgFile = background,
 				tile = style.texture ~= nil,
-				tileSize = 256,
+				tileSize = tileSize,
 				insets = { left = 3, right = 3, top = 3, bottom = 3 },
 			})
 		end
