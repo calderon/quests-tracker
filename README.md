@@ -68,7 +68,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 
 #### Options
 
-Hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, for now) and its two options: *Flat version* (no backgrounds nor relief) and *No ornaments* (elite quests get a red frame instead of the dragon wing).
+Hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, or *Horde*) and its two options: *Flat version* (no backgrounds nor relief) and *No ornaments* (elite quests get a red frame instead of the dragon wing).
 
 ---
 
@@ -195,7 +195,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 
 #### Opciones
 
-Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (de momento *Quests Tracker*, con relieve) y sus dos opciones: *Versión plana* (sin fondos ni relieve) y *Quitar adornos* (las élite llevan un marco rojo en lugar del ala de dragón).
+Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (*Quests Tracker*, con relieve, u *Horda*) y sus dos opciones: *Versión plana* (sin fondos ni relieve) y *Quitar adornos* (las élite llevan un marco rojo en lugar del ala de dragón).
 
 ---
 

@@ -492,7 +492,10 @@ function Cards.ShowRows(rows)
 	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
 	local left = inset + (ns.Tracker.ORNAMENT or 0) -- room for the elite wing on each side
-	local y = inset
+	-- a theme's frames that stick out of the cards (#94) take their room from the gaps
+	local outset = ns.T().card.frameOutset or 0
+	local gap = Cards.GAP + outset * 2
+	local y = inset + outset
 	local cards, sections, banner = 0, 0, false
 	for _, row in ipairs(rows) do
 		local item
@@ -502,7 +505,7 @@ function Cards.ShowRows(rows)
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
 			item.top, item.bottom = y, y + height
-			y = y + height + Cards.GAP
+			y = y + height + gap
 			banner = true
 		elseif row.quest then
 			cards = cards + 1
@@ -510,7 +513,7 @@ function Cards.ShowRows(rows)
 			pool[cards] = item
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
-			y = y + fill(item, row.quest, width, row.ready) + Cards.GAP
+			y = y + fill(item, row.quest, width, row.ready) + gap
 		else
 			sections = sections + 1
 			item = headers[sections] or newHeader(body)
@@ -522,7 +525,7 @@ function Cards.ShowRows(rows)
 			item:SetWidth(width)
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
-			y = y + Cards.HEADER_HEIGHT + Cards.GAP
+			y = y + Cards.HEADER_HEIGHT + gap
 		end
 		item:Show()
 	end
@@ -535,7 +538,7 @@ function Cards.ShowRows(rows)
 	for i = sections + 1, #headers do
 		headers[i]:Hide()
 	end
-	body:SetHeight(math.max(y - Cards.GAP + inset, 1))
+	body:SetHeight(math.max(y - gap + outset + inset, 1))
 	ns.Tracker.Layout()
 	if ns.Fade then
 		ns.Fade.Apply() -- new cards start opaque
