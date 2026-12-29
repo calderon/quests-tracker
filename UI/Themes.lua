@@ -230,6 +230,25 @@ function Themes.Build(id, flat, noOrnaments)
 	return look
 end
 
+-- The themes to choose, in order: { { id, name } }
+function Themes.List()
+	local list = {}
+	for _, id in ipairs(Themes.ORDER) do
+		list[#list + 1] = { id = id, name = themes[id].name or id }
+	end
+	return list
+end
+
+-- The id of the theme in use (the default for a saved one gone)
+function Themes.InUse()
+	local saved = ns.db and ns.db.theme
+	return themes[saved] and saved or ns.DEFAULTS.theme
+end
+
+function Themes.Name(id)
+	return themes[id] and themes[id].name or id
+end
+
 function Themes.Exists(id)
 	return themes[id] ~= nil
 end

@@ -52,6 +52,15 @@ describe("themes", function()
 		assert.are.equal(ns.Themes.FLAT.card.styles, ns.T().card.styles)
 	end)
 
+	it("list the themes to choose, with their names, and the one in use", function()
+		local ns = withQuestsTracker()
+		assert.are.same({ { id = "queststracker", name = "Quests Tracker" } }, ns.Themes.List())
+		assert.are.equal("queststracker", ns.Themes.InUse())
+		ns.db.theme = "gone"
+		assert.are.equal("queststracker", ns.Themes.InUse())
+		assert.are.equal("Quests Tracker", ns.Themes.Name("queststracker"))
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)
