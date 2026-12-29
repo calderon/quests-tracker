@@ -168,20 +168,33 @@ end
 -- The card's background and frame in the theme: a flat color or a parchment
 -- (tiled), and the rounded tinted border or a frame in nine pieces
 function Cards.PaintCard(card, quest, style, theme)
-	local background = style.texture and MEDIA .. style.texture or WHITE
-	if card.background ~= background then
-		card.background = background
-		card:SetBackdrop({
-			bgFile = background,
-			tile = style.texture ~= nil,
-			tileSize = 256,
-			insets = { left = 3, right = 3, top = 3, bottom = 3 },
-		})
-	end
-	if style.texture then
-		card:SetBackdropColor(1, 1, 1, 1)
+	-- a background in nine pieces (#92: fillMode "slice"), else tiled or flat
+	if style.slice then
+		if card.background ~= "slice" then
+			card.background = "slice"
+			card:SetBackdrop(nil)
+		end
+		card.bgSlice = card.bgSlice or ns.Slice.Add(card, "BACKGROUND")
+		card.bgSlice:Set(MEDIA .. style.slice.file, style.slice.corner, style.slice.size, true)
 	else
-		card:SetBackdropColor(style.bg[1], style.bg[2], style.bg[3], 1)
+		if card.bgSlice then
+			card.bgSlice:SetShown(false)
+		end
+		local background = style.texture and MEDIA .. style.texture or WHITE
+		if card.background ~= background then
+			card.background = background
+			card:SetBackdrop({
+				bgFile = background,
+				tile = style.texture ~= nil,
+				tileSize = 256,
+				insets = { left = 3, right = 3, top = 3, bottom = 3 },
+			})
+		end
+		if style.texture then
+			card:SetBackdropColor(1, 1, 1, 1)
+		else
+			card:SetBackdropColor(style.bg[1], style.bg[2], style.bg[3], 1)
+		end
 	end
 	local cardTheme = theme.card
 	local frameColor = Cards.FrameColor(quest)
@@ -191,7 +204,7 @@ function Cards.PaintCard(card, quest, style, theme)
 		local key = Cards.FrameKey(quest, eliteFrame)
 		card.slice = card.slice or ns.Slice.Add(card, "OVERLAY")
 		card.slice:Set(MEDIA .. (cardTheme.frameFiles[key] or cardTheme.frameFiles.normal), cardTheme.frameCorner,
-			cardTheme.frameSize)
+			cardTheme.frameSize, false, cardTheme.frameOutset)
 		card.border:SetShown(false)
 		if card.inner then
 			card.inner:SetShown(false)
@@ -244,6 +257,18 @@ Cards.WING = {
 	spine = 67, -- the column of the image where the wing's spine and the claws' stem are
 }
 
+-- The ornament's shape: Cards.WING, with what the art changes (#92)
+function Cards.Geometry(art)
+	if not art.geometry then
+		return Cards.WING
+	end
+	local geometry = {}
+	for key, value in pairs(Cards.WING) do
+		geometry[key] = art.geometry[key] or value
+	end
+	return geometry
+end
+
 function Cards.PaintElite(card, quest, theme)
 	local art = theme.elite
 	local on = quest.elite == true and art ~= nil
@@ -264,7 +289,8 @@ function Cards.PaintElite(card, quest, theme)
 		}
 		card.elite = elite
 	end
-	local w = Cards.WING
+	-- the art's shape: where its two pieces are in the image and its spine's column
+	local w = Cards.Geometry(art)
 	local scale = w.width / w.imageWidth
 	local wing, claws, curl = elite.wing, elite.claws, elite.curl
 	wing:SetTexture(MEDIA .. art.wing)
@@ -370,7 +396,9 @@ local function fill(card, quest, width, ready)
 		line:SetPoint("TOPLEFT", left, -y)
 		line:SetWidth(width - left - PAD)
 		line:SetText(item.text)
-		line:SetTextColor(style.text[1], style.text[2], style.text[3], item.done and 0.55 or 1)
+		-- a done objective: the theme's color for it, or the text's, dimmed
+		local color = item.done and style.done or style.text
+		line:SetTextColor(color[1], color[2], color[3], item.done and not style.done and 0.55 or 1)
 		line:Show()
 		y = y + line:GetStringHeight() + 2
 	end
