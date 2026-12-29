@@ -86,6 +86,15 @@ describe("themes", function()
 		assert.are.same({ 1.000, 0.843, 0.369 }, ns.T().section.text)
 	end)
 
+	it("have the Dwarves: their art and colors", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeWorld.lua", ns)
+		ns.db.theme = "dwarves"
+		assert.are.equal("Dwarves", ns.T().name)
+		assert.are.equal("dwarves/card_green", ns.T().card.styles.standard.texture)
+		assert.are.same({ 1.000, 0.722, 0.302 }, ns.T().section.text)
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)

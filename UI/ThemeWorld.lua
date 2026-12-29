@@ -1,4 +1,4 @@
--- Quests Tracker: the themes of the world's peoples (#93–#96): Horde, Alliance.
+-- Quests Tracker: the themes of the world's peoples (#93–#96): Horde, Alliance, Dwarves.
 --
 -- Daniel's art (made with Claude design, Media/<id>/) with the same pieces
 -- as the Quests Tracker theme, and its colors (his temas.lua): per
@@ -99,4 +99,17 @@ ns.Themes.Register("alliance", people("alliance", L.THEME_ALLIANCE, {
 }, {
 	heading = { 1.000, 0.843, 0.369 }, active = { 1.000, 0.843, 0.369 }, text = { 0.969, 0.976, 0.992 },
 	idle = { 0.663, 0.725, 0.831 }, button = { 1.000, 0.941, 0.722 },
+}, 5, 8))
+
+-- The Dwarves (#95): stone and bronze
+ns.Themes.Register("dwarves", people("dwarves", L.THEME_DWARVES, {
+	trivial = { title = { 0.910, 0.890, 0.863 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.847, 0.812, 0.761 }, speaker = { 0.918, 0.878, 0.824 } },
+	standard = { title = { 0.753, 0.922, 0.667 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.847, 0.812, 0.761 }, speaker = { 0.918, 0.878, 0.824 } },
+	difficult = { title = { 0.141, 0.082, 0.047 }, objective = { 0.141, 0.082, 0.047 }, done = { 0.239, 0.165, 0.078 }, speaker = { 0.141, 0.082, 0.047 } },
+	verydifficult = { title = { 1.000, 0.824, 0.643 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.925, 0.827, 0.722 }, speaker = { 0.918, 0.878, 0.824 } },
+	impossible = { title = { 1.000, 0.749, 0.659 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.847, 0.812, 0.761 }, speaker = { 0.918, 0.878, 0.824 } },
+	ready = { title = { 0.055, 0.165, 0.212 }, objective = { 0.055, 0.165, 0.212 }, done = { 0.110, 0.259, 0.314 }, speaker = { 0.055, 0.165, 0.212 } },
+}, {
+	heading = { 1.000, 0.722, 0.302 }, active = { 1.000, 0.722, 0.302 }, text = { 0.965, 0.937, 0.894 },
+	idle = { 0.702, 0.663, 0.616 }, button = { 1.000, 0.902, 0.722 },
 }, 5, 8))
