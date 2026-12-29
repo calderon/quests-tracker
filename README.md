@@ -15,7 +15,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 * **New quest!**: right after you accept a quest, a banner at the top of the tracker shows it, even while the tracker is faded. The game tracks every quest you accept: **Stop tracking** undoes it. *More information* shows what it needs and its zone (for a dungeon quest, also where its entrance is). It closes by itself after 30 seconds (not while its information is open), leaving the quest tracked; quests accepted in a row come one after another.
 * **Every quest as a card**: colored by how hard it is for you (red, orange, yellow, green or grey, as the game's quest log), with `[level] Name`, its objectives (done ones dimmed) or *Ready to turn in*.
 * **Quests ready to turn in, apart**: they leave their sections and gather at the top in a folded block, *N quests ready to turn in*. Unfold it to see them all, in light blue.
-* **See at a glance what each quest is**: elite quests have a golden dragon wing (in the Quests Tracker themes); dungeon quests show **M** after their level and a green border; the quests you track, a light one; a tracked dungeon quest, a light green one.
+* **See at a glance what each quest is**: elite quests have a golden dragon wing (without ornaments, a red frame, or a red line inside their frame); dungeon quests show **M** after their level and a green border; the quests you track, a light one; a tracked dungeon quest, a light green one.
 * **Show or hide the details**: the button next to the gear turns every card into a single row (name, speaker and eye), to fit more quests; click it again to see their objectives.
 * **Three views**, in tabs:
   * **Log**: the quests you track first, then *In your zone* and *Rest of the world*. Its tab says how full your log is (*Log 12/25*), in red when it's full.
@@ -82,7 +82,7 @@ Hide or show the game's tracker, turn fading on or off, choose whether the quest
 | `/qt help` | List of commands. |
 | `/qt version` | Show the installed version. |
 | `/qt quests` | List your quests as the tracker reads them (to check it). |
-| `/qt theme` | List the themes; `/qt theme <name>` switches to one (`queststracker`, in relief; `queststracker-flat`, flat with its ornaments; `flat`, plain). |
+| `/qt theme` | The theme in use and its options. `/qt theme flat` turns the flat version on or off; `/qt theme ornaments`, the ornaments. |
 
 ---
 
@@ -142,7 +142,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 * **¡Nueva quest!**: nada más aceptar una misión, un aviso arriba del seguimiento te la enseña, también con el seguimiento disipado. El juego sigue cada misión que aceptas: **Dejar de seguir** lo deshace. *Más información* enseña lo que pide y su zona (si es de mazmorra, también dónde está su entrada). Se cierra solo a los 30 segundos (no mientras su información está abierta) y la misión sigue seguida; si aceptas varias seguidas, salen una tras otra.
 * **Cada misión en una tarjeta**: del color de lo difícil que es para ti (roja, naranja, amarilla, verde o gris, como el registro del juego), con `[nivel] Nombre`, sus objetivos (los hechos, atenuados) o *Lista para entregar*.
 * **Las listas para entregar, aparte**: salen de sus secciones y se juntan arriba en un bloque plegado, *N misiones listas para entregar*. Despliégalo para verlas todas, en azul claro.
-* **Qué es cada misión, de un vistazo**: las de élite llevan un ala de dragón dorada (en los temas Quests Tracker); las de mazmorra llevan **M** tras el nivel y un borde verde; las que sigues, uno claro; una de mazmorra que sigues, uno verde claro.
+* **Qué es cada misión, de un vistazo**: las de élite llevan un ala de dragón dorada (sin adornos, un marco rojo, o una línea roja dentro de su marco); las de mazmorra llevan **M** tras el nivel y un borde verde; las que sigues, uno claro; una de mazmorra que sigues, uno verde claro.
 * **Muestra u oculta los detalles**: el botón junto al engranaje deja cada tarjeta en una sola fila (nombre, altavoz y ojo), para que quepan más misiones; púlsalo otra vez para ver sus objetivos.
 * **Tres vistas**, en pestañas:
   * **Registro**: primero las que sigues, después *En tu zona* y *En el resto del mundo*. Su pestaña dice cuánto tienes lleno el registro (*Registro 12/25*), en rojo si está lleno.
@@ -209,7 +209,7 @@ Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir
 | `/qt help` | Lista de comandos. |
 | `/qt version` | Muestra la versión instalada. |
 | `/qt quests` | Lista tus misiones tal como las lee el seguimiento (para comprobarlo). |
-| `/qt theme` | Lista los temas; `/qt theme <nombre>` cambia a uno (`queststracker`, con relieve; `queststracker-flat`, plano con sus adornos; `flat`, plano sin adornos). |
+| `/qt theme` | El tema en uso y sus opciones. `/qt theme flat` pone o quita la versión plana; `/qt theme ornaments`, los adornos. |
 
 ---
 

@@ -1,21 +1,18 @@
--- Quests Tracker: the Quests Tracker themes (#77, #78, #83).
+-- Quests Tracker: the Quests Tracker theme (#77–#79, #83, #87), the default.
 --
--- Two themes drawn from Daniel's art (made with Claude design), the same
--- pieces in two looks:
--- * Quests Tracker (queststracker): in relief, Media/queststracker/; the
---   default one once the options have themes (#23);
--- * Quests Tracker flat (queststracker-flat): flat, with flat ornaments,
---   Media/queststracker-flat/.
--- (The third theme, Flat, has no art at all: UI/Themes.lua.)
--- Only what changes from Flat: parchment backgrounds per difficulty, framed
--- cards, round buttons, the item frame, the header, the tabs, the sections
--- and the New quest banner. Until the options have themes (#23):
--- /qt theme queststracker, /qt theme queststracker-flat.
+-- Daniel's art (made with Claude design), the same pieces in two looks: in
+-- relief (Media/queststracker/) and flat, for the "Flat version" option
+-- (Media/queststracker-flat/). Each has its elite ornaments (the dragon
+-- wing), left out with the "No ornaments" option.
+-- Only what changes from the plain look (UI/Themes.lua): parchment
+-- backgrounds per difficulty, framed cards (elite frames for when there are
+-- no ornaments), round buttons, the item frame, the header, the tabs, the
+-- sections and the New quest banner.
 
 local _, ns = ...
 
--- The theme drawn with the art in Media/<folder>/
-local function theme(folder, name)
+-- The look drawn with the art in Media/<folder>/
+local function look(folder)
 	local function art(file)
 		return folder .. "/" .. file
 	end
@@ -23,7 +20,6 @@ local function theme(folder, name)
 		return { texture = art("card_" .. color) }
 	end
 	return {
-		name = name,
 		card = {
 			styles = {
 				impossible = parchment("red"),
@@ -39,6 +35,11 @@ local function theme(folder, name)
 				dungeon = art("frame_dungeon"),
 				tracked = art("frame_tracked"),
 				trackedDungeon = art("frame_tracked_dungeon"),
+				-- elite quests with no ornaments: a red frame, or a red line inside the others
+				elite = art("frame_elite"),
+				eliteTracked = art("frame_elite_tracked"),
+				eliteDungeon = art("frame_elite_dungeon"),
+				eliteTrackedDungeon = art("frame_elite_tracked_dungeon"),
 			},
 			frameCorner = { 16, 64 },
 			frameSize = 12,
@@ -63,5 +64,8 @@ local function theme(folder, name)
 	}
 end
 
-ns.Themes.Register("queststracker", theme("queststracker", "Quests Tracker"))
-ns.Themes.Register("queststracker-flat", theme("queststracker-flat", "Quests Tracker flat"))
+ns.Themes.Register("queststracker", {
+	name = "Quests Tracker",
+	relief = look("queststracker"),
+	flat = look("queststracker-flat"),
+})

@@ -77,3 +77,16 @@ describe("card frames", function()
 		assert.is_nil(Cards.FrameColor({}))
 	end)
 end)
+
+describe("card frame images", function()
+	before_each(ResetWoW)
+
+	it("add elite for an elite quest with no ornaments", function()
+		local Cards = load().Cards
+		assert.are.equal("tracked", Cards.FrameKey({ tracked = true }, false))
+		assert.are.equal("elite", Cards.FrameKey({}, true))
+		assert.are.equal("eliteTracked", Cards.FrameKey({ tracked = true }, true))
+		assert.are.equal("eliteDungeon", Cards.FrameKey({ dungeon = true }, true))
+		assert.are.equal("eliteTrackedDungeon", Cards.FrameKey({ dungeon = true, tracked = true }, true))
+	end)
+end)
