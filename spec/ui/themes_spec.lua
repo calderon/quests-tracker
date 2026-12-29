@@ -95,6 +95,15 @@ describe("themes", function()
 		assert.are.same({ 1.000, 0.722, 0.302 }, ns.T().section.text)
 	end)
 
+	it("have the Undead: their art and colors", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeWorld.lua", ns)
+		ns.db.theme = "undead"
+		assert.are.equal("Undead", ns.T().name)
+		assert.are.equal("undead/card_grey", ns.T().card.styles.trivial.texture)
+		assert.are.same({ 0.706, 0.937, 0.353 }, ns.T().section.text)
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)
