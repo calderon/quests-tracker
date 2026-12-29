@@ -180,7 +180,8 @@ function Quests.Read()
 			if not difficulty then
 				difficulty, source = Quests.Difficulty(info.difficultyLevel or level, playerLevel, gap), "formula"
 			end
-			local dungeon, elite = Quests.Tags(call(C_QuestLog.GetQuestTagInfo, questID))
+			local tag = call(C_QuestLog.GetQuestTagInfo, questID)
+			local dungeon, elite = Quests.Tags(tag)
 			local objectives, nameless = objectivesOf(questID)
 			list[#list + 1] = {
 				id = questID,
@@ -198,6 +199,8 @@ function Quests.Read()
 				onMap = info.isOnMap == true,
 				tracked = call(C_QuestLog.GetQuestWatchType, questID) ~= nil,
 				logIndex = i, -- for its item (UI/Items.lua)
+				group = info.suggestedGroup, -- shown by /qt quests (how the game marks elite quests)
+				tagID = type(tag) == "table" and tag.tagID or nil,
 				item = Quests.ItemOf(i),
 			}
 		end
@@ -342,8 +345,8 @@ ns.RegisterCommand("quests", function()
 		local flags = (q.dungeon and " dungeon" or "") .. (q.elite and " elite" or "")
 			.. (q.complete and " complete" or "") .. (q.failed and " failed" or "")
 			.. (q.tracked and " tracked" or "") .. (q.onMap and " onMap" or "")
-		DEFAULT_CHAT_FRAME:AddMessage(("  [%d] %s (%d, %s by %s) %s%s"):format(q.level, q.title, q.id, q.difficulty,
-			q.difficultySource, q.zone or "-", flags))
+		DEFAULT_CHAT_FRAME:AddMessage(("  [%d] %s (%d, %s by %s) %s%s group:%s tag:%s"):format(q.level, q.title, q.id,
+			q.difficulty, q.difficultySource, q.zone or "-", flags, tostring(q.group), tostring(q.tagID)))
 		for _, o in ipairs(q.objectives) do
 			DEFAULT_CHAT_FRAME:AddMessage("      " .. (o.done and "done: " or "") .. o.text)
 		end
