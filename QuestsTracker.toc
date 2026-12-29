@@ -34,6 +34,7 @@ UI/Speaker.lua
 UI/Items.lua
 UI/Route.lua
 UI/Banner.lua
+UI/Dungeon.lua
 UI/Details.lua
 UI/Views.lua
 UI/EditMode.lua

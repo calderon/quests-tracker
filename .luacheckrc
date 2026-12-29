@@ -27,6 +27,7 @@ files["spec/helpers/"] = {
 		"QuestsTrackerDB", "QuestsTrackerCharDB", "LibStub", "CopyTable", "UIParent", "ObjectiveTrackerFrame", "InCombatLockdown", "Questie", "QuestieLoader", "Settings", "C_Map", "GetQuestUiMapID", "OpenWorldMap", "MapScoutAPI", "InputUtil", "C_QuestLog", "UnitLevel", "UnitQuestTrivialLevelRange",
 		"Enum", "C_PlayerInfo", "QuestDifficultyColors", "GetQuestDifficultyColor",
 		"C_AddOns", "IsAddOnLoaded", "VoiceOver", "Spoken", "GetQuestLogSpecialItemInfo", "BridgeAPI", "C_SuperTrack", "UiMapPoint",
+		"IsInInstance", "GetInstanceInfo", "UnitFactionGroup",
 	},
 }
 
@@ -50,6 +51,7 @@ read_globals = {
 	"C_AddOns", "C_Map", "C_QuestLog", "C_Timer", "Enum", "OpenWorldMap",
 	-- Functions
 	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "GetRealZoneText", "UnitQuestTrivialLevelRange",
+	"IsInInstance", "GetInstanceInfo", "UnitFactionGroup",
 	-- Frames and UI
 	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames", "LibStub", "CopyTable", "GetCursorPosition", "GameFontNormalLarge", "Settings", "MinimalSliderWithSteppersMixin",
 }

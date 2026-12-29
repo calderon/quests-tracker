@@ -12,8 +12,9 @@ local L = ns.L
 -- A theme from its art folder and colors:
 --   levels = { [difficulty] = { title, objective, done, speaker } }
 --   colors = { heading, active, text, idle, button }
+--   dungeon = the dungeon cards' colors (#61): { title, note, mark, check, tag }
 --   outset, bannerOutset: how far the card's and the banner's frames stick out
-local function people(folder, name, levels, colors, outset, bannerOutset)
+local function people(folder, name, levels, colors, outset, bannerOutset, dungeon)
 	local function art(file)
 		return folder .. "/" .. file
 	end
@@ -49,6 +50,7 @@ local function people(folder, name, levels, colors, outset, bannerOutset)
 		},
 		eye = { textures = { normal = art("button_round"), on = art("button_round_active") } },
 		item = { frame = art("item_frame") },
+		dungeon = dungeon and ns.Themes.DungeonLook(folder, dungeon),
 		elite = { wing = art("elite_wing"), curl = art("elite_curl") },
 		header = { slice = { file = art("header"), corner = { 24, 512, 64 }, size = 16 } },
 		logo = { first = colors.text, second = colors.heading },
@@ -87,7 +89,10 @@ ns.Themes.Register("horde", people("horde", L.THEME_HORDE, {
 }, {
 	heading = { 1.000, 0.635, 0.478 }, active = { 1.000, 0.635, 0.478 }, text = { 0.973, 0.925, 0.867 },
 	idle = { 0.737, 0.678, 0.627 }, button = { 1.000, 0.925, 0.812 },
-}, 5, 8))
+}, 5, 8, {
+	title = { 0.839, 0.800, 0.714 }, note = { 0.702, 0.663, 0.576 }, mark = { 0.541, 0.510, 0.451 }, check = { 0.706, 0.863, 0.353 },
+	tag = { gris = { 0.769, 0.722, 0.690 }, verde = { 0.706, 0.863, 0.353 }, amarillo = { 0.910, 0.714, 0.478 }, naranja = { 1.000, 0.612, 0.306 }, rojo = { 1.000, 0.478, 0.408 } },
+}))
 
 -- The Alliance (#93): blue and gold
 ns.Themes.Register("alliance", people("alliance", L.THEME_ALLIANCE, {
@@ -100,7 +105,10 @@ ns.Themes.Register("alliance", people("alliance", L.THEME_ALLIANCE, {
 }, {
 	heading = { 1.000, 0.843, 0.369 }, active = { 1.000, 0.843, 0.369 }, text = { 0.969, 0.976, 0.992 },
 	idle = { 0.663, 0.725, 0.831 }, button = { 1.000, 0.941, 0.722 },
-}, 5, 8))
+}, 5, 8, {
+	title = { 0.839, 0.800, 0.714 }, note = { 0.702, 0.663, 0.576 }, mark = { 0.541, 0.510, 0.451 }, check = { 0.561, 0.878, 0.439 },
+	tag = { gris = { 0.765, 0.800, 0.847 }, verde = { 0.561, 0.824, 0.961 }, amarillo = { 0.553, 0.706, 1.000 }, naranja = { 1.000, 0.843, 0.369 }, rojo = { 1.000, 0.561, 0.659 } },
+}))
 
 -- The Dwarves (#95): stone and bronze
 ns.Themes.Register("dwarves", people("dwarves", L.THEME_DWARVES, {
@@ -113,7 +121,10 @@ ns.Themes.Register("dwarves", people("dwarves", L.THEME_DWARVES, {
 }, {
 	heading = { 1.000, 0.722, 0.302 }, active = { 1.000, 0.722, 0.302 }, text = { 0.965, 0.937, 0.894 },
 	idle = { 0.702, 0.663, 0.616 }, button = { 1.000, 0.902, 0.722 },
-}, 5, 8))
+}, 5, 8, {
+	title = { 0.839, 0.800, 0.714 }, note = { 0.702, 0.663, 0.576 }, mark = { 0.541, 0.510, 0.451 }, check = { 0.737, 0.847, 0.416 },
+	tag = { gris = { 0.769, 0.737, 0.698 }, verde = { 0.737, 0.847, 0.416 }, amarillo = { 0.925, 0.902, 0.847 }, naranja = { 0.949, 0.659, 0.471 }, rojo = { 1.000, 0.522, 0.322 } },
+}))
 
 -- The Undead (#96): purple and bone
 ns.Themes.Register("undead", people("undead", L.THEME_UNDEAD, {
@@ -126,4 +137,7 @@ ns.Themes.Register("undead", people("undead", L.THEME_UNDEAD, {
 }, {
 	heading = { 0.706, 0.937, 0.353 }, active = { 0.706, 0.937, 0.353 }, text = { 0.941, 0.925, 0.847 },
 	idle = { 0.635, 0.608, 0.690 }, button = { 0.925, 0.980, 0.769 },
-}, 5, 8))
+}, 5, 8, {
+	title = { 0.839, 0.800, 0.714 }, note = { 0.702, 0.663, 0.576 }, mark = { 0.541, 0.510, 0.451 }, check = { 0.706, 0.937, 0.353 },
+	tag = { gris = { 0.725, 0.710, 0.776 }, verde = { 0.706, 0.937, 0.353 }, amarillo = { 0.937, 0.902, 0.769 }, naranja = { 0.788, 0.612, 1.000 }, rojo = { 1.000, 0.502, 0.600 } },
+}))
