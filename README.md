@@ -8,7 +8,7 @@
 
 It is **light and clear**: it shows only what you need while you play, fades when you don't need it, and you place it like any other part of the interface, in the game's Edit Mode.
 
-![Quests Tracker in the game: tracked quests on top, with their light and green borders, and the rest of the world below](https://raw.githubusercontent.com/calderon/quests-tracker/main/docs/images/tracker.png)
+![Quests Tracker in relief: the New quest banner, the quests ready to turn in, tracked quests on parchment, a dungeon quest with its item buttons and an elite quest with the dragon wing](https://raw.githubusercontent.com/calderon/quests-tracker/main/docs/images/tracker.png)
 
 ### ✨ Features
 
@@ -135,7 +135,7 @@ Quests Tracker works on its own, and it gets better with these addons:
 
 Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa cuando no lo necesitas, y lo colocas como cualquier otra parte de la interfaz, en el modo edición del juego.
 
-![Quests Tracker en el juego: arriba las misiones seguidas, con sus bordes claro y verde, y debajo el resto del mundo](https://raw.githubusercontent.com/calderon/quests-tracker/main/docs/images/tracker.png)
+![Quests Tracker con relieve: el aviso de ¡Nueva quest!, las misiones listas para entregar, las seguidas sobre pergamino, una de mazmorra con sus botones de objeto y una élite con el ala de dragón](https://raw.githubusercontent.com/calderon/quests-tracker/main/docs/images/tracker.png)
 
 ### ✨ Funciones
 
