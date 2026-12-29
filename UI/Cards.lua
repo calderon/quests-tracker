@@ -185,20 +185,53 @@ function Cards.PaintCard(card, quest, style, theme)
 	end
 	local cardTheme = theme.card
 	local frameColor = Cards.FrameColor(quest)
+	-- with no wing (no ornaments, #87), an elite quest gets its red frame
+	local eliteFrame = quest.elite == true and theme.elite == nil
 	if cardTheme.frameFiles then
-		local key = quest.dungeon and quest.tracked and "trackedDungeon" or quest.dungeon and "dungeon"
-			or quest.tracked and "tracked" or "normal"
+		local key = Cards.FrameKey(quest, eliteFrame)
 		card.slice = card.slice or ns.Slice.Add(card, "OVERLAY")
-		card.slice:Set(MEDIA .. cardTheme.frameFiles[key], cardTheme.frameCorner, cardTheme.frameSize)
+		card.slice:Set(MEDIA .. (cardTheme.frameFiles[key] or cardTheme.frameFiles.normal), cardTheme.frameCorner,
+			cardTheme.frameSize)
 		card.border:SetShown(false)
+		if card.inner then
+			card.inner:SetShown(false)
+		end
 	else
 		if card.slice then
 			card.slice:SetShown(false)
 		end
+		-- an elite quest alone: a red frame; with another frame: a red line inside it
+		local red = cardTheme.frames.elite
 		card.border:SetShown(true)
-		card.border:SetColor(unpack(frameColor or cardTheme.edge))
-		card.border:SetThickness(frameColor and 3 or 2)
+		card.border:SetColor(unpack(eliteFrame and not frameColor and red or frameColor or cardTheme.edge))
+		card.border:SetThickness((frameColor or eliteFrame) and 3 or 2)
+		local inside = eliteFrame and frameColor ~= nil
+		if inside and not card.inner then
+			card.innerFrame = CreateFrame("Frame", nil, card)
+			card.innerFrame:SetPoint("TOPLEFT", 3, -3)
+			card.innerFrame:SetPoint("BOTTOMRIGHT", -3, 3)
+			card.inner = ns.Border.Add(card.innerFrame)
+		end
+		if card.inner then
+			card.inner:SetShown(inside)
+			if inside then
+				card.inner:SetColor(unpack(red))
+				card.inner:SetThickness(2)
+			end
+		end
 	end
+end
+
+-- Which frame image a card takes (pure: tested): normal, dungeon, tracked,
+-- trackedDungeon, and each with "elite" before it for an elite quest with
+-- no ornaments (eliteTracked...)
+function Cards.FrameKey(quest, eliteFrame)
+	local key = quest.dungeon and quest.tracked and "trackedDungeon" or quest.dungeon and "dungeon"
+		or quest.tracked and "tracked" or "normal"
+	if not eliteFrame then
+		return key
+	end
+	return key == "normal" and "elite" or "elite" .. key:sub(1, 1):upper() .. key:sub(2)
 end
 
 -- The elite ornaments (#79): the dragon wing on the right side, its claws at
