@@ -90,6 +90,9 @@ Themes.FLAT = {
 		title = { 0.84, 0.80, 0.71 },
 		note = { 0.70, 0.66, 0.58 },
 		mark = { color = { 0.80, 0.76, 0.66 } },
+		-- the header's buttons (#62): images (button, buttonOff) where the theme has them
+		buttonText = { 1, 0.86, 0.45 },
+		buttonOffText = { 0.66, 0.61, 0.50 },
 		check = { color = { 0.56, 0.94, 0.42 } },
 		tag = {
 			impossible = { 1, 0.40, 0.35 }, verydifficult = { 1, 0.60, 0.25 }, difficult = { 1, 0.85, 0.30 },
@@ -118,6 +121,10 @@ function Themes.DungeonLook(folder, colors)
 		title = colors.title,
 		note = colors.note,
 		mark = { icon = folder .. "/icon_missing", color = colors.mark },
+		button = folder .. "/button_red",
+		buttonOff = folder .. "/button_off",
+		buttonText = colors.buttonText,
+		buttonOffText = colors.buttonOffText,
 		check = { icon = folder .. "/icon_check", color = colors.check },
 		tag = {
 			trivial = tag.gris, standard = tag.verde, difficult = tag.amarillo,

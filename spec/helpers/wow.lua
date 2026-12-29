@@ -166,7 +166,8 @@ function ResetWoW()
 	QuestsTrackerDB, QuestsTrackerCharDB = nil, nil
 	C_AddOns, IsAddOnLoaded, VoiceOver, Spoken = nil, nil, nil, nil
 	GetQuestLogSpecialItemInfo, BridgeAPI, C_SuperTrack, UiMapPoint = nil, nil, nil, nil
-	IsInInstance, GetInstanceInfo, UnitFactionGroup = nil, nil, nil
+	IsInInstance, GetInstanceInfo, UnitFactionGroup, IsInGroup, IsInRaid, SendChatMessage = nil, nil, nil, nil, nil, nil
+	LE_PARTY_CATEGORY_INSTANCE = nil
 end
 
 -- StubGlobals({ name = value, ... }): replaces WoW globals for one test
