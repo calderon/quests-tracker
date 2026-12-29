@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0](https://github.com/calderon/quests-tracker/compare/v1.2.0...v1.3.0) (2026-12-29)
+
+
+### Features
+
+* add the header, tabs, sections and banner in relief ([68fcf90](https://github.com/calderon/quests-tracker/commit/68fcf908a4bc7f3beb4a8f48d0dad47ae1061826)), refs [#78](https://github.com/calderon/quests-tracker/issues/78)
+* add the Quests Tracker flat theme ([5532c01](https://github.com/calderon/quests-tracker/commit/5532c016a76658983cc91d19710799d7a1dbe801)), refs [#83](https://github.com/calderon/quests-tracker/issues/83)
+* add the Textured theme's cards, in relief ([ba9a162](https://github.com/calderon/quests-tracker/commit/ba9a162e8dbb855e6f266168ff3b7ec49870c895)), refs [#77](https://github.com/calderon/quests-tracker/issues/77)
+* choose the theme and its options in the settings ([a06c9de](https://github.com/calderon/quests-tracker/commit/a06c9de53ae0a635ad2e54dd7c35e5c53fb5a90c)), refs [#23](https://github.com/calderon/quests-tracker/issues/23)
+* give elite quests the golden dragon wing ([91606fc](https://github.com/calderon/quests-tracker/commit/91606fc4f9b40b6159be9ada980f374cd0f5078e)), refs [#79](https://github.com/calderon/quests-tracker/issues/79)
+
 ## [1.2.0](https://github.com/calderon/quests-tracker/compare/v1.1.0...v1.2.0) (2026-12-28)
 
 
