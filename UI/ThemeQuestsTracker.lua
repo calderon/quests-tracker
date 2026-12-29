@@ -46,6 +46,8 @@ local function theme(folder, name)
 		-- the eye on a round button, lit while tracked
 		eye = { textures = { normal = art("button_round"), on = art("button_round_active") } },
 		item = { frame = art("item_frame") },
+		-- the elite quests' dragon wing, its claws and the curl (#79)
+		elite = { wing = art("elite_wing"), curl = art("elite_curl") },
 		-- the header, the tabs, the sections and the banner (#78)
 		header = { slice = { file = art("header"), corner = { 24, 512, 64 }, size = 16 } },
 		collapse = { image = art("button_square_red") },

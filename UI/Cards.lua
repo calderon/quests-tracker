@@ -201,6 +201,59 @@ function Cards.PaintCard(card, quest, style, theme)
 	end
 end
 
+-- The elite ornaments (#79): the dragon wing on the right side, its claws at
+-- the bottom right and the curl at the top left, from the theme's art (the
+-- wing image has the wing at its top and the claws at its bottom). Flat has
+-- none. They stick out of the card, into the list's room for ornaments.
+Cards.WING = {
+	width = 64, imageWidth = 128, imageHeight = 256,
+	wingRows = { 0, 140 }, clawRows = { 186, 256 },
+	spine = 67, -- the column of the image where the wing's spine and the claws' stem are
+}
+
+function Cards.PaintElite(card, quest, theme)
+	local art = theme.elite
+	local on = quest.elite == true and art ~= nil
+	if not on then
+		if card.elite then
+			for _, texture in pairs(card.elite) do
+				texture:Hide()
+			end
+		end
+		return
+	end
+	local elite = card.elite
+	if not elite then
+		elite = {
+			wing = card:CreateTexture(nil, "OVERLAY", nil, 2),
+			claws = card:CreateTexture(nil, "OVERLAY", nil, 2),
+			curl = card:CreateTexture(nil, "OVERLAY", nil, 2),
+		}
+		card.elite = elite
+	end
+	local w = Cards.WING
+	local scale = w.width / w.imageWidth
+	local wing, claws, curl = elite.wing, elite.claws, elite.curl
+	wing:SetTexture(MEDIA .. art.wing)
+	wing:SetTexCoord(0, 1, w.wingRows[1] / w.imageHeight, w.wingRows[2] / w.imageHeight)
+	wing:SetSize(w.width, (w.wingRows[2] - w.wingRows[1]) * scale)
+	wing:ClearAllPoints()
+	local onEdge = -w.spine * scale - 2 -- the spine just inside the card's right edge
+	wing:SetPoint("TOPLEFT", card, "TOPRIGHT", onEdge, 18) -- its tip above the card
+	claws:SetTexture(MEDIA .. art.wing)
+	claws:SetTexCoord(0, 1, w.clawRows[1] / w.imageHeight, w.clawRows[2] / w.imageHeight)
+	claws:SetSize(w.width, (w.clawRows[2] - w.clawRows[1]) * scale)
+	claws:ClearAllPoints()
+	claws:SetPoint("BOTTOMLEFT", card, "BOTTOMRIGHT", onEdge, -14) -- under the eye, which stays on top
+	curl:SetTexture(MEDIA .. art.curl)
+	curl:SetSize(36, 36)
+	curl:ClearAllPoints()
+	curl:SetPoint("TOPLEFT", card, "TOPLEFT", -12, 12)
+	for _, texture in pairs(elite) do
+		texture:Show()
+	end
+end
+
 -- Fills a card with a quest and returns its height
 local function fill(card, quest, width, ready)
 	local theme = ns.T()
@@ -208,6 +261,7 @@ local function fill(card, quest, width, ready)
 	card.quest = quest
 	card:SetWidth(width)
 	Cards.PaintCard(card, quest, style, theme)
+	Cards.PaintElite(card, quest, theme)
 
 	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
@@ -376,6 +430,7 @@ function Cards.ShowRows(rows)
 	end
 	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
+	local left = inset + (ns.Tracker.ORNAMENT or 0) -- room for the elite wing on each side
 	local y = inset
 	local cards, sections, banner = 0, 0, false
 	for _, row in ipairs(rows) do
@@ -384,7 +439,7 @@ function Cards.ShowRows(rows)
 			local height
 			item, height = ns.Banner.Place(body, row.banner, width)
 			item:ClearAllPoints()
-			item:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
 			item.top, item.bottom = y, y + height
 			y = y + height + Cards.GAP
 			banner = true
@@ -393,7 +448,7 @@ function Cards.ShowRows(rows)
 			item = pool[cards] or newCard(body)
 			pool[cards] = item
 			item:ClearAllPoints()
-			item:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
 			y = y + fill(item, row.quest, width, row.ready) + Cards.GAP
 		else
 			sections = sections + 1
@@ -405,7 +460,7 @@ function Cards.ShowRows(rows)
 			item.button.plus:SetShown(row.collapsed)
 			item:SetWidth(width)
 			item:ClearAllPoints()
-			item:SetPoint("TOPLEFT", body, "TOPLEFT", inset, -y)
+			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
 			y = y + Cards.HEADER_HEIGHT + Cards.GAP
 		end
 		item:Show()

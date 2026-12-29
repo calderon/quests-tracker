@@ -19,6 +19,7 @@ Tracker.MIN_WIDTH = 220
 Tracker.MAX_WIDTH = 500
 Tracker.HEADER_HEIGHT = 40
 Tracker.INSET = 4 -- room around the cards inside the list, for their frames
+Tracker.ORNAMENT = 50 -- room on each side of the cards for a theme's ornaments (the elite wing, #79)
 Tracker.TABS_HEIGHT = 30 -- the views' tabs, under the header (UI/Views.lua fills them)
 Tracker.GAP = 6 -- between the tabs and the list
 Tracker.MIN_HEIGHT = 120 -- the shortest the list can be
@@ -330,7 +331,7 @@ function Tracker.Layout()
 	if appliedWidth ~= width then
 		appliedWidth = width
 		Tracker.frame:SetWidth(width)
-		body:SetWidth(width + Tracker.INSET * 2)
+		body:SetWidth(width + (Tracker.INSET + Tracker.ORNAMENT) * 2)
 		if ns.Cards then
 			ns.Cards.Redraw() -- the cards take the new width (and call Layout again)
 			return
@@ -612,15 +613,15 @@ local function create()
 	tabs:SetHeight(Tracker.TABS_HEIGHT)
 	Tracker.tabs = tabs
 
-	list:SetPoint("TOPLEFT", tabs, "BOTTOMLEFT", -Tracker.INSET, -Tracker.GAP)
-	list:SetPoint("TOPRIGHT", tabs, "BOTTOMRIGHT", Tracker.INSET, -Tracker.GAP)
+	list:SetPoint("TOPLEFT", tabs, "BOTTOMLEFT", -Tracker.INSET - Tracker.ORNAMENT, -Tracker.GAP)
+	list:SetPoint("TOPRIGHT", tabs, "BOTTOMRIGHT", Tracker.INSET + Tracker.ORNAMENT, -Tracker.GAP)
 	list:SetHeight(1)
 	list:EnableMouseWheel(true)
 	list:SetScript("OnMouseWheel", function(_, delta)
 		scrollBy(delta)
 	end)
 	local body = CreateFrame("Frame", nil, list)
-	body:SetSize(Tracker.DEFAULT_WIDTH + Tracker.INSET * 2, 1)
+	body:SetSize(Tracker.DEFAULT_WIDTH + (Tracker.INSET + Tracker.ORNAMENT) * 2, 1)
 	list:SetScrollChild(body)
 	-- The masks of the fading edges: opaque past their band (clamped), clear at the edge
 	local masks = {}
