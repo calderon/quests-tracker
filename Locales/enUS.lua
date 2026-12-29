@@ -18,6 +18,7 @@ local EN = {
 	SETTINGS_THEME = "Theme",
 	THEME_HORDE = "Horde",
 	THEME_ALLIANCE = "Alliance",
+	THEME_DWARVES = "Dwarves",
 	SETTINGS_FLAT = "Flat version (no backgrounds nor relief on the quests)",
 	SETTINGS_NO_ORNAMENTS = "No ornaments (elite quests get a red frame instead of the dragon wing)",
 	ON = "on",
