@@ -19,6 +19,7 @@ L.HELP_QUESTS = "lista las misiones tal como las lee el seguimiento (para compro
 L.HELP_THEME = "el tema y sus opciones; /qt theme flat (versión plana), /qt theme ornaments (adornos sí o no)"
 L.THEME_LIST = "temas: %s (en uso: %s). Versión plana: %s. Adornos: %s."
 L.SETTINGS_THEME = "Tema"
+L.THEME_HORDE = "Horda"
 L.SETTINGS_FLAT = "Versión plana (sin fondos ni relieve en las misiones)"
 L.SETTINGS_NO_ORNAMENTS = "Quitar adornos (las élite llevan un marco rojo en lugar del ala de dragón)"
 L.ON = "sí"

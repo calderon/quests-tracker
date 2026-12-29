@@ -61,6 +61,22 @@ describe("themes", function()
 		assert.are.equal("Quests Tracker", ns.Themes.Name("queststracker"))
 	end)
 
+	it("have the Horde: its art, its colors and its axe, no flat art", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeWorld.lua", ns)
+		ns.db.theme = "horde"
+		local look = ns.T()
+		assert.are.equal("Horde", look.name)
+		assert.are.equal("horde/card_red", look.card.styles.impossible.texture)
+		assert.are.same({ 0.855, 0.804, 0.729 }, look.card.styles.trivial.done)
+		assert.is_true(look.card.styles.difficult.light) -- kept from the plain look
+		assert.are.equal(5, look.card.frameOutset)
+		assert.are.equal(8, look.banner.box.frame.outset)
+		assert.are.equal("horde/elite_wing", look.elite.wing)
+		ns.db.flat = true
+		assert.are.equal(ns.Themes.FLAT.card.styles, ns.T().card.styles) -- the plain look
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)
