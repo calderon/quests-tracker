@@ -244,6 +244,19 @@ local function paint(frame)
 	frame.action.label:SetTextColor(unpack(action.text))
 end
 
+-- The banner's title: as on the quest's card, after its difficulty's bars
+-- in the themes that bring them (#97), drawn in the title's color
+function Banner.TitleText(quest, theme)
+	local title = ns.Cards.Title(quest)
+	local meter = ns.Cards.MeterFile(theme, quest.difficulty, false)
+	if not meter then
+		return title
+	end
+	local color = theme.banner.title
+	return ("|T%s%s:16:16:0:0:64:64:0:64:0:64:%d:%d:%d|t %s"):format(ns.Cards.MEDIA, meter,
+		math.floor(color[1] * 255 + 0.5), math.floor(color[2] * 255 + 0.5), math.floor(color[3] * 255 + 0.5), title)
+end
+
 -- Puts the banner for the quest in the list's body; returns it and its height
 function Banner.Place(body, quest, width)
 	if not Banner.frame then
@@ -253,7 +266,7 @@ function Banner.Place(body, quest, width)
 	paint(frame)
 	frame:SetWidth(width)
 	frame.title:SetWidth(width - 60)
-	frame.title:SetText(ns.Cards.Title(quest))
+	frame.title:SetText(Banner.TitleText(quest, ns.T()))
 	frame.action.label:SetText(quest.tracked and L.BANNER_UNTRACK or L.BANNER_TRACK)
 	local y = 16 + frame.heading:GetStringHeight() + 10 + frame.title:GetStringHeight() + 10
 	frame.more.label:SetText(unfolded and L.BANNER_LESS or L.BANNER_MORE)

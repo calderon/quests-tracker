@@ -17,6 +17,7 @@ local Cards = {}
 ns.Cards = Cards
 
 local MEDIA = "Interface\\AddOns\\QuestsTracker\\Media\\"
+Cards.MEDIA = MEDIA -- for the inline images of other texts (the banner's bars, #97)
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 
 Cards.GAP = 8 -- between cards
@@ -24,6 +25,24 @@ local PAD = 14 -- inside a card, left and right
 local BUTTON = 26
 
 -- Colors come from the theme in use (ns.T().card, UI/Themes.lua)
+
+-- A quest's difficulty as bars (#97), in the themes that bring them
+-- (meter = the images' path without the number: "colourblind/meter_"): 0
+-- to 4 bars from trivial to impossible, the check when ready to turn in.
+-- The image's path, or nil.
+Cards.BARS = { trivial = 0, standard = 1, difficult = 2, verydifficult = 3, impossible = 4 }
+Cards.METER_SIZE = 18
+
+function Cards.MeterFile(theme, difficulty, ready)
+	local meter = theme.meter
+	if type(meter) ~= "string" then
+		return nil
+	end
+	if ready then
+		return meter .. "ready"
+	end
+	return meter .. (Cards.BARS[difficulty] or Cards.BARS.standard)
+end
 
 -- The card's style (background, title, text) for a difficulty, or for the
 -- block of the quests ready to turn in
@@ -340,12 +359,24 @@ local function fill(card, quest, width, ready)
 
 	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
+	-- the difficulty's bars (#97): beside the speaker, in its color
+	local meterFile = Cards.MeterFile(theme, quest.difficulty, ready)
+	if meterFile then
+		card.meter = card.meter or card:CreateTexture(nil, "ARTWORK")
+		card.meter:SetTexture(MEDIA .. meterFile)
+		card.meter:SetSize(Cards.METER_SIZE, Cards.METER_SIZE)
+		card.meter:SetVertexColor(unpack(style.speaker or style.title))
+		card.meter:Show()
+	elseif card.meter then
+		card.meter:Hide()
+	end
 	local itemSize = ns.Items and ns.Items.SIZE or 0
 	-- The left column (#52): the route pin, and the item buttons under it
 	local hasPin = ns.Route and ns.Route.Attach(card, quest)
 	local column = math.max(itemSize, ns.Route and ns.Route.SIZE or 0)
 	local titleLeft = hasPin and PAD + column + 8 or PAD
 	local room = (speaker and ns.Speaker.SIZE + 4 or 0) + (compact and BUTTON + 6 or 0)
+		+ (meterFile and Cards.METER_SIZE + 4 or 0)
 	card.title:ClearAllPoints()
 	card.title:SetPoint("TOPLEFT", titleLeft, -10)
 	card.title:SetWidth(width - titleLeft - PAD - room)
@@ -385,6 +416,10 @@ local function fill(card, quest, width, ready)
 			card.speaker:ClearAllPoints()
 			card.speaker:SetPoint("RIGHT", card.eye, "LEFT", -6, 0)
 		end
+		if meterFile then
+			card.meter:ClearAllPoints()
+			card.meter:SetPoint("RIGHT", speaker and card.speaker or card.eye, "LEFT", -4, 0)
+		end
 		card:SetHeight(height)
 		return height
 	end
@@ -393,6 +428,14 @@ local function fill(card, quest, width, ready)
 	if speaker then
 		card.speaker:ClearAllPoints()
 		card.speaker:SetPoint("TOPRIGHT", -10, -8)
+	end
+	if meterFile then
+		card.meter:ClearAllPoints()
+		if speaker then
+			card.meter:SetPoint("RIGHT", card.speaker, "LEFT", -4, 0)
+		else
+			card.meter:SetPoint("TOPRIGHT", -10, -8)
+		end
 	end
 	-- The pin and the items on the left (the items under the pin, or under
 	-- the title without one); the title and the objectives beside them
