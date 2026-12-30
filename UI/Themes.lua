@@ -346,8 +346,30 @@ function Themes.OnChange(owner, fn)
 	listeners[owner] = fn
 end
 
+-- The tracker's font (#130): a theme's own (font: a file under Media/), else
+-- the game's. Every text set with Themes.SetFont takes it again on a switch.
+local fonts = setmetatable({}, { __mode = "k" }) -- font string -> { size, flags }
+
+function Themes.FontFile(look)
+	if type(look.font) == "string" then
+		return MEDIA .. look.font
+	end
+	return (GameFontNormal:GetFont())
+end
+
+function Themes.SetFont(fontString, size, flags)
+	fonts[fontString] = { size, flags or "" }
+	fontString:SetFont(Themes.FontFile(ns.T()), size, flags or "")
+end
+
 -- Everything drawn again with the look in use
 function Themes.Redraw()
+	if next(fonts) then -- the texts in the new look's font
+		local file = Themes.FontFile(ns.T())
+		for fontString, spec in pairs(fonts) do
+			fontString:SetFont(file, spec[1], spec[2])
+		end
+	end
 	for _, owner in ipairs(order) do
 		local ok, err = pcall(listeners[owner])
 		if not ok then

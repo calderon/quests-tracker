@@ -132,6 +132,19 @@ describe("themes", function()
 		assert.are.same({ 0.086, 0.310, 0.592 }, plain.bg) -- still blue with no backgrounds
 	end)
 
+	it("give the texts a theme's own font, again on a switch, else the game's (#130)", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeColourBlind.lua", ns)
+		StubGlobals({ GameFontNormal = { GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end } })
+		local set = {}
+		local text = { SetFont = function(_, file, size) set[#set + 1] = file .. ":" .. size end }
+		ns.Themes.SetFont(text, 14)
+		assert.are.equal("Fonts\\FRIZQT__.TTF:14", set[1])
+		ns.Themes.Set("colourblind")
+		assert.are.equal("Interface\\AddOns\\QuestsTracker\\Media\\fonts\\AtkinsonHyperlegible-Bold.ttf:14", set[2])
+		assert.are.equal("Fonts\\FRIZQT__.TTF", ns.Themes.FontFile(ns.Themes.FLAT))
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)

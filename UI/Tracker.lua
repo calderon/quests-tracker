@@ -170,16 +170,15 @@ Tracker.CollapseButton = collapseButton -- also for the views' section headers
 
 -- The logo: our "Q" icon, then "uests" in cream and "Tracker" in gold
 local function logo(parent)
-	local font = GameFontNormal:GetFont()
 	local q = parent:CreateTexture(nil, "ARTWORK")
 	q:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\icon")
 	q:SetSize(28, 28)
 	local uests = parent:CreateFontString(nil, "ARTWORK")
-	uests:SetFont(font, 20, "")
+	ns.Themes.SetFont(uests, 20)
 	uests:SetText("uests")
 	uests:SetPoint("BOTTOMLEFT", q, "BOTTOMRIGHT", -3, 3)
 	local tracker = parent:CreateFontString(nil, "ARTWORK")
-	tracker:SetFont(font, 20, "")
+	ns.Themes.SetFont(tracker, 20)
 	tracker:SetText("Tracker")
 	tracker:SetPoint("BOTTOMLEFT", uests, "BOTTOMRIGHT", 6, 0)
 	Tracker.logo = { first = uests, second = tracker }
