@@ -123,6 +123,54 @@ function Cards.EyeGlyph(theme, tracked)
 	return "eye"
 end
 
+-- The eye as a button with text (#134, the high contrast theme: eye.label =
+-- { on, off } its boxes, and their texts' colors): "Tracking" filled, with the
+-- open eye, or "Track" with the crossed-out one; with the details hidden, a
+-- square with no text, as in the other themes
+Cards.EYE_PAD = 10
+
+function Cards.EyeText(tracked)
+	return tracked and L.CARD_EYE_TRACKING or L.CARD_EYE_TRACK
+end
+
+function Cards.PaintEyeLabel(button, eye, tracked, compact)
+	local label = eye.label
+	local wide = label ~= nil and not compact
+	if button.box then
+		button.box:SetShown(wide)
+	end
+	if button.text then
+		button.text:SetShown(wide)
+	end
+	if not wide then
+		button:SetSize(BUTTON, BUTTON)
+		button.glyph:ClearAllPoints()
+		button.glyph:SetPoint("CENTER")
+		button.glyph:SetSize(BUTTON * 0.62, BUTTON * 0.62)
+		button.fill:Show()
+		return
+	end
+	button.fill:Hide()
+	button.ring:Hide()
+	button.box = button.box or ns.Slice.Add(button, "BACKGROUND")
+	button.box:Set(MEDIA .. (tracked and label.on or label.off), { 16, 64 }, 8, true)
+	button.box:SetShown(true)
+	if not button.text then
+		button.text = button:CreateFontString(nil, "ARTWORK")
+		ns.Themes.SetFont(button.text, 13)
+	end
+	button.text:SetText(Cards.EyeText(tracked))
+	button.text:SetTextColor(unpack(tracked and label.textOn or label.text))
+	button.text:Show()
+	local glyph = 16
+	button.glyph:ClearAllPoints()
+	button.glyph:SetPoint("LEFT", Cards.EYE_PAD, 0)
+	button.glyph:SetSize(glyph, glyph)
+	button.text:ClearAllPoints()
+	button.text:SetPoint("LEFT", button.glyph, "RIGHT", 6, 0)
+	button:SetSize(Cards.EYE_PAD + glyph + 6 + button.text:GetStringWidth() + Cards.EYE_PAD + 2, BUTTON)
+end
+
 -- Actions ------------------------------------------------------------------------
 
 local function log()
@@ -500,7 +548,9 @@ local function fill(card, quest, width, ready)
 	local hasPin = ns.Route and ns.Route.Attach(card, quest)
 	local column = math.max(itemSize, ns.Route and ns.Route.SIZE or 0)
 	local titleLeft = band and band.width + 12 or hasPin and PAD + column + 8 or PAD
-	local room = (speaker and ns.Speaker.SIZE + 4 or 0) + (compact and BUTTON + 6 or 0)
+	local besideEye = speaker and theme.speaker.box and not compact -- at the bottom, beside the eye (#134)
+	local room = (speaker and not besideEye and (theme.speaker.box and ns.Speaker.BOX or ns.Speaker.SIZE) + 4 or 0)
+		+ (compact and BUTTON + 6 or 0)
 		+ (meterFile and not band and Cards.METER_SIZE + 4 or 0) + (compact and band and hasPin and ns.Route.SIZE + 6 or 0)
 	-- in the band: the level, then the bars, the pin and the items, one under the other
 	local bandY = band and 9 + card.level:GetStringHeight() + 4 or 0
@@ -530,6 +580,7 @@ local function fill(card, quest, width, ready)
 	end
 	card.eye.glyph:SetTexture(MEDIA .. Cards.EyeGlyph(theme, tracked))
 	card.eye.glyph:SetVertexColor(unpack(tracked and eye.on or eye.glyph))
+	Cards.PaintEyeLabel(card.eye, eye, tracked, compact)
 	card.eye:ClearAllPoints()
 
 	if compact then
@@ -561,7 +612,10 @@ local function fill(card, quest, width, ready)
 	end
 
 	card.eye:SetPoint("BOTTOMRIGHT", -10, 8)
-	if speaker then
+	if speaker and theme.speaker.box then -- in its square, beside the eye (#134)
+		card.speaker:ClearAllPoints()
+		card.speaker:SetPoint("RIGHT", card.eye, "LEFT", -6, 0)
+	elseif speaker then
 		card.speaker:ClearAllPoints()
 		card.speaker:SetPoint("TOPRIGHT", -10, -8)
 	end

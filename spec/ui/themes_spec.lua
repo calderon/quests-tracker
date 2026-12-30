@@ -159,6 +159,11 @@ describe("themes", function()
 		assert.are.equal(24, look.card.frameRooms.trackedDungeon)
 		assert.are.equal("fonts\\AtkinsonHyperlegible-Bold.ttf", look.font)
 		assert.is_nil(look.dungeon.mark.icon) -- the "!"
+		-- its buttons on the card (#134): the eye with text, the speaker in a square
+		assert.are.equal("highcontrast/button_square_active", look.eye.label.on)
+		assert.are.equal("highcontrast/button_square_red", look.speaker.box.normal)
+		assert.is_nil(ns.Themes.FLAT.eye.label)
+		assert.is_nil(ns.Themes.FLAT.speaker.box)
 	end)
 
 	it("replace a color whole, not number by number", function()
