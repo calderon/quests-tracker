@@ -250,21 +250,30 @@ function Views.LogTitle(count, max)
 	return L.VIEW_LOG .. " " .. text
 end
 
+-- Each tab in a box, the chosen one in its own (#135: the high contrast
+-- theme's tabs.idleBox), with no bars between them; else only the chosen
+-- one on its box, the bars between them
+Views.TAB_PAD, Views.BOX_PAD = 20, 28
+
 local function paintTabs()
+	local colors = ns.T().tabs
+	local boxed = colors.idleBox ~= nil
 	for key, tab in pairs(tabs) do
 		local selected = key == chosen().key
-		tab.back:SetShown(selected)
-		local colors = ns.T().tabs
+		tab.back:SetShown(selected or boxed)
 		tab.label:SetTextColor(unpack(selected and colors.selected or colors.normal))
-		ns.Themes.Dress(tab.back, colors.box, { tooltip = 10, inset = 2 })
+		ns.Themes.Dress(tab.back, selected and colors.box or colors.idleBox or colors.box, { tooltip = 10, inset = 2 })
 	end
 	for _, bar in ipairs(bars) do
-		bar:SetTextColor(unpack(ns.T().tabs.bar))
+		bar:SetTextColor(unpack(colors.bar))
+		bar:SetShown(not boxed) -- with boxes, only the gap where it stood between them
 	end
 	local log = tabs.log
 	if log then
 		log.label:SetText(Views.LogTitle(#ns.Quests.All(), Views.MaxQuests()))
-		log:SetWidth(log.label:GetStringWidth() + 20)
+	end
+	for _, tab in pairs(tabs) do
+		tab:SetWidth(tab.label:GetStringWidth() + (boxed and Views.BOX_PAD or Views.TAB_PAD))
 	end
 end
 

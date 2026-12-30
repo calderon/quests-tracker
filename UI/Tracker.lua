@@ -586,6 +586,20 @@ function Tracker.Paint()
 	Tracker.logo.second:SetTextColor(unpack(theme.logo.second))
 	Tracker.gear:GetNormalTexture():SetVertexColor(unpack(theme.icon))
 	Tracker.details.glyph:SetVertexColor(unpack(theme.icon))
+	-- the details and settings buttons in squares (#135: headerButtons, the image of its box)
+	local box = theme.headerButtons
+	for _, button in ipairs({ Tracker.gear, Tracker.details }) do
+		button.box = button.box or button:CreateTexture(nil, "BACKGROUND")
+		button.box:SetAllPoints()
+		button.box:SetShown(box ~= nil)
+		if box then
+			button.box:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\" .. box)
+		end
+		local icon = button == Tracker.gear and button:GetNormalTexture() or button.glyph
+		icon:ClearAllPoints()
+		icon:SetPoint("TOPLEFT", box and 4 or 0, box and -4 or 0)
+		icon:SetPoint("BOTTOMRIGHT", box and -4 or 0, box and 4 or 0)
+	end
 end
 
 ns.Themes.OnChange("Tracker", Tracker.Paint)
