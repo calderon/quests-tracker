@@ -165,6 +165,13 @@ local function lineAt(card, i)
 	return line
 end
 
+-- How far a theme's frames stick out of the cards, as the space between
+-- cards counts it: what shows of them (frameRoom, #100: the colour-blind
+-- frames' images have an empty margin outside), else frameOutset
+function Cards.FrameRoom(theme)
+	return theme.card.frameRoom or theme.card.frameOutset or 0
+end
+
 -- How far inside the card its background starts: 3 px for the plain look's
 -- thin border to show; none with a frame in nine pieces, which sits outside
 -- the card (frameOutset): the background reaches it (#124)
@@ -501,8 +508,9 @@ function Cards.ShowRows(rows)
 	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
 	local left = inset + (ns.Tracker.ORNAMENT or 0) -- room for the elite wing on each side
-	-- a theme's frames that stick out of the cards (#94) take their room from the gaps
-	local outset = ns.T().card.frameOutset or 0
+	-- a theme's frames that stick out of the cards (#94) take their room from the gaps:
+	-- what shows of them (frameRoom, #100: an image with an empty margin), else all
+	local outset = Cards.FrameRoom(ns.T())
 	local gap = Cards.GAP + outset * 2
 	local y = inset + outset
 	local cards, sections, banner, missing, noted, headed = 0, 0, false, 0, false, false

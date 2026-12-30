@@ -67,7 +67,8 @@ Themes.FLAT = {
 		},
 		edge = { 0.55, 0.5, 0.45 }, -- the frame of the rest
 		-- a theme with framed cards gives frameFiles, frameCorner, frameSize and
-		-- frameOutset (how far the frame sticks out of the card, #92); tileSize:
+		-- frameOutset (how far the frame sticks out of the card, #92; frameRoom:
+		-- how much of it shows, for the space between cards, #100); tileSize:
 		-- how big a tiled background repeats (256 by default, #108)
 	},
 	-- a theme's elite ornament: elite = { wing, curl [, geometry] }; geometry

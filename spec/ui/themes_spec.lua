@@ -107,6 +107,31 @@ describe("themes", function()
 		assert.are.same({ 0.706, 0.937, 0.353 }, ns.T().section.text)
 	end)
 
+	it("have the colour-blind theme: cards in nine pieces, normal quests blue, its frames outside (#100)", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeColourBlind.lua", ns)
+		ns.db.theme = "colourblind"
+		local look = ns.T()
+		assert.are.equal("Colour-blind", look.name)
+		assert.are.same({ file = "colourblind/card_green", corner = { 16, 64 }, size = 16 }, look.card.styles.standard.slice)
+		assert.are.same({ 0.086, 0.310, 0.592 }, look.card.styles.standard.bg) -- blue, not green
+		assert.are.same({ 1, 1, 1 }, look.card.styles.standard.title)
+		assert.is_true(look.card.styles.ready.light)
+		assert.is_false(look.card.styles.standard.light)
+		assert.are.same({ 32, 128, 32, 16 }, { look.card.frameCorner[1], look.card.frameCorner[2], look.card.frameSize,
+			look.card.frameOutset })
+		assert.are.equal("colourblind/meter_ready", look.dungeon.check.icon)
+		assert.are.equal("colourblind/elite_wing", look.elite.wing)
+		-- dark on the yellow tab and the white eye, white on the dark collapse button
+		assert.are.same({ 0.043, 0.059, 0.078 }, look.tabs.selected)
+		assert.are.same({ 0.043, 0.059, 0.078 }, look.eye.on)
+		assert.are.same({ 1, 1, 1 }, look.collapse.glyph)
+		ns.db.noBackgrounds = true
+		local plain = ns.T().card.styles.standard
+		assert.is_nil(plain.slice)
+		assert.are.same({ 0.086, 0.310, 0.592 }, plain.bg) -- still blue with no backgrounds
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)

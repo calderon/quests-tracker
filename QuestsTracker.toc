@@ -28,6 +28,7 @@ UI/Slice.lua
 UI/Themes.lua
 UI/ThemeQuestsTracker.lua
 UI/ThemeWorld.lua
+UI/ThemeColourBlind.lua
 UI/Tracker.lua
 UI/Cards.lua
 UI/Speaker.lua
