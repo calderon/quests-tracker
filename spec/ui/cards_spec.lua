@@ -103,3 +103,13 @@ describe("elite ornament shapes", function()
 		assert.are.same(Cards.WING.clawRows, axe.clawRows)
 	end)
 end)
+
+describe("card background", function()
+	before_each(ResetWoW)
+
+	it("starts inside the plain look's thin border, and reaches a theme's frame (#124)", function()
+		local ns = load()
+		assert.are.equal(3, ns.Cards.BackgroundInset(ns.Themes.FLAT))
+		assert.are.equal(0, ns.Cards.BackgroundInset({ card = { frameFiles = { normal = "x/frame_normal" } } }))
+	end)
+end)

@@ -165,6 +165,13 @@ local function lineAt(card, i)
 	return line
 end
 
+-- How far inside the card its background starts: 3 px for the plain look's
+-- thin border to show; none with a frame in nine pieces, which sits outside
+-- the card (frameOutset): the background reaches it (#124)
+function Cards.BackgroundInset(theme)
+	return theme.card.frameFiles and 0 or 3
+end
+
 -- The card's background and frame in the theme: a flat color or a parchment
 -- (tiled), and the rounded tinted border or a frame in nine pieces
 function Cards.PaintCard(card, quest, style, theme)
@@ -182,13 +189,14 @@ function Cards.PaintCard(card, quest, style, theme)
 		end
 		local background = style.texture and MEDIA .. style.texture or WHITE
 		local tileSize = theme.card.tileSize or 256 -- how big the background repeats (#108)
-		if card.background ~= background or card.tileSize ~= tileSize then
-			card.background, card.tileSize = background, tileSize
+		local inset = Cards.BackgroundInset(theme)
+		if card.background ~= background or card.tileSize ~= tileSize or card.inset ~= inset then
+			card.background, card.tileSize, card.inset = background, tileSize, inset
 			card:SetBackdrop({
 				bgFile = background,
 				tile = style.texture ~= nil,
 				tileSize = tileSize,
-				insets = { left = 3, right = 3, top = 3, bottom = 3 },
+				insets = { left = inset, right = inset, top = inset, bottom = inset },
 			})
 		end
 		if style.texture then
