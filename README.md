@@ -69,7 +69,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 
 #### Options
 
-Hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, *Horde*, *Alliance*, *Dwarves*, *Undead* or *Colour-blind*: colours told apart without red and green, normal quests blue, and each quest's difficulty also as bars, from none to four, with a check when ready to turn in) and its two options: *No backgrounds* (flat colors instead of parchment) and *No ornaments*.
+Hide or show the game's tracker, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, *Horde*, *Alliance*, *Dwarves*, *Undead* or *Colour-blind*: colours told apart without red and green, normal quests blue, and each quest's difficulty also as bars, from none to four, with a check when ready to turn in; a check before each objective done, the eye crossed out on the quests you don't track, and a slash over an item you can't use right now) and its two options: *No backgrounds* (flat colors instead of parchment) and *No ornaments*.
 
 ---
 
@@ -197,7 +197,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 
 #### Opciones
 
-Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (*Quests Tracker*, con relieve, *Horda*, *Alianza*, *Enanos*, *No muertos* o *Daltónicos*: colores que se distinguen sin el rojo y el verde, las misiones normales en azul, y la dificultad de cada misión también con barras, de ninguna a cuatro, con un check cuando está lista para entregar) y sus dos opciones: *Quitar fondos* (colores lisos en lugar del pergamino) y *Quitar adornos*.
+Ocultar o mostrar el seguimiento del juego, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (*Quests Tracker*, con relieve, *Horda*, *Alianza*, *Enanos*, *No muertos* o *Daltónicos*: colores que se distinguen sin el rojo y el verde, las misiones normales en azul, y la dificultad de cada misión también con barras, de ninguna a cuatro, con un check cuando está lista para entregar; un check delante de cada objetivo hecho, el ojo tachado en las misiones que no sigues y una raya sobre el objeto que no puedes usar en ese momento) y sus dos opciones: *Quitar fondos* (colores lisos en lugar del pergamino) y *Quitar adornos*.
 
 ---
 

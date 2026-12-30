@@ -89,3 +89,18 @@ describe("item buttons", function()
 		assert.are.same({ "new", "collapse" }, ran)
 	end)
 end)
+
+describe("an item button in a relief frame", function()
+	before_each(ResetWoW)
+
+	it("greys its frame when not usable now, or takes the theme's own frame with a slash (#99)", function()
+		local ns = load()
+		local plain = { frame = "q/item_frame" }
+		assert.are.same({ frame = "q/item_frame", desaturate = false }, ns.Items.FrameLook(plain, true))
+		assert.are.same({ frame = "q/item_frame", desaturate = true }, ns.Items.FrameLook(plain, false))
+		local own = { frame = "c/item_frame", frameOff = "c/item_frame_off", slash = "c/item_slash" }
+		assert.are.same({ frame = "c/item_frame", desaturate = false }, ns.Items.FrameLook(own, true))
+		assert.are.same({ frame = "c/item_frame_off", desaturate = false, slash = "c/item_slash" },
+			ns.Items.FrameLook(own, false))
+	end)
+end)

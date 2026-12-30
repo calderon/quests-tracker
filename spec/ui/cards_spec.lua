@@ -181,3 +181,16 @@ describe("a ready quest's title", function()
 		assert.are.equal("A: 0/1", ns.Cards.LineText({ text = "A: 0/1", done = false }, checked, style))
 	end)
 end)
+
+describe("the eye", function()
+	before_each(ResetWoW)
+
+	it("is open while tracked and crossed out while not, in themes that bring them (#99)", function()
+		local ns = load()
+		assert.are.equal("eye", ns.Cards.EyeGlyph(ns.Themes.FLAT, true))
+		assert.are.equal("eye", ns.Cards.EyeGlyph(ns.Themes.FLAT, false))
+		local theme = { eye = { glyphs = { on = "c/icon_eye", off = "c/icon_eye_off" } } }
+		assert.are.equal("c/icon_eye", ns.Cards.EyeGlyph(theme, true))
+		assert.are.equal("c/icon_eye_off", ns.Cards.EyeGlyph(theme, false))
+	end)
+end)

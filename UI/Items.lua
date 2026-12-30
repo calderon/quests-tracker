@@ -159,6 +159,19 @@ local function rangeOf(button)
 	return inRange and 1 or 0
 end
 
+-- How a button in a relief frame looks (pure): { frame, desaturate, slash }.
+-- Usable: its frame. Not now: the theme's frame for that (frameOff) with a
+-- slash over it (#99), else its frame greyed.
+function Items.FrameLook(colors, usable)
+	if usable then
+		return { frame = colors.frame, desaturate = false }
+	end
+	if colors.frameOff then
+		return { frame = colors.frameOff, desaturate = false, slash = colors.slash }
+	end
+	return { frame = colors.frame, desaturate = true }
+end
+
 local function paint(button)
 	local start, duration, enabled = cooldownOf(button)
 	if button.cooldown and start and duration then
@@ -169,12 +182,18 @@ local function paint(button)
 	button.icon:SetAlpha(usable and 1 or 0.6)
 	local colors = ns.T().item
 	button.back:SetColorTexture(unpack(colors.back))
-	if colors.frame then -- a frame in relief: dimmed with the icon when disabled
+	if colors.frame then -- a frame in relief: dimmed with the icon when disabled, or its own (#99)
+		local look = Items.FrameLook(colors, usable)
 		button.border:SetShown(false)
-		button.frame:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\" .. colors.frame)
-		button.frame:SetDesaturated(not usable)
+		button.frame:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\" .. look.frame)
+		button.frame:SetDesaturated(look.desaturate)
 		button.frame:Show()
+		button.slash:SetShown(look.slash ~= nil)
+		if look.slash then
+			button.slash:SetTexture("Interface\\AddOns\\QuestsTracker\\Media\\" .. look.slash)
+		end
 	else
+		button.slash:Hide()
 		button.frame:Hide()
 		button.border:SetShown(true)
 		button.border:SetColor(unpack(usable and colors.usable or colors.disabled))
@@ -198,6 +217,9 @@ local function newButton(card)
 	button.count:SetPoint("BOTTOMRIGHT", -2, 2)
 	button.frame = button:CreateTexture(nil, "OVERLAY")
 	button.frame:SetAllPoints()
+	button.slash = button:CreateTexture(nil, "OVERLAY", nil, 1) -- over the frame: not usable now (#99)
+	button.slash:SetAllPoints()
+	button.slash:Hide()
 	button.border = ns.Border.Add(button)
 	button.border:SetThickness(2)
 	button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
