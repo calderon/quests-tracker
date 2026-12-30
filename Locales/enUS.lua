@@ -32,6 +32,7 @@ local EN = {
 	THEME_ALLIANCE = "Alliance",
 	THEME_DWARVES = "Dwarves",
 	THEME_UNDEAD = "Undead",
+	THEME_COLOURBLIND = "Colour-blind",
 	SETTINGS_NO_BACKGROUNDS = "No backgrounds",
 	SETTINGS_NO_ORNAMENTS = "No ornaments",
 	ON = "on",
