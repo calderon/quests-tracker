@@ -1,7 +1,8 @@
 -- Quests Tracker: the themes of the world's peoples (#93–#96): Horde, Alliance, Dwarves, Undead.
 --
 -- Daniel's art (made with Claude design, Media/<id>/) with the same pieces
--- as the Quests Tracker theme, and its colors (his temas.lua): per
+-- as the Quests Tracker theme, and its colors (his temas.lua; new cards and
+-- colors of 2026-12-30, #120): per
 -- difficulty, the title's, the objectives', the done objectives' and the
 -- speaker's; and the interface's. Each has its own ornament for elite
 -- quests (the Horde's axe).
@@ -80,12 +81,12 @@ end
 
 -- The Horde (#94): red and iron, the axe
 ns.Themes.Register("horde", people("horde", L.THEME_HORDE, {
-	trivial = { title = { 0.910, 0.886, 0.867 }, objective = { 0.973, 0.925, 0.867 }, done = { 0.855, 0.804, 0.729 }, speaker = { 0.929, 0.875, 0.792 } },
-	standard = { title = { 0.796, 0.933, 0.612 }, objective = { 0.973, 0.925, 0.867 }, done = { 0.855, 0.804, 0.729 }, speaker = { 0.929, 0.875, 0.792 } },
-	difficult = { title = { 0.149, 0.043, 0.027 }, objective = { 0.149, 0.043, 0.027 }, done = { 0.275, 0.141, 0.055 }, speaker = { 0.149, 0.043, 0.027 } },
-	verydifficult = { title = { 1.000, 0.824, 0.651 }, objective = { 0.973, 0.925, 0.867 }, done = { 0.925, 0.827, 0.722 }, speaker = { 0.929, 0.875, 0.792 } },
-	impossible = { title = { 1.000, 0.737, 0.690 }, objective = { 0.973, 0.925, 0.867 }, done = { 0.855, 0.804, 0.729 }, speaker = { 0.929, 0.875, 0.792 } },
-	ready = { title = { 0.055, 0.145, 0.188 }, objective = { 0.055, 0.145, 0.188 }, done = { 0.110, 0.235, 0.290 }, speaker = { 0.055, 0.145, 0.188 } },
+	trivial = { title = { 0.839, 0.808, 0.784 }, objective = { 0.941, 0.894, 0.839 }, done = { 0.769, 0.722, 0.659 }, speaker = { 0.929, 0.875, 0.792 } },
+	standard = { title = { 0.863, 0.961, 0.627 }, objective = { 0.973, 0.925, 0.867 }, done = { 0.886, 0.863, 0.737 }, speaker = { 0.929, 0.875, 0.792 } },
+	difficult = { title = { 0.149, 0.043, 0.027 }, objective = { 0.149, 0.043, 0.027 }, done = { 0.208, 0.082, 0.039 }, speaker = { 0.149, 0.043, 0.027 } },
+	verydifficult = { title = { 1.000, 0.863, 0.706 }, objective = { 1.000, 0.949, 0.886 }, done = { 0.965, 0.863, 0.761 }, speaker = { 0.929, 0.875, 0.792 } },
+	impossible = { title = { 1.000, 0.737, 0.690 }, objective = { 0.973, 0.925, 0.867 }, done = { 0.902, 0.769, 0.729 }, speaker = { 0.929, 0.875, 0.792 } },
+	ready = { title = { 0.173, 0.059, 0.031 }, objective = { 0.173, 0.059, 0.031 }, done = { 0.329, 0.188, 0.110 }, speaker = { 0.173, 0.059, 0.031 } },
 }, {
 	heading = { 1.000, 0.635, 0.478 }, active = { 1.000, 0.635, 0.478 }, text = { 0.973, 0.925, 0.867 },
 	idle = { 0.737, 0.678, 0.627 }, button = { 1.000, 0.925, 0.812 },
@@ -97,12 +98,12 @@ ns.Themes.Register("horde", people("horde", L.THEME_HORDE, {
 
 -- The Alliance (#93): blue and gold
 ns.Themes.Register("alliance", people("alliance", L.THEME_ALLIANCE, {
-	trivial = { title = { 0.902, 0.922, 0.949 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.827, 0.859, 0.902 }, speaker = { 0.902, 0.925, 0.965 } },
-	standard = { title = { 0.725, 0.953, 0.706 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.827, 0.859, 0.902 }, speaker = { 0.902, 0.925, 0.965 } },
-	difficult = { title = { 0.063, 0.125, 0.247 }, objective = { 0.063, 0.125, 0.247 }, done = { 0.200, 0.188, 0.165 }, speaker = { 0.063, 0.125, 0.247 } },
-	verydifficult = { title = { 1.000, 0.835, 0.659 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.925, 0.827, 0.722 }, speaker = { 0.902, 0.925, 0.965 } },
-	impossible = { title = { 1.000, 0.753, 0.741 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.827, 0.859, 0.902 }, speaker = { 0.902, 0.925, 0.965 } },
-	ready = { title = { 0.051, 0.141, 0.314 }, objective = { 0.051, 0.141, 0.314 }, done = { 0.141, 0.251, 0.431 }, speaker = { 0.051, 0.141, 0.314 } },
+	trivial = { title = { 0.902, 0.922, 0.949 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.847, 0.875, 0.914 }, speaker = { 0.902, 0.925, 0.965 } },
+	standard = { title = { 0.043, 0.129, 0.267 }, objective = { 0.043, 0.129, 0.267 }, done = { 0.086, 0.188, 0.353 }, speaker = { 0.043, 0.129, 0.267 } },
+	difficult = { title = { 0.839, 0.902, 1.000 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.788, 0.851, 0.957 }, speaker = { 0.902, 0.925, 0.965 } },
+	verydifficult = { title = { 0.063, 0.125, 0.247 }, objective = { 0.063, 0.125, 0.247 }, done = { 0.165, 0.165, 0.188 }, speaker = { 0.063, 0.125, 0.247 } },
+	impossible = { title = { 1.000, 0.737, 0.796 }, objective = { 0.969, 0.976, 0.992 }, done = { 0.902, 0.776, 0.816 }, speaker = { 0.902, 0.925, 0.965 } },
+	ready = { title = { 0.051, 0.141, 0.314 }, objective = { 0.051, 0.141, 0.314 }, done = { 0.173, 0.271, 0.435 }, speaker = { 0.051, 0.141, 0.314 } },
 }, {
 	heading = { 1.000, 0.843, 0.369 }, active = { 1.000, 0.843, 0.369 }, text = { 0.969, 0.976, 0.992 },
 	idle = { 0.663, 0.725, 0.831 }, button = { 1.000, 0.941, 0.722 },
@@ -114,12 +115,12 @@ ns.Themes.Register("alliance", people("alliance", L.THEME_ALLIANCE, {
 
 -- The Dwarves (#95): stone and bronze
 ns.Themes.Register("dwarves", people("dwarves", L.THEME_DWARVES, {
-	trivial = { title = { 0.910, 0.890, 0.863 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.847, 0.812, 0.761 }, speaker = { 0.918, 0.878, 0.824 } },
-	standard = { title = { 0.753, 0.922, 0.667 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.847, 0.812, 0.761 }, speaker = { 0.918, 0.878, 0.824 } },
-	difficult = { title = { 0.141, 0.082, 0.047 }, objective = { 0.141, 0.082, 0.047 }, done = { 0.239, 0.165, 0.078 }, speaker = { 0.141, 0.082, 0.047 } },
-	verydifficult = { title = { 1.000, 0.824, 0.643 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.925, 0.827, 0.722 }, speaker = { 0.918, 0.878, 0.824 } },
-	impossible = { title = { 1.000, 0.749, 0.659 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.847, 0.812, 0.761 }, speaker = { 0.918, 0.878, 0.824 } },
-	ready = { title = { 0.055, 0.165, 0.212 }, objective = { 0.055, 0.165, 0.212 }, done = { 0.110, 0.259, 0.314 }, speaker = { 0.055, 0.165, 0.212 } },
+	trivial = { title = { 0.812, 0.784, 0.753 }, objective = { 0.925, 0.894, 0.847 }, done = { 0.722, 0.686, 0.643 }, speaker = { 0.918, 0.878, 0.824 } },
+	standard = { title = { 0.875, 0.949, 0.659 }, objective = { 0.965, 0.937, 0.894 }, done = { 0.875, 0.871, 0.761 }, speaker = { 0.918, 0.878, 0.824 } },
+	difficult = { title = { 0.141, 0.082, 0.047 }, objective = { 0.141, 0.082, 0.047 }, done = { 0.227, 0.165, 0.110 }, speaker = { 0.141, 0.082, 0.047 } },
+	verydifficult = { title = { 0.141, 0.063, 0.039 }, objective = { 0.141, 0.063, 0.039 }, done = { 0.196, 0.090, 0.047 }, speaker = { 0.141, 0.063, 0.039 } },
+	impossible = { title = { 1.000, 0.839, 0.690 }, objective = { 1.000, 0.941, 0.878 }, done = { 0.973, 0.824, 0.729 }, speaker = { 0.918, 0.878, 0.824 } },
+	ready = { title = { 0.024, 0.141, 0.184 }, objective = { 0.024, 0.141, 0.184 }, done = { 0.047, 0.204, 0.259 }, speaker = { 0.024, 0.141, 0.184 } },
 }, {
 	heading = { 1.000, 0.722, 0.302 }, active = { 1.000, 0.722, 0.302 }, text = { 0.965, 0.937, 0.894 },
 	idle = { 0.702, 0.663, 0.616 }, button = { 1.000, 0.902, 0.722 },
@@ -131,12 +132,12 @@ ns.Themes.Register("dwarves", people("dwarves", L.THEME_DWARVES, {
 
 -- The Undead (#96): purple and bone
 ns.Themes.Register("undead", people("undead", L.THEME_UNDEAD, {
-	trivial = { title = { 0.863, 0.855, 0.886 }, objective = { 0.941, 0.925, 0.847 }, done = { 0.812, 0.796, 0.722 }, speaker = { 0.886, 0.863, 0.761 } },
-	standard = { title = { 0.804, 0.941, 0.627 }, objective = { 0.941, 0.925, 0.847 }, done = { 0.812, 0.796, 0.722 }, speaker = { 0.886, 0.863, 0.761 } },
-	difficult = { title = { 0.110, 0.078, 0.141 }, objective = { 0.110, 0.078, 0.141 }, done = { 0.169, 0.133, 0.035 }, speaker = { 0.110, 0.078, 0.141 } },
-	verydifficult = { title = { 0.965, 0.804, 0.651 }, objective = { 0.941, 0.925, 0.847 }, done = { 0.925, 0.827, 0.722 }, speaker = { 0.886, 0.863, 0.761 } },
-	impossible = { title = { 0.969, 0.702, 0.722 }, objective = { 0.941, 0.925, 0.847 }, done = { 0.812, 0.796, 0.722 }, speaker = { 0.886, 0.863, 0.761 } },
-	ready = { title = { 0.031, 0.161, 0.180 }, objective = { 0.031, 0.161, 0.180 }, done = { 0.047, 0.200, 0.220 }, speaker = { 0.031, 0.161, 0.180 } },
+	trivial = { title = { 0.788, 0.776, 0.824 }, objective = { 0.902, 0.886, 0.824 }, done = { 0.725, 0.714, 0.659 }, speaker = { 0.835, 0.816, 0.737 } },
+	standard = { title = { 0.075, 0.106, 0.016 }, objective = { 0.075, 0.106, 0.016 }, done = { 0.110, 0.153, 0.024 }, speaker = { 0.075, 0.106, 0.016 } },
+	difficult = { title = { 0.110, 0.078, 0.141 }, objective = { 0.110, 0.078, 0.141 }, done = { 0.220, 0.188, 0.125 }, speaker = { 0.110, 0.078, 0.141 } },
+	verydifficult = { title = { 0.890, 0.769, 1.000 }, objective = { 0.941, 0.925, 0.847 }, done = { 0.827, 0.765, 0.886 }, speaker = { 0.886, 0.863, 0.761 } },
+	impossible = { title = { 1.000, 0.702, 0.769 }, objective = { 0.969, 0.925, 0.863 }, done = { 0.886, 0.737, 0.753 }, speaker = { 0.886, 0.863, 0.761 } },
+	ready = { title = { 0.016, 0.188, 0.165 }, objective = { 0.016, 0.188, 0.165 }, done = { 0.024, 0.227, 0.200 }, speaker = { 0.016, 0.188, 0.165 } },
 }, {
 	heading = { 0.706, 0.937, 0.353 }, active = { 0.706, 0.937, 0.353 }, text = { 0.941, 0.925, 0.847 },
 	idle = { 0.635, 0.608, 0.690 }, button = { 0.925, 0.980, 0.769 },
