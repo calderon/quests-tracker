@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.6.0](https://github.com/calderon/quests-tracker/compare/v1.5.0...v1.6.0) (2026-12-30)
+
+
+### Features
+
+* **art:** add the colour-blind theme ([1f9d6d9](https://github.com/calderon/quests-tracker/commit/1f9d6d9ae92167bb3f6e777be2ec92a2ed02e219)), refs [#100](https://github.com/calderon/quests-tracker/issues/100)
+* **art:** add the high contrast theme ([6a4b286](https://github.com/calderon/quests-tracker/commit/6a4b2860ebcd66eab5c2b1e15348782a8ad08626)), refs [#101](https://github.com/calderon/quests-tracker/issues/101)
+* **art:** add the high contrast theme's header, tabs and banner ([12a969d](https://github.com/calderon/quests-tracker/commit/12a969d5f692daa459555b85a32db060056f0f50)), refs [#135](https://github.com/calderon/quests-tracker/issues/135)
+* **art:** new card backgrounds and colours for the peoples' themes ([6be29bb](https://github.com/calderon/quests-tracker/commit/6be29bba7cbd853b09c395b8bd54f1a4707f91ab)), refs [#120](https://github.com/calderon/quests-tracker/issues/120)
+* **art:** update the Quests Tracker theme's colours ([d7a321e](https://github.com/calderon/quests-tracker/commit/d7a321e2b588c49d14e477843eb79aa2cddb5281)), refs [#119](https://github.com/calderon/quests-tracker/issues/119)
+* **art:** use a bold, easy-to-read font in the colour-blind theme ([272e75e](https://github.com/calderon/quests-tracker/commit/272e75e08e26a170e66e5d64c7f3b46a65f20ffa)), refs [#130](https://github.com/calderon/quests-tracker/issues/130)
+* **tracker:** add a check before the objectives done ([210eb95](https://github.com/calderon/quests-tracker/commit/210eb951c640a0766b0d587f2af8681f18fbd6a6)), refs [#98](https://github.com/calderon/quests-tracker/issues/98)
+* **tracker:** add the high contrast theme's buttons on the card ([8c7e7ed](https://github.com/calderon/quests-tracker/commit/8c7e7ed21aac4e98109a317c42fe4481f7c08c38)), refs [#134](https://github.com/calderon/quests-tracker/issues/134)
+* **tracker:** show clearer eye and item states ([5648781](https://github.com/calderon/quests-tracker/commit/56487817eb9fc9196147699bb2a22e38567d2872)), refs [#99](https://github.com/calderon/quests-tracker/issues/99)
+* **tracker:** show each quest's difficulty with bars as well as color ([f91ca9f](https://github.com/calderon/quests-tracker/commit/f91ca9f938f8fe7b94874388028a06bc5b1c2ffb)), refs [#97](https://github.com/calderon/quests-tracker/issues/97)
+
+
+### Bug Fixes
+
+* **tracker:** close the gap between the frame and the card background ([14803a3](https://github.com/calderon/quests-tracker/commit/14803a321b800b55b4b8a9e90d35c7c55721015b)), refs [#124](https://github.com/calderon/quests-tracker/issues/124)
+* **tracker:** keep the card background inside the rounded corners ([c027070](https://github.com/calderon/quests-tracker/commit/c027070bbc53a8b02707d30cfadb3e4b1b68f981)), refs [#132](https://github.com/calderon/quests-tracker/issues/132)
+
 ## [1.5.0](https://github.com/calderon/quests-tracker/compare/v1.4.0...v1.5.0) (2026-12-30)
 
 
