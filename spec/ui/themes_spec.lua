@@ -24,7 +24,12 @@ describe("themes", function()
 		local look = ns.T()
 		assert.are.equal("Quests Tracker", look.name)
 		assert.are.equal("queststracker/card_green", look.card.styles.standard.texture)
-		assert.are.same(ns.Themes.FLAT.card.styles.standard.title, look.card.styles.standard.title) -- the rest from the plain look
+		-- its colours, from Daniel's temas.lua (#119); the rest from the plain look
+		assert.are.same({ 0.706, 0.961, 0.604 }, look.card.styles.standard.title)
+		assert.are.same({ 0.353, 0.243, 0.063 }, look.card.styles.difficult.done)
+		assert.are.same({ 1.000, 0.847, 0.290 }, look.section.text)
+		assert.are.same({ 1.000, 0.886, 0.478 }, look.banner.action.text)
+		assert.are.same(ns.Themes.FLAT.card.styles.difficult.light, look.card.styles.difficult.light)
 		assert.are.equal("queststracker/elite_wing", look.elite.wing)
 	end)
 
