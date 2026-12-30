@@ -120,3 +120,35 @@ describe("card background", function()
 		assert.are.equal(10, ns.Cards.FrameRoom({ card = { frameOutset = 16, frameRoom = 10 } }))
 	end)
 end)
+
+describe("difficulty bars", function()
+	before_each(ResetWoW)
+
+	it("are 0 to 4 from trivial to impossible, the check when ready, only in themes that bring them (#97)", function()
+		local ns = load()
+		local theme = { meter = "colourblind/meter_" }
+		assert.are.equal("colourblind/meter_0", ns.Cards.MeterFile(theme, "trivial"))
+		assert.are.equal("colourblind/meter_1", ns.Cards.MeterFile(theme, "standard"))
+		assert.are.equal("colourblind/meter_2", ns.Cards.MeterFile(theme, "difficult"))
+		assert.are.equal("colourblind/meter_3", ns.Cards.MeterFile(theme, "verydifficult"))
+		assert.are.equal("colourblind/meter_4", ns.Cards.MeterFile(theme, "impossible"))
+		assert.are.equal("colourblind/meter_ready", ns.Cards.MeterFile(theme, "impossible", true))
+		assert.is_nil(ns.Cards.MeterFile(ns.Themes.FLAT, "difficult"))
+	end)
+end)
+
+describe("the New quest banner's title", function()
+	before_each(ResetWoW)
+
+	it("starts with the difficulty's bars in the title's color in themes that bring them (#97)", function()
+		local ns = load()
+		LoadAddonFile("UI/Banner.lua", ns)
+		local quest = { id = 1131, title = "Metaleador", level = 30, difficulty = "difficult" }
+		local plain = ns.Banner.TitleText(quest, ns.Themes.FLAT)
+		assert.are.equal(ns.Cards.Title(quest), plain)
+		local theme = ns.Themes.Merge(ns.Themes.FLAT, { meter = "colourblind/meter_", banner = { title = { 0, 0.5, 1 } } })
+		local text = ns.Banner.TitleText(quest, theme)
+		assert.are.equal("|T" .. ns.Cards.MEDIA .. "colourblind/meter_2:16:16:0:0:64:64:0:64:0:64:0:128:255|t "
+			.. ns.Cards.Title(quest), text)
+	end)
+end)

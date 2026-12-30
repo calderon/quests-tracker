@@ -76,6 +76,7 @@ ns.Themes.Register("colourblind", {
 		eye = { textures = { normal = art("button_round"), on = art("button_round_active") }, on = DARK, glyph = WHITE },
 		item = { frame = art("item_frame") },
 		dungeon = dungeon,
+		meter = art("meter_"), -- the difficulty's bars (#97)
 		elite = { wing = art("elite_wing"), curl = art("elite_curl") },
 		header = { slice = { file = art("header"), corner = { 24, 512, 64 }, size = 16 } },
 		logo = { first = COLORS.text, second = COLORS.heading },
