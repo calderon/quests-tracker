@@ -73,8 +73,10 @@ ns.Themes.Register("colourblind", {
 			frameRoom = 10, -- what shows of it: its images' outer 6 px are empty
 		},
 		-- the eye dark on the white button while tracked, white on the dark one
-		eye = { textures = { normal = art("button_round"), on = art("button_round_active") }, on = DARK, glyph = WHITE },
-		item = { frame = art("item_frame") },
+		eye = { textures = { normal = art("button_round"), on = art("button_round_active") }, on = DARK, glyph = WHITE,
+			glyphs = { on = art("icon_eye"), off = art("icon_eye_off") } }, -- open while tracked, crossed out while not (#99)
+		-- not usable now: the grey frame with a slash (#99)
+		item = { frame = art("item_frame"), frameOff = art("item_frame_off"), slash = art("item_slash") },
 		dungeon = dungeon,
 		meter = art("meter_"), -- the difficulty's bars (#97)
 		check = art("meter_ready"), -- before the objectives done (#98)

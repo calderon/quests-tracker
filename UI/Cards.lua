@@ -112,6 +112,17 @@ function Cards.LineText(item, theme, style)
 	return item.text
 end
 
+-- The eye's image (#99): what the quest is now, the open eye while tracked
+-- and the crossed-out one while not, in the themes that bring them
+-- (eye.glyphs = { on, off }); the plain eye otherwise
+function Cards.EyeGlyph(theme, tracked)
+	local glyphs = theme.eye and theme.eye.glyphs
+	if glyphs then
+		return tracked and glyphs.on or glyphs.off
+	end
+	return "eye"
+end
+
 -- Actions ------------------------------------------------------------------------
 
 local function log()
@@ -425,6 +436,7 @@ local function fill(card, quest, width, ready)
 		card.eye.ring:Show()
 		card.eye.ring:SetVertexColor(unpack(tracked and eye.on or eye.ring))
 	end
+	card.eye.glyph:SetTexture(MEDIA .. Cards.EyeGlyph(theme, tracked))
 	card.eye.glyph:SetVertexColor(unpack(tracked and eye.on or eye.glyph))
 	card.eye:ClearAllPoints()
 
