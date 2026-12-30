@@ -29,6 +29,7 @@ UI/Themes.lua
 UI/ThemeQuestsTracker.lua
 UI/ThemeWorld.lua
 UI/ThemeColourBlind.lua
+UI/ThemeHighContrast.lua
 UI/Tracker.lua
 UI/Cards.lua
 UI/Speaker.lua

@@ -97,7 +97,7 @@ end
 -- A card's title: ready to turn in, after its check, unless the theme's
 -- bars say it (#97, #98)
 function Cards.TitleText(quest, theme, style, ready)
-	local title = Cards.Title(quest)
+	local title = theme.card and theme.card.band and quest.title or Cards.Title(quest) -- the band says its level (#101)
 	if ready and not Cards.MeterFile(theme, quest.difficulty, ready) then
 		return Cards.Checked(title, theme, style.title)
 	end
@@ -225,8 +225,19 @@ end
 -- How far a theme's frames stick out of the cards, as the space between
 -- cards counts it: what shows of them (frameRoom, #100: the colour-blind
 -- frames' images have an empty margin outside), else frameOutset
-function Cards.FrameRoom(theme)
-	return theme.card.frameRoom or theme.card.frameOutset or 0
+function Cards.FrameRoom(theme, key)
+	local rooms = theme.card.frameRooms -- per frame (#101: each image shows more or less of itself)
+	return rooms and key and rooms[key] or theme.card.frameRoom or theme.card.frameOutset or 0
+end
+
+-- The room a row of the list takes around it for its frame: a quest card
+-- the room of its own frame, anything else the theme's
+local function roomOf(row, theme)
+	if row.quest then
+		local eliteFrame = row.quest.elite == true and theme.elite == nil
+		return Cards.FrameRoom(theme, theme.card.frameFiles and Cards.FrameKey(row.quest, eliteFrame))
+	end
+	return Cards.FrameRoom(theme)
 end
 
 -- How far inside the card its background starts: none with a frame in
@@ -390,6 +401,76 @@ function Cards.PaintElite(card, quest, theme)
 end
 
 -- Fills a card with a quest and returns its height
+-- The level band (#101, the high contrast theme: card.band = { file =
+-- "<folder>/card_", corner, size, width, text }): a strip on the card's left
+-- in the difficulty's colour, with the level, the bars, the route pin and
+-- the items; the title without its level beside it. The level as the band
+-- says it: "30", "26+" (elite), "28M" (dungeon), "30M+" (both: the M first,
+-- as in the other themes' "[28M]", Daniel 2026-12-30).
+Cards.BAND_COLORS = { impossible = "red", verydifficult = "orange", difficult = "yellow", standard = "green",
+	trivial = "grey", ready = "blue" }
+
+function Cards.BandLevel(quest)
+	return ("%d%s%s"):format(quest.level, quest.dungeon and "M" or "", quest.elite and "+" or "")
+end
+
+-- Draws the band (its left corners round, its right side straight: the
+-- image's left pieces and middle), or hides it
+local BAND_PIECES = { "topLeft", "left", "bottomLeft", "top", "middle", "bottom" }
+local function paintBand(card, band, quest, ready)
+	card.band = card.band or {}
+	local pieces = card.band
+	if not band then
+		for _, name in ipairs(BAND_PIECES) do
+			if pieces[name] then
+				pieces[name]:Hide()
+			end
+		end
+		if card.level then
+			card.level:Hide()
+		end
+		return
+	end
+	local file = MEDIA .. band.file .. Cards.BAND_COLORS[ready and "ready" or quest.difficulty or "standard"]
+	local s, c, w = band.size, band.corner[1] / band.corner[2], band.width
+	local layout = { -- name: left, top from the top (or -1: from the bottom), width, height (or 0: the rest), u1, u2, v1, v2
+		topLeft = { 0, 0, s, s, 0, c, 0, c }, left = { 0, s, s, 0, 0, c, c, 1 - c },
+		bottomLeft = { 0, -1, s, s, 0, c, 1 - c, 1 }, top = { s, 0, w - s, s, c, 1 - c, 0, c },
+		middle = { s, s, w - s, 0, c, 1 - c, c, 1 - c }, bottom = { s, -1, w - s, s, c, 1 - c, 1 - c, 1 },
+	}
+	for _, name in ipairs(BAND_PIECES) do
+		local at = layout[name]
+		local piece = pieces[name] or card:CreateTexture(nil, "BACKGROUND", nil, 2) -- over the body
+		pieces[name] = piece
+		piece:SetTexture(file)
+		piece:SetTexCoord(at[5], at[6], at[7], at[8])
+		piece:ClearAllPoints()
+		if at[2] == -1 then
+			piece:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", at[1], 0)
+			piece:SetSize(at[3], at[4])
+		elseif at[4] == 0 then
+			piece:SetPoint("TOPLEFT", card, "TOPLEFT", at[1], -at[2])
+			piece:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", at[1], s)
+			piece:SetWidth(at[3])
+		else
+			piece:SetPoint("TOPLEFT", card, "TOPLEFT", at[1], -at[2])
+			piece:SetSize(at[3], at[4])
+		end
+		piece:Show()
+	end
+	if not card.level then
+		card.level = card:CreateFontString(nil, "ARTWORK")
+		ns.Themes.SetFont(card.level, 16)
+		card.level:SetJustifyH("CENTER")
+	end
+	card.level:ClearAllPoints()
+	card.level:SetPoint("TOP", card, "TOPLEFT", w / 2, -9)
+	card.level:SetWidth(w - 4)
+	card.level:SetText(Cards.BandLevel(quest))
+	card.level:SetTextColor(unpack(band.text))
+	card.level:Show()
+end
+
 local function fill(card, quest, width, ready)
 	local theme = ns.T()
 	local style = Cards.Style(quest.difficulty, ready)
@@ -397,6 +478,8 @@ local function fill(card, quest, width, ready)
 	card:SetWidth(width)
 	Cards.PaintCard(card, quest, style, theme)
 	Cards.PaintElite(card, quest, theme)
+	local band = theme.card.band
+	paintBand(card, band, quest, ready)
 
 	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
@@ -405,8 +488,9 @@ local function fill(card, quest, width, ready)
 	if meterFile then
 		card.meter = card.meter or card:CreateTexture(nil, "ARTWORK")
 		card.meter:SetTexture(MEDIA .. meterFile)
-		card.meter:SetSize(Cards.METER_SIZE, Cards.METER_SIZE)
-		card.meter:SetVertexColor(unpack(style.speaker or style.title))
+		local size = band and band.meter or Cards.METER_SIZE
+		card.meter:SetSize(size, size)
+		card.meter:SetVertexColor(unpack(band and band.text or style.speaker or style.title))
 		card.meter:Show()
 	elseif card.meter then
 		card.meter:Hide()
@@ -415,9 +499,16 @@ local function fill(card, quest, width, ready)
 	-- The left column (#52): the route pin, and the item buttons under it
 	local hasPin = ns.Route and ns.Route.Attach(card, quest)
 	local column = math.max(itemSize, ns.Route and ns.Route.SIZE or 0)
-	local titleLeft = hasPin and PAD + column + 8 or PAD
+	local titleLeft = band and band.width + 12 or hasPin and PAD + column + 8 or PAD
 	local room = (speaker and ns.Speaker.SIZE + 4 or 0) + (compact and BUTTON + 6 or 0)
-		+ (meterFile and Cards.METER_SIZE + 4 or 0)
+		+ (meterFile and not band and Cards.METER_SIZE + 4 or 0) + (compact and band and hasPin and ns.Route.SIZE + 6 or 0)
+	-- in the band: the level, then the bars, the pin and the items, one under the other
+	local bandY = band and 9 + card.level:GetStringHeight() + 4 or 0
+	if band and meterFile then
+		card.meter:ClearAllPoints()
+		card.meter:SetPoint("TOP", card, "TOPLEFT", band.width / 2, -bandY)
+		bandY = bandY + band.meter + 6
+	end
 	card.title:ClearAllPoints()
 	card.title:SetPoint("TOPLEFT", titleLeft, -10)
 	card.title:SetWidth(width - titleLeft - PAD - room)
@@ -448,17 +539,20 @@ local function fill(card, quest, width, ready)
 		for _, line in ipairs(card.lines) do
 			line:Hide()
 		end
-		local height = math.max(y + 4, BUTTON + 14)
+		local height = math.max(y + 4, BUTTON + 14, bandY + 4)
 		card.eye:SetPoint("RIGHT", card, "TOPRIGHT", -8, -height / 2)
-		if hasPin then
-			card.pin:ClearAllPoints()
-			card.pin:SetPoint("CENTER", card, "TOPLEFT", PAD + column / 2, -height / 2)
-		end
 		if speaker then
 			card.speaker:ClearAllPoints()
 			card.speaker:SetPoint("RIGHT", card.eye, "LEFT", -6, 0)
 		end
-		if meterFile then
+		if hasPin and band then -- in a row with the speaker and the eye (#101)
+			card.pin:ClearAllPoints()
+			card.pin:SetPoint("RIGHT", speaker and card.speaker or card.eye, "LEFT", -6, 0)
+		elseif hasPin then
+			card.pin:ClearAllPoints()
+			card.pin:SetPoint("CENTER", card, "TOPLEFT", PAD + column / 2, -height / 2)
+		end
+		if meterFile and not band then
 			card.meter:ClearAllPoints()
 			card.meter:SetPoint("RIGHT", speaker and card.speaker or card.eye, "LEFT", -4, 0)
 		end
@@ -471,7 +565,7 @@ local function fill(card, quest, width, ready)
 		card.speaker:ClearAllPoints()
 		card.speaker:SetPoint("TOPRIGHT", -10, -8)
 	end
-	if meterFile then
+	if meterFile and not band then
 		card.meter:ClearAllPoints()
 		if speaker then
 			card.meter:SetPoint("RIGHT", card.speaker, "LEFT", -4, 0)
@@ -482,14 +576,15 @@ local function fill(card, quest, width, ready)
 	-- The pin and the items on the left (the items under the pin, or under
 	-- the title without one); the title and the objectives beside them
 	local pinBottom = 0
+	local columnX = band and band.width / 2 or PAD + column / 2 -- in the band (#101), else on the left
 	if hasPin then
 		card.pin:ClearAllPoints()
-		card.pin:SetPoint("TOP", card, "TOPLEFT", PAD + column / 2, -8)
-		pinBottom = 8 + ns.Route.SIZE + 6
+		card.pin:SetPoint("TOP", card, "TOPLEFT", columnX, -(band and bandY or 8))
+		pinBottom = (band and bandY or 8) + ns.Route.SIZE + 6
 	end
-	local itemTop = hasPin and pinBottom or y
-	local items = ns.Items and ns.Items.Attach(card, quest, false, PAD + (column - itemSize) / 2, itemTop) or 0
-	local left = (hasPin or items > 0) and PAD + column + 8 or PAD
+	local itemTop = hasPin and pinBottom or band and bandY or y
+	local items = ns.Items and ns.Items.Attach(card, quest, false, columnX - itemSize / 2, itemTop) or 0
+	local left = band and titleLeft or (hasPin or items > 0) and PAD + column + 8 or PAD
 	local lines = Cards.Lines(quest, ready)
 	for i, item in ipairs(lines) do
 		local line = lineAt(card, i)
@@ -509,7 +604,7 @@ local function fill(card, quest, width, ready)
 	if items > 0 then
 		y = math.max(y, itemTop + items * (itemSize + 4))
 	end
-	y = math.max(y, pinBottom)
+	y = math.max(y, pinBottom, bandY)
 
 	local height = y + 4 + BUTTON + 8
 	card:SetHeight(height)
@@ -594,12 +689,14 @@ function Cards.ShowRows(rows)
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
 	local left = inset + (ns.Tracker.ORNAMENT or 0) -- room for the elite wing on each side
 	-- a theme's frames that stick out of the cards (#94) take their room from the gaps:
-	-- what shows of them (frameRoom, #100: an image with an empty margin), else all
-	local outset = Cards.FrameRoom(ns.T())
-	local gap = Cards.GAP + outset * 2
-	local y = inset + outset
+	-- what shows of each one (frameRoom, frameRooms: #100, #101), else all
+	local theme = ns.T()
+	local y, lastRoom = inset, nil
 	local cards, sections, banner, missing, noted, headed = 0, 0, false, 0, false, false
 	for _, row in ipairs(rows) do
+		local room = roomOf(row, theme)
+		y = y + (lastRoom and lastRoom + Cards.GAP or 0) + room -- this row's top
+		lastRoom = room
 		local item
 		if row.banner then -- the New quest banner (UI/Banner.lua)
 			local height
@@ -607,21 +704,21 @@ function Cards.ShowRows(rows)
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
 			item.top, item.bottom = y, y + height
-			y = y + height + gap
+			y = y + height
 			banner = true
 		elseif row.dungeonHeader then -- the dungeon's name, ask and share (UI/Dungeon.lua, #62)
 			local height
 			item, height = ns.Dungeon.PlaceHeader(body, row.dungeonHeader, width)
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
-			y = y + height + gap
+			y = y + height
 			headed = true
 		elseif row.note then -- inside a dungeon with no quest left (UI/Dungeon.lua)
 			local height
 			item, height = ns.Dungeon.PlaceNote(body, row.note, width)
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
-			y = y + height + gap
+			y = y + height
 			noted = true
 		elseif row.missing then -- a quest of the dungeon not in the log (UI/Dungeon.lua)
 			missing = missing + 1
@@ -629,14 +726,14 @@ function Cards.ShowRows(rows)
 			item, height = ns.Dungeon.Place(body, missing, row.missing, width, row.done)
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
-			y = y + height + gap
+			y = y + height
 		elseif row.quest then
 			cards = cards + 1
 			item = pool[cards] or newCard(body)
 			pool[cards] = item
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
-			y = y + fill(item, row.quest, width, row.ready) + gap
+			y = y + fill(item, row.quest, width, row.ready)
 		else
 			sections = sections + 1
 			item = headers[sections] or newHeader(body)
@@ -648,7 +745,7 @@ function Cards.ShowRows(rows)
 			item:SetWidth(width)
 			item:ClearAllPoints()
 			item:SetPoint("TOPLEFT", body, "TOPLEFT", left, -y)
-			y = y + Cards.HEADER_HEIGHT + gap
+			y = y + Cards.HEADER_HEIGHT
 		end
 		item:Show()
 	end
@@ -667,7 +764,7 @@ function Cards.ShowRows(rows)
 	for i = sections + 1, #headers do
 		headers[i]:Hide()
 	end
-	body:SetHeight(math.max(y - gap + outset + inset, 1))
+	body:SetHeight(math.max(y + (lastRoom or 0) + inset, 1))
 	ns.Tracker.Layout()
 	if ns.Fade then
 		ns.Fade.Apply() -- new cards start opaque

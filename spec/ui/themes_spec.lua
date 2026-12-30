@@ -145,6 +145,22 @@ describe("themes", function()
 		assert.are.equal("Fonts\\FRIZQT__.TTF", ns.Themes.FontFile(ns.Themes.FLAT))
 	end)
 
+	it("have the high contrast theme: black cards, a band per difficulty, no ornaments (#101)", function()
+		local ns = load()
+		LoadAddonFile("UI/ThemeHighContrast.lua", ns)
+		ns.db.theme = "highcontrast"
+		local look = ns.T()
+		assert.are.equal("High contrast", look.name)
+		assert.are.equal("highcontrast/card_body", look.card.styles.impossible.slice.file)
+		assert.are.same({ 1, 1, 1 }, look.card.styles.difficult.title)
+		assert.are.equal("highcontrast/card_", look.card.band.file)
+		assert.is_nil(look.elite) -- elite quests: their red frame
+		assert.are.same({ 46, 30, 3 }, { look.card.frameSize, look.card.frameOutset, look.card.frameRoom })
+		assert.are.equal(24, look.card.frameRooms.trackedDungeon)
+		assert.are.equal("fonts\\AtkinsonHyperlegible-Bold.ttf", look.font)
+		assert.is_nil(look.dungeon.mark.icon) -- the "!"
+	end)
+
 	it("replace a color whole, not number by number", function()
 		local merged = load().Themes.Merge({ a = { 1, 2, 3, 4 } }, { a = { 5, 6, 7 } })
 		assert.are.same({ 5, 6, 7 }, merged.a)
