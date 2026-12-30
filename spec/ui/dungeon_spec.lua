@@ -136,4 +136,34 @@ describe("dungeon view", function()
 		assert.are.equal(0, PendingTimers())
 		assert.is_true(#rows > 2)
 	end)
+
+	it("says how to get a missing quest, and asks only for those that can be asked for (#116)", function()
+		local D = load().Dungeon
+		local wisdom = { id = 95664, title = "Sabiduría ancestral", level = 31, zone = "Excavación", complete = true }
+		local known = {
+			{ questID = 98823, title = "Eco terráneo", level = 31 },
+			{ questID = 95810, title = "Transporte de reliquia perdida", level = 31 },
+			{ questID = 95772, title = "En busca de Filosón", level = 31 },
+		}
+		local hows = {
+			[98823] = { after = { { questID = 95664, title = "Sabiduría ancestral" } } },
+			[95810] = { item = { itemID = 1, name = "Reliquia titánica", from = { { name = "Guardián de reliquias" } } } },
+		}
+		local rows = D.Rows({ wisdom }, { name = "Excavación" }, known, "Horde", function() return false end, nil,
+			function(id) return hows[id] end)
+		local by = {}
+		for _, row in ipairs(rows) do
+			if row.missing then
+				by[row.missing.id] = row.missing.how or false
+			end
+		end
+		assert.are.equal("Turn in «Sabiduría ancestral» to get it", by[98823])
+		assert.are.equal("From Reliquia titánica, dropped by Guardián de reliquias", by[95810])
+		assert.is_false(by[95772]) -- nothing known: the usual note
+		assert.are.same({ 95772 }, { rows[1].dungeonHeader.ask[1].id }) -- only the one that can be asked for
+		assert.are.equal(1, #rows[1].dungeonHeader.ask)
+		wisdom.complete = false
+		assert.are.equal("Do «Sabiduría ancestral» first", D.HowText(hows[98823], { [95664] = wisdom }))
+		assert.are.equal("Do «Sabiduría ancestral» first", D.HowText(hows[98823], {})) -- not taken yet
+	end)
 end)
