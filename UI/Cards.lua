@@ -83,6 +83,35 @@ function Cards.Lines(quest, ready)
 	return quest.objectives
 end
 
+-- A text after the theme's check (#98: done objectives, a ready quest's
+-- title), drawn with its image in color (the game's font has no check
+-- mark); the text alone in themes without one (check = its image's path)
+function Cards.Checked(text, theme, color)
+	if type(theme.check) ~= "string" then
+		return text
+	end
+	return ("|T%s%s:12:12:0:0:64:64:0:64:0:64:%d:%d:%d|t %s"):format(MEDIA, theme.check,
+		math.floor(color[1] * 255 + 0.5), math.floor(color[2] * 255 + 0.5), math.floor(color[3] * 255 + 0.5), text)
+end
+
+-- A card's title: ready to turn in, after its check, unless the theme's
+-- bars say it (#97, #98)
+function Cards.TitleText(quest, theme, style, ready)
+	local title = Cards.Title(quest)
+	if ready and not Cards.MeterFile(theme, quest.difficulty, ready) then
+		return Cards.Checked(title, theme, style.title)
+	end
+	return title
+end
+
+-- One of a card's lines: a done objective after its check (#98)
+function Cards.LineText(item, theme, style)
+	if item.done then
+		return Cards.Checked(item.text, theme, style.done or style.text)
+	end
+	return item.text
+end
+
 -- Actions ------------------------------------------------------------------------
 
 local function log()
@@ -380,7 +409,7 @@ local function fill(card, quest, width, ready)
 	card.title:ClearAllPoints()
 	card.title:SetPoint("TOPLEFT", titleLeft, -10)
 	card.title:SetWidth(width - titleLeft - PAD - room)
-	card.title:SetText(Cards.Title(quest))
+	card.title:SetText(Cards.TitleText(quest, theme, style, ready))
 	card.title:SetTextColor(unpack(style.title))
 	local y = 10 + card.title:GetStringHeight() + 6
 
@@ -454,9 +483,9 @@ local function fill(card, quest, width, ready)
 		line:ClearAllPoints()
 		line:SetPoint("TOPLEFT", left, -y)
 		line:SetWidth(width - left - PAD)
-		line:SetText(item.text)
-		-- a done objective: the theme's color for it, or the text's, dimmed
+		-- a done objective: the theme's color for it, or the text's, dimmed; and its check (#98)
 		local color = item.done and style.done or style.text
+		line:SetText(Cards.LineText(item, theme, style))
 		line:SetTextColor(color[1], color[2], color[3], item.done and not style.done and 0.55 or 1)
 		line:Show()
 		y = y + line:GetStringHeight() + 2
@@ -646,7 +675,9 @@ function Cards.UpdateTexts(rows)
 		local row = card:IsShown() and card.quest and byID[card.quest.id]
 		if row then
 			card.quest = row.quest
-			card.title:SetText(Cards.Title(row.quest))
+			local theme = ns.T()
+			local style = Cards.Style(row.quest.difficulty, row.ready)
+			card.title:SetText(Cards.TitleText(row.quest, theme, style, row.ready))
 			local lines = Cards.Lines(row.quest, row.ready)
 			local shownLines = 0
 			for _, line in ipairs(card.lines) do
@@ -656,7 +687,7 @@ function Cards.UpdateTexts(rows)
 			end
 			if shownLines == #lines then
 				for i, item in ipairs(lines) do
-					card.lines[i]:SetText(item.text)
+					card.lines[i]:SetText(Cards.LineText(item, theme, style))
 				end
 			end
 		end
