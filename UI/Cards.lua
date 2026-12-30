@@ -229,11 +229,14 @@ function Cards.FrameRoom(theme)
 	return theme.card.frameRoom or theme.card.frameOutset or 0
 end
 
--- How far inside the card its background starts: 3 px for the plain look's
--- thin border to show; none with a frame in nine pieces, which sits outside
--- the card (frameOutset): the background reaches it (#124)
+-- How far inside the card its background starts: none with a frame in
+-- nine pieces that sits outside the card (frameOutset): the background
+-- reaches it (#124); 3 px otherwise, for the plain look's thin border to
+-- show and inside a frame drawn within the card, with its rounded corners
+-- (the Quests Tracker theme, #132)
 function Cards.BackgroundInset(theme)
-	return theme.card.frameFiles and 0 or 3
+	local card = theme.card
+	return (card.frameFiles and (card.frameOutset or 0) > 0) and 0 or 3
 end
 
 -- The card's background and frame in the theme: a flat color or a parchment
