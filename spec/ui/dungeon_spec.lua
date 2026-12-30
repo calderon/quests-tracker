@@ -117,4 +117,23 @@ describe("dungeon view", function()
 		assert.are.equal("Ask for 3", D.ButtonText("Ask for", 3))
 		assert.are.equal("Ask for", D.ButtonText("Ask for", 0))
 	end)
+
+	it("asks MapScout again a while after a reload, until it knows the dungeon's quests (#115)", function()
+		local known
+		local ns = load({ IsInInstance = function() return true, "party" end,
+			GetInstanceInfo = function() return "Gnomeregan", "party", 1, "", 5, 0, false, 90 end,
+			MapScoutAPI = { DungeonQuests = function() return known end } })
+		local refreshed = 0
+		ns.Views.Refresh = function() refreshed = refreshed + 1 end
+		ns.Dungeon.ViewRows({})
+		assert.are.equal(1, PendingTimers())
+		ns.Dungeon.ViewRows({}) -- one wait at a time
+		assert.are.equal(1, PendingTimers())
+		RunTimers()
+		assert.are.equal(1, refreshed)
+		known = KNOWN -- MapScout has loaded
+		local rows = ns.Dungeon.ViewRows({})
+		assert.are.equal(0, PendingTimers())
+		assert.is_true(#rows > 2)
+	end)
 end)
