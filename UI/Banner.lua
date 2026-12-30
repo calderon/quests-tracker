@@ -246,7 +246,9 @@ end
 -- The banner's title: as on the quest's card, after its difficulty's bars
 -- in the themes that bring them (#97), drawn in the title's color
 function Banner.TitleText(quest, theme)
-	local title = ns.Cards.Title(quest)
+	-- with a level band (#101), its level as the band says it: "[35M+]" (#135)
+	local title = theme.card and theme.card.band and ("[%s] %s"):format(ns.Cards.BandLevel(quest), quest.title)
+		or ns.Cards.Title(quest)
 	local meter = ns.Cards.MeterFile(theme, quest.difficulty, false)
 	if not meter then
 		return title

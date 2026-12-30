@@ -81,20 +81,27 @@ ns.Themes.Register("highcontrast", {
 		item = { frame = art("item_frame"), frameOff = art("item_frame_off"), slash = art("item_slash") },
 		dungeon = dungeon,
 		header = { slice = { file = art("header"), corner = { 24, 512, 64 }, size = 16 } },
+		headerButtons = art("button_square_red"), -- the details and settings buttons in squares (#135)
+		icon = WHITE,
 		logo = { first = WHITE, second = YELLOW },
 		collapse = { image = art("button_square_red"), glyph = WHITE },
+		-- every tab in a box, the chosen one filled in yellow (#135)
 		tabs = {
 			box = { slice = { file = art("tab_selected"), corner = { 16, 128, 64 }, size = 8 } },
-			selected = BLACK, -- on the yellow box (#135 draws all of them as boxes)
+			idleBox = { slice = { file = art("tab"), corner = { 16, 128, 64 }, size = 8 } },
+			selected = BLACK,
 			normal = WHITE,
 			bar = YELLOW,
 		},
 		section = { text = YELLOW },
 		ready = { box = { slice = { file = art("ready_box"), corner = { 20, 128, 64 }, size = 10 } } },
+		-- the banner yellow with black text, its button black, "More information" in a black box (#135)
 		banner = {
 			box = {
 				slice = { file = art("parchment_cream"), corner = { 20, 64 }, size = 20 },
 			},
+			heading = BLACK, title = BLACK, link = BLACK,
+			info = { box = { bg = BLACK, edge = BLACK }, text = WHITE, heading = "ffe14a" },
 			action = {
 				box = { slice = { file = art("button_red"), corner = { 16, 256, 64 }, size = 10 } },
 				text = WHITE,

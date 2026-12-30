@@ -226,3 +226,16 @@ describe("the eye as a button with text", function()
 		assert.are.equal(ns.L.CARD_EYE_TRACK, ns.Cards.EyeText(false))
 	end)
 end)
+
+describe("the banner's title with a level band", function()
+	before_each(ResetWoW)
+
+	it("says the level as the band does: [35M+] (#135)", function()
+		local ns = load()
+		LoadAddonFile("UI/Banner.lua", ns)
+		local quest = { id = 1, title = "Las guerras de la plataforma", level = 35, dungeon = true, elite = true,
+			difficulty = "difficult" }
+		local theme = ns.Themes.Merge(ns.Themes.FLAT, { card = { band = { file = "h/card_" } } })
+		assert.are.equal("[35M+] Las guerras de la plataforma", ns.Banner.TitleText(quest, theme))
+	end)
+end)
