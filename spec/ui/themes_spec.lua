@@ -68,7 +68,7 @@ describe("themes", function()
 		local look = ns.T()
 		assert.are.equal("Horde", look.name)
 		assert.are.equal("horde/card_red", look.card.styles.impossible.texture)
-		assert.are.same({ 0.855, 0.804, 0.729 }, look.card.styles.trivial.done)
+		assert.are.same({ 0.769, 0.722, 0.659 }, look.card.styles.trivial.done) -- temas.lua of 2026-12-30 (#120)
 		assert.is_true(look.card.styles.difficult.light) -- kept from the plain look
 		assert.are.equal(5, look.card.frameOutset)
 		assert.are.equal(8, look.banner.box.frame.outset)
@@ -77,7 +77,7 @@ describe("themes", function()
 		assert.are.equal("horde/elite_wing", look.elite.wing)
 		ns.db.noBackgrounds = true
 		assert.is_nil(ns.T().card.styles.impossible.texture) -- its frames, flat colors
-		assert.are.same({ 0.855, 0.804, 0.729 }, ns.T().card.styles.trivial.done)
+		assert.are.same({ 0.769, 0.722, 0.659 }, ns.T().card.styles.trivial.done)
 	end)
 
 	it("have the Alliance: its art and colors", function()
