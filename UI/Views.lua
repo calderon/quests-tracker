@@ -296,12 +296,11 @@ end
 -- The tabs under the header: "Log | By level"; the chosen one on a dark
 -- rounded background, in green
 local function buildTabs(parent)
-	local font = GameFontNormal:GetFont()
 	local previous
 	for _, view in ipairs(Views.LIST) do
 		if previous then
 			local bar = parent:CreateFontString(nil, "ARTWORK")
-			bar:SetFont(font, 13, "")
+			ns.Themes.SetFont(bar, 13)
 			bar:SetText("|")
 			bars[#bars + 1] = bar
 			bar:SetPoint("LEFT", previous, "RIGHT", 4, 0)
@@ -310,7 +309,7 @@ local function buildTabs(parent)
 		local tab = CreateFrame("Button", nil, parent)
 		tab:SetHeight(24)
 		tab.label = tab:CreateFontString(nil, "ARTWORK")
-		tab.label:SetFont(font, 13, "")
+		ns.Themes.SetFont(tab.label, 13)
 		tab.label:SetText(view.title())
 		tab.label:SetPoint("CENTER")
 		tab:SetWidth(tab.label:GetStringWidth() + 20)

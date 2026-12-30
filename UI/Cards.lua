@@ -196,12 +196,10 @@ local function newCard(parent)
 	end)
 
 
-	local font = GameFontNormal:GetFont()
 	card.title = card:CreateFontString(nil, "ARTWORK")
-	card.title:SetFont(font, 14, "")
+	ns.Themes.SetFont(card.title, 14)
 	card.title:SetJustifyH("LEFT")
 	card.lines = {}
-	card.font = font
 
 	card.eye = roundButton(card, "eye")
 	card.eye:SetScript("OnClick", function(self)
@@ -217,7 +215,7 @@ local function lineAt(card, i)
 	local line = card.lines[i]
 	if not line then
 		line = card:CreateFontString(nil, "ARTWORK")
-		line:SetFont(card.font, 12, "")
+		ns.Themes.SetFont(line, 12)
 		line:SetJustifyH("LEFT")
 		card.lines[i] = line
 	end
@@ -557,12 +555,12 @@ local function paintHeader(header, ready)
 		ns.Themes.Dress(button, colors.button, { tooltip = 10 })
 		button.plus:SetColorTexture(unpack(colors.text))
 		button.across:SetColorTexture(unpack(colors.text))
-		header.label:SetFont(GameFontNormal:GetFont(), 14, "")
+		ns.Themes.SetFont(header.label, 14)
 		header.label:SetTextColor(unpack(colors.text))
 	else
 		button:SetPoint("LEFT", 2, 0)
 		ns.Tracker.PaintCollapse(button, theme.collapse)
-		header.label:SetFont(GameFontNormal:GetFont(), 15, "")
+		ns.Themes.SetFont(header.label, 15)
 		header.label:SetTextColor(unpack(theme.section.text))
 	end
 end

@@ -78,6 +78,7 @@ ns.Themes.Register("colourblind", {
 		-- not usable now: the grey frame with a slash (#99)
 		item = { frame = art("item_frame"), frameOff = art("item_frame_off"), slash = art("item_slash") },
 		dungeon = dungeon,
+		font = "fonts\\AtkinsonHyperlegible-Bold.ttf", -- bold and easy to read (#130)
 		meter = art("meter_"), -- the difficulty's bars (#97)
 		check = art("meter_ready"), -- before the objectives done (#98)
 		elite = { wing = art("elite_wing"), curl = art("elite_curl") },
