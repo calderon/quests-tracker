@@ -17,6 +17,7 @@ ns.Speaker = Speaker
 local MEDIA = "Interface\\AddOns\\QuestsTracker\\Media\\"
 
 Speaker.SIZE = 20
+Speaker.BOX = 26 -- in a square (#134), as big as the card's buttons
 
 local function overlay()
 	local voiceOver = rawget(_G, "VoiceOver")
@@ -90,6 +91,20 @@ local function paint(button)
 	local style = button.style or {}
 	local speaking = state == "stop"
 	button.glyph:SetTexture(MEDIA .. (speaking and "stop" or "speaker"))
+	-- in a square (#134: the high contrast theme's speaker.box = { normal, on, glyph, glyphOn }), lit while speaking
+	local box = ns.T().speaker.box
+	button:SetSize(box and Speaker.BOX or Speaker.SIZE, box and Speaker.BOX or Speaker.SIZE)
+	button.box:SetShown(box ~= nil)
+	button.glyph:ClearAllPoints()
+	if box then
+		button.box:SetTexture(MEDIA .. (speaking and box.on or box.normal))
+		button.glyph:SetPoint("CENTER")
+		button.glyph:SetSize(Speaker.SIZE * 0.8, Speaker.SIZE * 0.8)
+		local glyph = speaking and box.glyphOn or box.glyph
+		button.glyph:SetVertexColor(glyph[1], glyph[2], glyph[3])
+		return
+	end
+	button.glyph:SetAllPoints()
 	local color = Speaker.Color(style, speaking)
 	if color then
 		button.glyph:SetVertexColor(color[1], color[2], color[3])
@@ -99,6 +114,9 @@ end
 local function newButton(card)
 	local button = CreateFrame("Button", nil, card)
 	button:SetSize(Speaker.SIZE, Speaker.SIZE)
+	button.box = button:CreateTexture(nil, "BACKGROUND") -- a theme's square (#134)
+	button.box:SetAllPoints()
+	button.box:Hide()
 	button.glyph = button:CreateTexture(nil, "ARTWORK")
 	button.glyph:SetTexture(MEDIA .. "speaker")
 	button.glyph:SetAllPoints()

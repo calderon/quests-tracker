@@ -69,11 +69,15 @@ ns.Themes.Register("highcontrast", {
 			frameRooms = { normal = 3, tracked = 12, dungeon = 15, trackedDungeon = 24, elite = 8, eliteTracked = 17,
 				eliteDungeon = 20, eliteTrackedDungeon = 29 },
 		},
-		-- the eye on a square button, white while tracked (#134 makes it a button with text)
+		-- the eye on a square button, white while tracked; on the card, a button with text (#134)
 		eye = {
 			textures = { normal = art("button_square_red"), on = art("button_square_active") }, on = BLACK, glyph = WHITE,
 			glyphs = { on = art("icon_eye"), off = art("icon_eye_off") },
+			label = { on = art("button_square_active"), off = art("button_square_red"), textOn = BLACK, text = WHITE },
 		},
+		-- the speaker in a square, white while speaking (#134)
+		speaker = { box = { normal = art("button_square_red"), on = art("button_square_active"), glyph = WHITE,
+			glyphOn = BLACK } },
 		item = { frame = art("item_frame"), frameOff = art("item_frame_off"), slash = art("item_slash") },
 		dungeon = dungeon,
 		header = { slice = { file = art("header"), corner = { 24, 512, 64 }, size = 16 } },

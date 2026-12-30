@@ -216,3 +216,13 @@ describe("the level band", function()
 		assert.are.equal("[30] Metaleador", ns.Cards.TitleText(quest, ns.Themes.FLAT, { title = { 1, 1, 1 } }, false))
 	end)
 end)
+
+describe("the eye as a button with text", function()
+	before_each(ResetWoW)
+
+	it("says Tracking while tracked and Track while not (#134)", function()
+		local ns = load()
+		assert.are.equal(ns.L.CARD_EYE_TRACKING, ns.Cards.EyeText(true))
+		assert.are.equal(ns.L.CARD_EYE_TRACK, ns.Cards.EyeText(false))
+	end)
+end)
