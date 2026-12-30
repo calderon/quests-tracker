@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/calderon/quests-tracker/compare/v1.4.0...v1.5.0) (2026-12-30)
+
+
+### Features
+
+* add the dungeon header to ask for and share its quests ([368eca9](https://github.com/calderon/quests-tracker/commit/368eca9a44defaa7bf84245bf676666ffa7d9fd1)), refs [#62](https://github.com/calderon/quests-tracker/issues/62)
+* say how to get a dungeon's missing quests ([37d159c](https://github.com/calderon/quests-tracker/commit/37d159c122f9b5ab2a144062076fe503d1a76d17)), refs [#116](https://github.com/calderon/quests-tracker/issues/116)
+* show only a dungeon's quests inside it ([b4c6f84](https://github.com/calderon/quests-tracker/commit/b4c6f841a760b6290a169f009408a34d43b664de)), refs [#61](https://github.com/calderon/quests-tracker/issues/61)
+
+
+### Bug Fixes
+
+* show a dungeon's quests after a reload inside it ([ebb550a](https://github.com/calderon/quests-tracker/commit/ebb550abf1ca9620ffd2a33973caaede3e7894a5)), refs [#115](https://github.com/calderon/quests-tracker/issues/115)
+
 ## [1.4.0](https://github.com/calderon/quests-tracker/compare/v1.3.0...v1.4.0) (2026-12-29)
 
 
