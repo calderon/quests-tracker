@@ -120,6 +120,10 @@ describe("card background", function()
 		assert.are.equal(0, ns.Cards.FrameRoom(ns.Themes.FLAT))
 		assert.are.equal(5, ns.Cards.FrameRoom({ card = { frameOutset = 5 } }))
 		assert.are.equal(10, ns.Cards.FrameRoom({ card = { frameOutset = 16, frameRoom = 10 } }))
+		local each = { card = { frameOutset = 30, frameRoom = 3, frameRooms = { normal = 3, trackedDungeon = 24 } } }
+		assert.are.equal(24, ns.Cards.FrameRoom(each, "trackedDungeon")) -- each frame its own (#101)
+		assert.are.equal(3, ns.Cards.FrameRoom(each, "tracked")) -- one it doesn't give: the theme's
+		assert.are.equal(3, ns.Cards.FrameRoom(each))
 	end)
 end)
 
@@ -194,5 +198,21 @@ describe("the eye", function()
 		local theme = { eye = { glyphs = { on = "c/icon_eye", off = "c/icon_eye_off" } } }
 		assert.are.equal("c/icon_eye", ns.Cards.EyeGlyph(theme, true))
 		assert.are.equal("c/icon_eye_off", ns.Cards.EyeGlyph(theme, false))
+	end)
+end)
+
+describe("the level band", function()
+	before_each(ResetWoW)
+
+	it("says the level, + for elite and M for dungeon, and the title goes without it (#101)", function()
+		local ns = load()
+		assert.are.equal("30", ns.Cards.BandLevel({ level = 30 }))
+		assert.are.equal("26+", ns.Cards.BandLevel({ level = 26, elite = true }))
+		assert.are.equal("28M", ns.Cards.BandLevel({ level = 28, dungeon = true }))
+		assert.are.equal("30M+", ns.Cards.BandLevel({ level = 30, elite = true, dungeon = true }))
+		local quest = { id = 1, title = "Metaleador", level = 30, difficulty = "difficult" }
+		local banded = { card = { band = { file = "h/card_" } } }
+		assert.are.equal("Metaleador", ns.Cards.TitleText(quest, banded, { title = { 1, 1, 1 } }, false))
+		assert.are.equal("[30] Metaleador", ns.Cards.TitleText(quest, ns.Themes.FLAT, { title = { 1, 1, 1 } }, false))
 	end)
 end)
