@@ -72,7 +72,8 @@ Themes.FLAT = {
 		-- how big a tiled background repeats (256 by default, #108)
 	},
 	-- a theme's difficulty bars (#97): meter = the path of its images without
-	-- their number ("<folder>/meter_": 0-4 and ready); none here
+	-- their number ("<folder>/meter_": 0-4 and ready); none here; check: the
+	-- image before the objectives done (#98), none here
 	-- a theme's elite ornament: elite = { wing, curl [, geometry] }; geometry
 	-- changes UI/Cards.lua's Cards.WING (where its pieces are in the image, #92)
 	eye = {

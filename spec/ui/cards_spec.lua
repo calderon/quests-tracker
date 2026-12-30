@@ -152,3 +152,32 @@ describe("the New quest banner's title", function()
 			.. ns.Cards.Title(quest), text)
 	end)
 end)
+
+describe("the check before a done objective", function()
+	before_each(ResetWoW)
+
+	it("is the theme's image in the text's color, and nothing without one (#98)", function()
+		local ns = load()
+		assert.are.equal("Cajón con agujeros: 1/1", ns.Cards.Checked("Cajón con agujeros: 1/1", ns.Themes.FLAT, { 1, 1, 1 }))
+		assert.are.equal("|T" .. ns.Cards.MEDIA .. "colourblind/meter_ready:12:12:0:0:64:64:0:64:0:64:255:255:255|t "
+			.. "Cajón con agujeros: 1/1",
+			ns.Cards.Checked("Cajón con agujeros: 1/1", { check = "colourblind/meter_ready" }, { 1, 1, 1 }))
+	end)
+end)
+
+describe("a ready quest's title", function()
+	before_each(ResetWoW)
+
+	it("goes after the check where the theme has no bars to say it (#98)", function()
+		local ns = load()
+		local quest = { id = 1, title = "Metaleador", level = 30, difficulty = "difficult" }
+		local style = { title = { 1, 1, 1 }, text = { 1, 1, 1 } }
+		local checked = { check = "x/check" }
+		assert.are.equal(ns.Cards.Title(quest), ns.Cards.TitleText(quest, checked, style, false))
+		assert.is_truthy(ns.Cards.TitleText(quest, checked, style, true):find("x/check", 1, true))
+		local both = { check = "x/check", meter = "x/meter_" }
+		assert.are.equal(ns.Cards.Title(quest), ns.Cards.TitleText(quest, both, style, true)) -- its bars' check says it
+		assert.is_truthy(ns.Cards.LineText({ text = "A: 1/1", done = true }, checked, style):find("x/check", 1, true))
+		assert.are.equal("A: 0/1", ns.Cards.LineText({ text = "A: 0/1", done = false }, checked, style))
+	end)
+end)

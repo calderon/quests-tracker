@@ -77,6 +77,7 @@ ns.Themes.Register("colourblind", {
 		item = { frame = art("item_frame") },
 		dungeon = dungeon,
 		meter = art("meter_"), -- the difficulty's bars (#97)
+		check = art("meter_ready"), -- before the objectives done (#98)
 		elite = { wing = art("elite_wing"), curl = art("elite_curl") },
 		header = { slice = { file = art("header"), corner = { 24, 512, 64 }, size = 16 } },
 		logo = { first = COLORS.text, second = COLORS.heading },
