@@ -76,17 +76,60 @@ function Dungeon.Missing(known, quests, faction, isDone, done)
 	return list
 end
 
+-- How to get a missing quest (#116), from MapScout's answer (QuestHowToGet):
+-- "Turn in «X» to get it" when the quest before it is in the log and done,
+-- "Do «X» first" otherwise, "From [item], dropped by [creature]" for one
+-- started from an item; nil when nothing is known (pure: tested). byID: the
+-- quests of the log by ID
+function Dungeon.HowText(how, byID)
+	if type(how) ~= "table" then
+		return nil
+	end
+	local before = how.after and how.after[1]
+	if before then
+		local quest = byID[before.questID]
+		if quest and quest.complete then
+			return L.DUNGEON_HOW_TURN_IN:format(before.title)
+		end
+		return L.DUNGEON_HOW_FIRST:format(before.title)
+	end
+	local item = how.item
+	if item and item.name then
+		local from = item.from and item.from[1] and item.from[1].name
+		return from and L.DUNGEON_HOW_ITEM_FROM:format(item.name, from) or L.DUNGEON_HOW_ITEM:format(item.name)
+	end
+	return nil
+end
+
+-- Whether the group can be asked for a quest: not one after another (they'd
+-- need the one before) nor one started from an item (it can't be shared)
+function Dungeon.Askable(how)
+	return not (type(how) == "table" and ((how.after and #how.after > 0) or how.item))
+end
+
 -- The rows inside the instance: its header (#62: its name, the quests to ask
 -- the group for and those to share), its quests of the log (by level, the
 -- ready ones in their light blue), then the missing ones, then those done.
 -- canShare(questID) says whether a quest of the log can be shared.
-function Dungeon.Rows(quests, instance, known, faction, isDone, canShare)
+function Dungeon.Rows(quests, instance, known, faction, isDone, canShare, howToGet)
 	local rows = {}
 	local mine = Dungeon.InLog(quests, instance.name)
 	if ns.Views then
 		ns.Views.Sort(mine)
 	end
 	local missing = Dungeon.Missing(known, quests, faction, isDone, false)
+	-- how to get each (#116), and which can be asked for
+	local byID, ask = {}, {}
+	for _, quest in ipairs(quests) do
+		byID[quest.id] = quest
+	end
+	for _, quest in ipairs(missing) do
+		local how = howToGet and howToGet(quest.id)
+		quest.how = Dungeon.HowText(how, byID)
+		if Dungeon.Askable(how) then
+			ask[#ask + 1] = quest
+		end
+	end
 	local share = {}
 	for _, quest in ipairs(mine) do
 		-- those the game lets share (ready to turn in too: a partner may still need it)
@@ -94,7 +137,7 @@ function Dungeon.Rows(quests, instance, known, faction, isDone, canShare)
 			share[#share + 1] = quest.id
 		end
 	end
-	rows[1] = { dungeonHeader = { name = instance.name, ask = missing, share = share } }
+	rows[1] = { dungeonHeader = { name = instance.name, ask = ask, share = share } }
 	for _, quest in ipairs(mine) do
 		rows[#rows + 1] = { quest = quest, ready = quest.complete and not quest.failed or nil }
 	end
@@ -123,6 +166,16 @@ end
 local function canShare(questID)
 	local log = rawget(_G, "C_QuestLog")
 	return log ~= nil and log.IsPushableQuest ~= nil and log.IsPushableQuest(questID) == true
+end
+
+-- How to get a quest, as MapScout knows (#116), or nil
+local function howToGet(questID)
+	local api = rawget(_G, "MapScoutAPI")
+	if type(api) ~= "table" or type(api.QuestHowToGet) ~= "function" then
+		return nil
+	end
+	local ok, how = pcall(api.QuestHowToGet, api, questID)
+	return ok and how or nil
 end
 
 local function isDone(questID)
@@ -177,7 +230,7 @@ function Dungeon.ViewRows(quests)
 	if known == nil and type(rawget(_G, "MapScoutAPI")) == "table" then
 		retryLater(instance) -- MapScout may still be loading its data
 	end
-	return Dungeon.Rows(quests, instance, known, faction, isDone, canShare)
+	return Dungeon.Rows(quests, instance, known, faction, isDone, canShare, howToGet)
 end
 
 -- The cards of the missing and done quests ---------------------------------------------
@@ -274,7 +327,7 @@ function Dungeon.Place(body, index, missing, width, done)
 	local difficulty = missing.level and ns.Quests.Difficulty(missing.level, UnitLevel("player") or 1,
 		ns.Quests.TrivialGap()) or "standard"
 	card.title:SetText(Dungeon.TitleText(missing, look, difficulty))
-	card.note:SetText(done and L.DUNGEON_DONE or L.DUNGEON_MISSING)
+	card.note:SetText(done and L.DUNGEON_DONE or missing.how or L.DUNGEON_MISSING)
 	card.note:SetTextColor(unpack(look.note))
 	local height = 10 + card.title:GetStringHeight() + 4 + card.note:GetStringHeight() + 10
 	card:SetHeight(height)
