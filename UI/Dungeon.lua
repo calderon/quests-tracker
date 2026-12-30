@@ -139,6 +139,30 @@ local PREVIEW = {
 	{ questID = -3, title = "El día después", level = 26 },
 }
 
+-- After a reload inside a dungeon the list is drawn before MapScout knows the
+-- dungeon's quests (#115): while it knows none, ask again every RETRY seconds,
+-- RETRIES times at most per dungeon
+Dungeon.RETRY = 5
+Dungeon.RETRIES = 24
+local retried = { name = nil, count = 0, waiting = false }
+
+local function retryLater(instance)
+	if retried.name ~= instance.name then
+		retried.name, retried.count = instance.name, 0
+	end
+	if retried.waiting or retried.count >= Dungeon.RETRIES then
+		return
+	end
+	retried.waiting = true
+	retried.count = retried.count + 1
+	C_Timer.After(Dungeon.RETRY, function()
+		retried.waiting = false
+		if ns.Views then
+			ns.Views.Refresh()
+		end
+	end)
+end
+
 -- The rows for the list, or nil outside an instance (UI/Views.lua)
 function Dungeon.ViewRows(quests)
 	if Dungeon.preview then
@@ -149,7 +173,11 @@ function Dungeon.ViewRows(quests)
 		return nil
 	end
 	local faction = UnitFactionGroup and UnitFactionGroup("player")
-	return Dungeon.Rows(quests, instance, Dungeon.Known(instance), faction, isDone, canShare)
+	local known = Dungeon.Known(instance)
+	if known == nil and type(rawget(_G, "MapScoutAPI")) == "table" then
+		retryLater(instance) -- MapScout may still be loading its data
+	end
+	return Dungeon.Rows(quests, instance, known, faction, isDone, canShare)
 end
 
 -- The cards of the missing and done quests ---------------------------------------------
