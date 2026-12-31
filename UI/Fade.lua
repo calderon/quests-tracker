@@ -58,6 +58,9 @@ function Fade.Apply()
 	if not (tracker and tracker.header) then
 		return
 	end
+	if tracker.mapHost then -- in the map's quest log: opaque (#140)
+		alpha = 1
+	end
 	tracker.header:SetAlpha(alpha)
 	if ns.Cards then
 		ns.Cards.Each(function(card)
@@ -68,7 +71,8 @@ end
 
 local function target()
 	local tracker, db = ns.Tracker, ns.db
-	return Fade.Target(db.fade, tracker.frame:IsMouseOver(), tracker.IsEditing(), db.fadeAlpha)
+	-- in the map's quest log (#140) it never fades: the player is looking at it
+	return Fade.Target(db.fade and not tracker.mapHost, tracker.frame:IsMouseOver(), tracker.IsEditing(), db.fadeAlpha)
 end
 
 ns.RegisterEvent("PLAYER_LOGIN", "Fade", function()

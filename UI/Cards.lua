@@ -741,7 +741,7 @@ function Cards.ShowRows(rows)
 	end
 	shown = rows
 	local width, inset = ns.Tracker.Width(), ns.Tracker.INSET
-	local left = inset + (ns.Tracker.ORNAMENT or 0) -- room for the elite wing on each side
+	local left = inset + (ns.Tracker.Ornament and ns.Tracker.Ornament() or ns.Tracker.ORNAMENT or 0) -- room for the elite wing
 	-- a theme's frames that stick out of the cards (#94) take their room from the gaps:
 	-- what shows of each one (frameRoom, frameRooms: #100, #101), else all
 	local theme = ns.T()

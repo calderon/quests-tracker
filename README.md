@@ -27,6 +27,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 * **Show the way**: the green **pin** on the left of a card sets a route to where the quest is done, or turned in once complete (a dungeon quest, to the dungeon's entrance); click it again to stop. It lights up while its route is on.
 * **Use a quest's item from its card**: when a quest gives you an item to use, its button is on the card, also in combat. It greys out while on cooldown or out of range. During combat the list waits to rearrange itself (and doesn't scroll) until the fight ends.
 * **Listen to a quest** with Spoken Quests: a speaker on the card reads it aloud, and turns into a stop button while it speaks. Starting another quest stops the one speaking.
+* **The same tracker in the world map's quest log**: open the map and its quest list shows your tracker, with the same tabs, cards and buttons, instead of the game's list.
 * **Click a quest to see its details** in the world map. With MapScout, its quest card, and its place highlighted on the map.
 * **Fades while you play**: when the mouse isn't over it, it fades so you can see what's behind it; the quests you track stay fully visible (you can choose to fade them too). Move the mouse over it and it's fully visible again.
 * **Place it in Edit Mode**: move it like any other part of the interface, drag its edges to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
@@ -156,6 +157,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 * **Muestra el camino**: el **pin** verde a la izquierda de una tarjeta pone una ruta hasta donde se hace la misión, o hasta donde se entrega si está completa (una de mazmorra, hasta la entrada de la mazmorra); púlsalo otra vez para quitarla. Se ilumina mientras su ruta está puesta.
 * **Usa el objeto de una misión desde su tarjeta**: cuando una misión te da un objeto para usar, su botón está en la tarjeta, también en combate. Se apaga mientras se recarga o si estás fuera de alcance. En combate, la lista espera a que acabe la pelea para reordenarse (y no se desplaza).
 * **Escucha una misión** con Spoken Quests: un altavoz en la tarjeta la lee en voz alta, y se convierte en un botón de stop mientras suena. Al poner otra misión, se para la que sonaba.
+* **El mismo seguimiento en el registro de misiones del mapa**: abre el mapa y su lista de misiones enseña tu seguimiento, con las mismas pestañas, tarjetas y botones, en lugar de la lista del juego.
 * **Pulsa una misión para ver sus detalles** en el mapa del mundo. Con MapScout, su ficha de la misión y su sitio resaltado en el mapa.
 * **Se disipa mientras juegas**: sin el ratón encima, se disipa para que veas lo que hay detrás; las misiones que sigues quedan a plena vista (puedes elegir que también se disipen). Pasa el ratón por encima y vuelve a verse entero.
 * **Colócalo en el modo edición**: muévelo como cualquier otra parte de la interfaz, arrastra sus bordes para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.

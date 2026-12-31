@@ -39,6 +39,7 @@ UI/Banner.lua
 UI/Dungeon.lua
 UI/Details.lua
 UI/Views.lua
+UI/MapLog.lua
 UI/EditMode.lua
 UI/OtherTrackers.lua
 UI/Fade.lua
