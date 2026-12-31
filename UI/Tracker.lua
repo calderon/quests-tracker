@@ -20,6 +20,12 @@ Tracker.MAX_WIDTH = 500
 Tracker.HEADER_HEIGHT = 40
 Tracker.INSET = 4 -- room around the cards inside the list, for their frames
 Tracker.ORNAMENT = 50 -- room on each side of the cards for a theme's ornaments (the elite wing, #79)
+Tracker.MAP_ORNAMENT = 6 -- in the map's quest log: the cards take its width, an elite wing may be cut (#140)
+
+-- The room on each side of the cards for ornaments now
+function Tracker.Ornament()
+	return Tracker.mapHost and Tracker.MAP_ORNAMENT or Tracker.ORNAMENT
+end
 Tracker.TABS_HEIGHT = 30 -- the views' tabs, under the header (UI/Views.lua fills them)
 Tracker.GAP = 6 -- between the tabs and the list
 Tracker.MIN_HEIGHT = 120 -- the shortest the list can be
@@ -295,12 +301,27 @@ local function room()
 end
 
 local function maxHeight()
+	local host = Tracker.mapHost
+	if host then -- in the map's quest log (#140): all its height under the tabs
+		return math.max(1, (host:GetHeight() or 0) - Tracker.TabsHeight() - Tracker.GAP - 4)
+	end
 	return Tracker.ClampHeight(current.height or Tracker.DEFAULT_HEIGHT, room())
 end
 
--- The width of the header and the cards now
+-- The width of the header and the cards now; in the map's quest log, its
+-- width, the cards' frames and ornaments inside it (#140)
 function Tracker.Width()
+	local host = Tracker.mapHost
+	if host then
+		return Tracker.MapWidth(host:GetWidth())
+	end
 	return Tracker.ClampWidth(current.width or Tracker.DEFAULT_WIDTH)
+end
+
+-- The cards' width in the map's quest log (pure): the log's, but the room
+-- the cards' frames and ornaments take on each side
+function Tracker.MapWidth(width)
+	return math.max(Tracker.MIN_MAP_WIDTH, math.floor((width or 0) - (Tracker.INSET + Tracker.MAP_ORNAMENT) * 2))
 end
 
 local editing = false -- in Edit Mode: the list shows its whole height, and the grips
@@ -348,17 +369,20 @@ function Tracker.Layout()
 	if appliedWidth ~= width then
 		appliedWidth = width
 		Tracker.frame:SetWidth(width)
-		body:SetWidth(width + (Tracker.INSET + Tracker.ORNAMENT) * 2)
+		body:SetWidth(width + (Tracker.INSET + Tracker.Ornament()) * 2)
 		if ns.Cards then
 			ns.Cards.Redraw() -- the cards take the new width (and call Layout again)
 			return
 		end
 	end
 	local content = body:GetHeight()
-	local view = editing and maxHeight() or Tracker.ViewHeight(content, maxHeight())
+	local view = (editing or Tracker.mapHost) and maxHeight() or Tracker.ViewHeight(content, maxHeight())
 	list:SetHeight(math.max(view, 1))
 	list:SetVerticalScroll(Tracker.ClampScroll(list:GetVerticalScroll(), content, view))
 	Tracker.FadeEdges()
+	if Tracker.mapHost then -- in the map's quest log: the window on screen stays hidden
+		return
+	end
 	-- The window covers header and list, so Edit Mode highlights all of it
 	local collapsed = ns.charDB.collapsed
 	Tracker.frame:SetHeight(Tracker.HEADER_HEIGHT
@@ -603,6 +627,62 @@ function Tracker.Paint()
 end
 
 ns.Themes.OnChange("Tracker", Tracker.Paint)
+
+-- In the map's quest log (#140): the tracker itself, from its tabs down,
+-- moves into host (over QuestMapFrame) and back. Never in combat: its item
+-- buttons can't move then (UI/MapLog.lua waits for the end of it).
+Tracker.MIN_MAP_WIDTH = 200
+
+function Tracker.MoveTo(host)
+	local tabs, list = Tracker.tabs, Tracker.list
+	if not (tabs and list) or Tracker.mapHost == host then
+		return
+	end
+	Tracker.mapHost = host
+	tabs:SetParent(host)
+	tabs:ClearAllPoints()
+	local side = Tracker.INSET + Tracker.MAP_ORNAMENT
+	tabs:SetPoint("TOPLEFT", host, "TOPLEFT", side, -4)
+	tabs:SetPoint("TOPRIGHT", host, "TOPRIGHT", -side, -4)
+	tabs:SetShown(not Tracker.tabsHidden)
+	list:SetParent(host)
+	list:ClearAllPoints() -- as wide as the log
+	list:SetPoint("TOPLEFT", tabs, "BOTTOMLEFT", -side, -Tracker.GAP)
+	list:SetPoint("TOPRIGHT", tabs, "BOTTOMRIGHT", side, -Tracker.GAP)
+	list:SetShown(true) -- folded on screen or not, the log shows its quests
+	Tracker.frame:Hide()
+	Tracker.Layout()
+	if ns.Views then
+		ns.Views.Refresh() -- its tabs closer, its cards its width
+	end
+end
+
+function Tracker.MoveBack()
+	local tabs, list = Tracker.tabs, Tracker.list
+	if not Tracker.mapHost then
+		return
+	end
+	Tracker.mapHost = nil
+	tabs:SetParent(Tracker.header)
+	tabs:ClearAllPoints()
+	tabs:SetPoint("TOPLEFT", Tracker.header, "BOTTOMLEFT", 0, 0)
+	tabs:SetPoint("TOPRIGHT", Tracker.header, "BOTTOMRIGHT", 0, 0)
+	list:SetParent(Tracker.frame)
+	list:ClearAllPoints() -- with its room for the ornaments again
+	list:SetPoint("TOPLEFT", tabs, "BOTTOMLEFT", -Tracker.INSET - Tracker.ORNAMENT, -Tracker.GAP)
+	list:SetPoint("TOPRIGHT", tabs, "BOTTOMRIGHT", Tracker.INSET + Tracker.ORNAMENT, -Tracker.GAP)
+	local collapsed = ns.charDB.collapsed
+	tabs:SetShown(not collapsed and not Tracker.tabsHidden)
+	list:SetShown(not collapsed)
+	Tracker.frame:Show()
+	Tracker.Layout()
+	if ns.Views then
+		ns.Views.Refresh()
+	end
+	if ns.Fade then
+		ns.Fade.Apply() -- fading again, as before
+	end
+end
 
 local function create()
 	local frame = CreateFrame("Frame", "QuestsTrackerFrame", UIParent)

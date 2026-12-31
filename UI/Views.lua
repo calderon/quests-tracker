@@ -254,6 +254,7 @@ end
 -- theme's tabs.idleBox), with no bars between them; else only the chosen
 -- one on its box, the bars between them
 Views.TAB_PAD, Views.BOX_PAD = 20, 28
+Views.MAP_TIGHTER = 10 -- in the map's quest log, tabs this much narrower (#140)
 
 local function paintTabs()
 	local colors = ns.T().tabs
@@ -272,8 +273,9 @@ local function paintTabs()
 	if log then
 		log.label:SetText(Views.LogTitle(#ns.Quests.All(), Views.MaxQuests()))
 	end
+	local map = ns.Tracker and ns.Tracker.mapHost ~= nil -- in the map's quest log, closer (#140)
 	for _, tab in pairs(tabs) do
-		tab:SetWidth(tab.label:GetStringWidth() + (boxed and Views.BOX_PAD or Views.TAB_PAD))
+		tab:SetWidth(tab.label:GetStringWidth() + (boxed and Views.BOX_PAD or Views.TAB_PAD) - (map and Views.MAP_TIGHTER or 0))
 	end
 end
 
