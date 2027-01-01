@@ -239,7 +239,11 @@ local function newCard(parent)
 	end)
 	card:SetScript("OnMouseUp", function(self, button)
 		if button == "LeftButton" and self:IsMouseOver() and self.quest and ns.Details then
-			ns.Details.Open(self.quest.id)
+			if ns.Details.IsLinkClick() then
+				ns.Details.Link(self.quest.id) -- shared in the chat (#145)
+			else
+				ns.Details.Open(self.quest.id)
+			end
 		end
 	end)
 

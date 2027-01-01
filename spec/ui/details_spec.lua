@@ -69,4 +69,30 @@ describe("quest details", function()
 		assert.is_nil(ns.Details.Open(1131))
 		assert.are.same({}, calls)
 	end)
+	it("shares a quest in the chat box being written in, else opens one with it", function()
+		local inserted, opened = {}, {}
+		local globals = gameAPI({})
+		globals.GetQuestLink = function(id) return id == 1131 and "|Hquest:1131:24|h[El asalto de Torek]|h" or nil end
+		local writing = true
+		globals.ChatEdit_InsertLink = function(link) if writing then table.insert(inserted, link) end return writing end
+		globals.ChatFrame_OpenChat = function(text) table.insert(opened, text) end
+		local ns = load(globals)
+		assert.is_true(ns.Details.Link(1131))
+		assert.are.same({ "|Hquest:1131:24|h[El asalto de Torek]|h" }, inserted)
+		writing = false
+		assert.is_true(ns.Details.Link(1131))
+		assert.are.same({ "|Hquest:1131:24|h[El asalto de Torek]|h" }, opened)
+		assert.is_false(ns.Details.Link(99)) -- no link: nothing
+		assert.are.equal(1, #opened)
+	end)
+
+	it("tells the chat link click by the game's setting", function()
+		local globals = gameAPI({})
+		local shift = true
+		globals.IsModifiedClick = function(what) return what == "CHATLINK" and shift end
+		local ns = load(globals)
+		assert.is_true(ns.Details.IsLinkClick())
+		shift = false
+		assert.is_false(ns.Details.IsLinkClick())
+	end)
 end)

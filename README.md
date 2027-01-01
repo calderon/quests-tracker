@@ -29,6 +29,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 * **Listen to a quest** with Spoken Quests: a speaker on the card reads it aloud, and turns into a stop button while it speaks. Starting another quest stops the one speaking.
 * **The same tracker in the world map's quest log**: open the map and its quest list shows your tracker, with the same tabs, cards and buttons, instead of the game's list (you can turn it off in the options).
 * **Click a quest to see its details** in the world map. With MapScout, its quest card, and its place highlighted on the map.
+* **Shift+click a quest to share it in the chat**: its link goes into the chat box.
 * **Fades while you play**: when the mouse isn't over it, it fades so you can see what's behind it; the quests you track stay fully visible (you can choose to fade them too). Move the mouse over it and it's fully visible again.
 * **Place it in Edit Mode**: move it like any other part of the interface, drag its edges to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
 * **A list that scrolls**: when your quests don't fit, scroll them with the mouse wheel. It fades out at its edges while there are more quests past them.
@@ -159,6 +160,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 * **Escucha una misión** con Spoken Quests: un altavoz en la tarjeta la lee en voz alta, y se convierte en un botón de stop mientras suena. Al poner otra misión, se para la que sonaba.
 * **El mismo seguimiento en el registro de misiones del mapa**: abre el mapa y su lista de misiones enseña tu seguimiento, con las mismas pestañas, tarjetas y botones, en lugar de la lista del juego (se puede quitar en las opciones).
 * **Pulsa una misión para ver sus detalles** en el mapa del mundo. Con MapScout, su ficha de la misión y su sitio resaltado en el mapa.
+* **Mayús+clic en una misión para compartirla en el chat**: su enlace va a la caja del chat.
 * **Se disipa mientras juegas**: sin el ratón encima, se disipa para que veas lo que hay detrás; las misiones que sigues quedan a plena vista (puedes elegir que también se disipen). Pasa el ratón por encima y vuelve a verse entero.
 * **Colócalo en el modo edición**: muévelo como cualquier otra parte de la interfaz, arrastra sus bordes para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.
 * **Una lista que se desplaza**: cuando tus misiones no caben, desplázalas con la rueda del ratón. Se desvanece en sus bordes mientras hay más misiones detrás.
