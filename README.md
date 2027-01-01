@@ -71,7 +71,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 
 #### Options
 
-Hide or show the game's tracker, choose whether it replaces the map's quest log (on by default; off, the game's own list), turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, *Horde*, *Alliance*, *Dwarves*, *Undead*, *Colour-blind*: a bold font that is easy to read, colours told apart without red and green, normal quests blue, and each quest's difficulty also as bars, from none to four, with a check when ready to turn in; a check before each objective done, the eye crossed out on the quests you don't track, and a slash over an item you can't use right now; or *High contrast*: black cards with white text, a band on the left in the difficulty's colour with the level, the bars, the route and the items, and a "+" and a thick red frame for elite quests) and its two options: *No backgrounds* (flat colors instead of parchment) and *No ornaments*.
+Hide or show the game's tracker, choose whether it replaces the map's quest log (on by default; off, the game's own list), choose whether to hear when another player in your group or guild has a newer version, turn fading on or off, choose whether the quests you track fade too and how faded it gets, and change the tracker's scale. Choose the theme (*Quests Tracker*, in relief, *Horde*, *Alliance*, *Dwarves*, *Undead*, *Colour-blind*: a bold font that is easy to read, colours told apart without red and green, normal quests blue, and each quest's difficulty also as bars, from none to four, with a check when ready to turn in; a check before each objective done, the eye crossed out on the quests you don't track, and a slash over an item you can't use right now; or *High contrast*: black cards with white text, a band on the left in the difficulty's colour with the level, the bars, the route and the items, and a "+" and a thick red frame for elite quests) and its two options: *No backgrounds* (flat colors instead of parchment) and *No ornaments*.
 
 ---
 
@@ -84,6 +84,7 @@ Hide or show the game's tracker, choose whether it replaces the map's quest log 
 | `/qt` | Open the options. |
 | `/qt help` | List of commands. |
 | `/qt version` | Show the installed version. |
+| `/qt newversion` | Show the new version notice, to see what it looks like. |
 | `/qt quests` | List your quests as the tracker reads them (to check it). |
 | `/qt theme` | The theme in use and its options. `/qt theme backgrounds` turns the backgrounds on or off; `/qt theme ornaments`, the ornaments. |
 
@@ -202,7 +203,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 
 #### Opciones
 
-Ocultar o mostrar el seguimiento del juego, elegir si sustituye al registro de misiones del mapa (activado por defecto; si lo quitas, la lista del propio juego), activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (*Quests Tracker*, con relieve, *Horda*, *Alianza*, *Enanos*, *No muertos*, *Daltónicos*: una letra en negrita fácil de leer, colores que se distinguen sin el rojo y el verde, las misiones normales en azul, y la dificultad de cada misión también con barras, de ninguna a cuatro, con un check cuando está lista para entregar; un check delante de cada objetivo hecho, el ojo tachado en las misiones que no sigues y una raya sobre el objeto que no puedes usar en ese momento; o *Alto contraste*: tarjetas negras con letra blanca, una banda a la izquierda del color de la dificultad con el nivel, las barras, la ruta y los objetos, y un «+» y un marco rojo grueso para las misiones élite) y sus dos opciones: *Quitar fondos* (colores lisos en lugar del pergamino) y *Quitar adornos*.
+Ocultar o mostrar el seguimiento del juego, elegir si sustituye al registro de misiones del mapa (activado por defecto; si lo quitas, la lista del propio juego), elegir si te avisa cuando otro jugador de tu grupo o hermandad tiene una versión más nueva, activar o quitar el disipado, elegir si también se disipan las misiones que sigues y cuánto se disipa, y cambiar la escala del seguimiento. Elegir el tema (*Quests Tracker*, con relieve, *Horda*, *Alianza*, *Enanos*, *No muertos*, *Daltónicos*: una letra en negrita fácil de leer, colores que se distinguen sin el rojo y el verde, las misiones normales en azul, y la dificultad de cada misión también con barras, de ninguna a cuatro, con un check cuando está lista para entregar; un check delante de cada objetivo hecho, el ojo tachado en las misiones que no sigues y una raya sobre el objeto que no puedes usar en ese momento; o *Alto contraste*: tarjetas negras con letra blanca, una banda a la izquierda del color de la dificultad con el nivel, las barras, la ruta y los objetos, y un «+» y un marco rojo grueso para las misiones élite) y sus dos opciones: *Quitar fondos* (colores lisos en lugar del pergamino) y *Quitar adornos*.
 
 ---
 
@@ -215,6 +216,7 @@ Ocultar o mostrar el seguimiento del juego, elegir si sustituye al registro de m
 | `/qt` | Abre las opciones. |
 | `/qt help` | Lista de comandos. |
 | `/qt version` | Muestra la versión instalada. |
+| `/qt newversion` | Muestra el aviso de versión nueva, para ver cómo es. |
 | `/qt quests` | Lista tus misiones tal como las lee el seguimiento (para comprobarlo). |
 | `/qt theme` | El tema en uso y sus opciones. `/qt theme backgrounds` pone o quita los fondos; `/qt theme ornaments`, los adornos. |
 

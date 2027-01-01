@@ -23,6 +23,7 @@ Locales/enUS.lua
 Locales/esES.lua
 Core/Init.lua
 Core/Quests.lua
+Core/Versions.lua
 UI/Border.lua
 UI/Slice.lua
 UI/Themes.lua
