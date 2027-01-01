@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.0](https://github.com/calderon/quests-tracker/compare/v1.8.0...v1.9.0) (2027-01-01)
+
+
+### Features
+
+* **art:** make failed quests stand out ([8dcc284](https://github.com/calderon/quests-tracker/commit/8dcc2845d97b8ca9f8e2efd6b33d2588edf2d585)), refs [#153](https://github.com/calderon/quests-tracker/issues/153)
+* **tracker:** show a countdown on timed quests ([1bbb792](https://github.com/calderon/quests-tracker/commit/1bbb792835ff98087e4f8dde522cfb7081bce111)), refs [#148](https://github.com/calderon/quests-tracker/issues/148)
+
 ## [1.8.0](https://github.com/calderon/quests-tracker/compare/v1.7.0...v1.8.0) (2027-01-01)
 
 
