@@ -86,6 +86,7 @@ local EN = {
 	-- Settings
 	SETTINGS_ABOUT = "Move and resize the tracker in the game's Edit Mode.",
 	SETTINGS_HIDE_GAME_TRACKER = "Hide the game's quest tracker",
+	SETTINGS_REPLACE_MAP_LOG = "Replace the map's quest log",
 	SETTINGS_FADE = "Fade when the mouse isn't over it",
 	SETTINGS_FADE_TRACKED = "Fade the quests you track too",
 	SETTINGS_FADE_ALPHA = "Opacity when faded",

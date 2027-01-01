@@ -25,6 +25,8 @@ MapLog.LEVEL = 8000 -- its frame's level: the game's rows go high (the most is 1
 -- the chosen one): the game's list stays shown under them
 MapLog.COVERS = { "MapScoutSidePanel" }
 
+ns.DEFAULTS.replaceMapLog = true -- off: the game's quest log, as it is (#141)
+
 local host, ticker
 
 -- Whether the map's quest log is there to take the tracker (pure)
@@ -99,7 +101,7 @@ function MapLog.Check()
 	end
 	local log, map = rawget(_G, "QuestMapFrame"), rawget(_G, "WorldMapFrame")
 	local list = log and (log.QuestsFrame or rawget(_G, "QuestScrollFrame"))
-	local want = MapLog.Wanted(map, list)
+	local want = ns.db ~= nil and ns.db.replaceMapLog ~= false and MapLog.Wanted(map, list)
 	local show = want and not MapLog.Covered(log)
 	local moved = Tracker.mapHost ~= nil
 	if want == moved and (not want or host:IsShown() == show) then

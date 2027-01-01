@@ -113,7 +113,13 @@ local function build()
 			ns.db.hideGameTracker = on
 			ns.OtherTrackers.HideGameTracker(on)
 		end)
-	local fade = checkbox(frame, hide, L.SETTINGS_FADE,
+	local mapLog = checkbox(frame, hide, L.SETTINGS_REPLACE_MAP_LOG,
+		function() return ns.db.replaceMapLog end,
+		function(on)
+			ns.db.replaceMapLog = on
+			ns.MapLog.Check()
+		end)
+	local fade = checkbox(frame, mapLog, L.SETTINGS_FADE,
 		function() return ns.db.fade end,
 		function(on) ns.db.fade = on end)
 	local fadeTracked = checkbox(frame, fade, L.SETTINGS_FADE_TRACKED,

@@ -38,6 +38,11 @@ describe("the map's quest log", function()
 		assert.is_false(ns.MapLog.Covered(log))
 	end)
 
+	it("replaces the map's quest log unless the player turns it off", function()
+		local ns = load()
+		assert.is_true(ns.DEFAULTS.replaceMapLog)
+	end)
+
 	it("gives the cards the log's width, the room for their frames and ornaments left out", function()
 		local ns = load()
 		local side = ns.Tracker.INSET + ns.Tracker.MAP_ORNAMENT -- little room for ornaments there
