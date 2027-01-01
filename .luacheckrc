@@ -52,6 +52,7 @@ read_globals = {
 	-- Functions
 	"CreateFrame", "GetLocale", "GetTime", "InCombatLockdown", "UnitLevel", "GetRealZoneText", "UnitQuestTrivialLevelRange",
 	"IsInInstance", "GetInstanceInfo", "UnitFactionGroup", "IsInGroup", "IsInRaid", "SendChatMessage",
+	"C_ChatInfo", "IsInGuild", "LE_PARTY_CATEGORY_INSTANCE",
 	"GetQuestLink", "ChatEdit_InsertLink", "ChatFrame_OpenChat", "IsModifiedClick", "IsShiftKeyDown",
 	-- Frames and UI
 	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames", "LibStub", "CopyTable", "GetCursorPosition", "GameFontNormalLarge", "Settings", "MinimalSliderWithSteppersMixin",

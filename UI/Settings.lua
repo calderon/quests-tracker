@@ -119,7 +119,10 @@ local function build()
 			ns.db.replaceMapLog = on
 			ns.MapLog.Check()
 		end)
-	local fade = checkbox(frame, mapLog, L.SETTINGS_FADE,
+	local newVersion = checkbox(frame, mapLog, L.SETTINGS_NEW_VERSION,
+		function() return ns.db.newVersionNotice end,
+		function(on) ns.db.newVersionNotice = on end)
+	local fade = checkbox(frame, newVersion, L.SETTINGS_FADE,
 		function() return ns.db.fade end,
 		function(on) ns.db.fade = on end)
 	local fadeTracked = checkbox(frame, fade, L.SETTINGS_FADE_TRACKED,
