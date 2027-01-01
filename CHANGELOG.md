@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/calderon/quests-tracker/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+
+### Features
+
+* **map:** show the tracker in the map's quest log ([07ee8d8](https://github.com/calderon/quests-tracker/commit/07ee8d86010a90faefff0b426fbcc9e2475645f0)), refs [#140](https://github.com/calderon/quests-tracker/issues/140)
+* **options:** let players keep the game's map quest log ([15708d1](https://github.com/calderon/quests-tracker/commit/15708d12202092545f8ac31680c91582b25c3a32)), refs [#141](https://github.com/calderon/quests-tracker/issues/141)
+
 ## [1.6.0](https://github.com/calderon/quests-tracker/compare/v1.5.0...v1.6.0) (2026-12-30)
 
 
