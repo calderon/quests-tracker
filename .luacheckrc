@@ -55,5 +55,5 @@ read_globals = {
 	"C_ChatInfo", "IsInGuild", "LE_PARTY_CATEGORY_INSTANCE",
 	"GetQuestLink", "ChatEdit_InsertLink", "ChatFrame_OpenChat", "IsModifiedClick", "IsShiftKeyDown",
 	-- Frames and UI
-	"UIParent", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameFontNormal", "UISpecialFrames", "LibStub", "CopyTable", "GetCursorPosition", "GameFontNormalLarge", "Settings", "MinimalSliderWithSteppersMixin",
+	"UIParent", "DEFAULT_CHAT_FRAME", "UIErrorsFrame", "GameTooltip", "GameFontNormal", "UISpecialFrames", "LibStub", "CopyTable", "GetCursorPosition", "GameFontNormalLarge", "Settings", "MinimalSliderWithSteppersMixin",
 }

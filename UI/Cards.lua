@@ -79,8 +79,22 @@ function Cards.Lines(quest, ready)
 		return { { text = L.CARD_FAILED, done = false } }
 	elseif quest.complete and not (ready and quest.objectives and #quest.objectives > 0) then
 		return { { text = L.CARD_READY, done = false } }
+	elseif quest.timeEnd then -- a timed quest: the time left first (#148)
+		local lines = { { text = Cards.TimerText(quest), done = false, timer = true } }
+		for _, objective in ipairs(quest.objectives) do
+			lines[#lines + 1] = objective
+		end
+		return lines
 	end
 	return quest.objectives
+end
+
+-- A timed quest's line: "Time left: 12:34", and how urgent (#148)
+Cards.URGENCY = { warn = { 1, 0.55, 0.1 }, danger = { 1, 0.22, 0.18 } }
+
+function Cards.TimerText(quest, now)
+	local left = math.max(0, quest.timeEnd - (now or GetTime()))
+	return L.CARD_TIME_LEFT:format(ns.Quests.Clock(left)), ns.Quests.Urgency(left)
 end
 
 -- A text after the theme's check (#98: done objectives, a ready quest's
@@ -644,8 +658,14 @@ local function fill(card, quest, width, ready)
 	local items = ns.Items and ns.Items.Attach(card, quest, false, columnX - itemSize / 2, itemTop) or 0
 	local left = band and titleLeft or (hasPin or items > 0) and PAD + column + 8 or PAD
 	local lines = Cards.Lines(quest, ready)
+	if card.timerBack then
+		card.timerBack:Hide()
+	end
 	for i, item in ipairs(lines) do
 		local line = lineAt(card, i)
+		if item.timer then
+			y = y + Cards.TIMER_PAD -- room for its dark box (#148)
+		end
 		line:ClearAllPoints()
 		line:SetPoint("TOPLEFT", left, -y)
 		line:SetWidth(width - left - PAD)
@@ -653,8 +673,12 @@ local function fill(card, quest, width, ready)
 		local color = item.done and style.done or style.text
 		line:SetText(Cards.LineText(item, theme, style))
 		line:SetTextColor(color[1], color[2], color[3], item.done and not style.done and 0.55 or 1)
+		line.timer = item.timer -- counted down every second (UI/Timers.lua, #148)
 		line:Show()
-		y = y + line:GetStringHeight() + 2
+		if item.timer then
+			Cards.PaintTimer(line, quest)
+		end
+		y = y + line:GetStringHeight() + 2 + (item.timer and Cards.TIMER_PAD + 2 or 0)
 	end
 	for i = #lines + 1, #card.lines do
 		card.lines[i]:Hide()
@@ -860,6 +884,31 @@ function Cards.UpdateTexts(rows)
 			end
 		end
 	end
+end
+
+-- A timed quest's line, now: its time left, orange then red as it runs out,
+-- on a dark box that makes it stand out on any card (#148)
+Cards.TIMER_PAD = 3 -- the box around the text
+Cards.TIMER_BACK = { 0, 0, 0, 0.6 }
+Cards.TIMER_INK = { 1, 1, 1 } -- light on the dark box, whatever the card's text color
+
+function Cards.PaintTimer(line, quest)
+	local text, urgency = Cards.TimerText(quest)
+	local color = Cards.URGENCY[urgency] or Cards.TIMER_INK
+	line:SetText(text)
+	line:SetTextColor(color[1], color[2], color[3], 1)
+	local card = line:GetParent()
+	local back = card.timerBack
+	if not back then
+		back = card:CreateTexture(nil, "ARTWORK", nil, -8) -- under the text, over the card
+		back:SetColorTexture(unpack(Cards.TIMER_BACK))
+		card.timerBack = back
+	end
+	local pad = Cards.TIMER_PAD
+	back:ClearAllPoints()
+	back:SetPoint("TOPLEFT", line, "TOPLEFT", -pad - 2, pad)
+	back:SetSize(line:GetStringWidth() + (pad + 2) * 2, line:GetStringHeight() + pad * 2)
+	back:Show()
 end
 
 -- One card per quest of the list, in its order

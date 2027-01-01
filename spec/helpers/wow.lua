@@ -115,6 +115,12 @@ function FakeQuestLog(entries)
 		GetQuestTagInfo = function(id)
 			return byID[id].tag
 		end,
+		GetTimeAllowed = function(id) -- a timed quest: { total, elapsed } (#148)
+			local time = byID[id].time
+			if time then
+				return time[1], time[2]
+			end
+		end,
 		GetQuestWatchType = function(id)
 			return byID[id].tracked and 0 or nil
 		end,

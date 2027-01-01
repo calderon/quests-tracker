@@ -2,7 +2,8 @@
 --
 -- ns.Quests.All() gives the quests of the log, in log order, each as
 --   { id, title, level, difficulty, dungeon, elite, objectives = { { text, done } },
---     complete, failed, zone, onMap, tracked, logIndex, item = { link, texture, charges, whenComplete } }
+--     complete, failed, zone, onMap, tracked, logIndex, item = { link, texture, charges, whenComplete },
+--     timeEnd (a timed quest: GetTime() when its time runs out, #148) }
 -- (zone: the log's header the quest is under, usually its zone or dungeon).
 -- ns.Quests.OnChange(owner, fn) calls fn(quests) whenever the model changes.
 --
@@ -147,6 +148,53 @@ function Quests.ItemOf(logIndex)
 	return { link = link, texture = texture, charges = charges, whenComplete = whenComplete == true or whenComplete == 1 }
 end
 
+-- Timed quests (#148) ----------------------------------------------------------
+-- Some quests must be done in a time once accepted. The game says how long
+-- (C_QuestLog.GetTimeAllowed: the time allowed and what has gone by); each
+-- card counts down to timeEnd. Quests.mock stands for one while none is at
+-- hand (/qt timer: they are rare), and fails it when its time is up.
+
+Quests.mock = nil -- { questID, ends }
+
+-- Seconds left of a quest's time, or nil when it has no time limit
+function Quests.TimeLeft(questID)
+	local mock = Quests.mock
+	if mock and mock.questID == questID then
+		return math.max(0, mock.ends - GetTime())
+	end
+	local allowed = C_QuestLog and C_QuestLog.GetTimeAllowed
+	if allowed then
+		local ok, total, elapsed = pcall(allowed, questID)
+		if ok and type(total) == "number" and total > 0 and type(elapsed) == "number" then
+			return math.max(0, total - elapsed)
+		end
+	end
+	return nil
+end
+
+-- "12:34", "1:02:03" (pure)
+function Quests.Clock(seconds)
+	seconds = math.max(0, math.floor(seconds or 0))
+	local hours, minutes, secs = math.floor(seconds / 3600), math.floor(seconds % 3600 / 60), seconds % 60
+	if hours > 0 then
+		return ("%d:%02d:%02d"):format(hours, minutes, secs)
+	end
+	return ("%d:%02d"):format(minutes, secs)
+end
+
+Quests.WARN = 300 -- seconds: orange, and a warning
+Quests.DANGER = 60 -- seconds: red, and the last warning
+
+-- "danger" under a minute, "warn" under five, else nil (pure)
+function Quests.Urgency(seconds)
+	if seconds < Quests.DANGER then
+		return "danger"
+	elseif seconds < Quests.WARN then
+		return "warn"
+	end
+	return nil
+end
+
 local function isComplete(questID, info)
 	if C_QuestLog.IsComplete then
 		return C_QuestLog.IsComplete(questID) == true
@@ -155,6 +203,10 @@ local function isComplete(questID, info)
 end
 
 local function isFailed(questID, info)
+	local mock = Quests.mock
+	if mock and mock.questID == questID and mock.ends <= GetTime() then
+		return true -- the stand-in's time is up: failed, as the game would
+	end
 	if C_QuestLog.IsFailed then
 		return C_QuestLog.IsFailed(questID) == true
 	end
@@ -183,6 +235,7 @@ function Quests.Read()
 			local tag = call(C_QuestLog.GetQuestTagInfo, questID)
 			local dungeon, elite = Quests.Tags(tag)
 			local objectives, nameless = objectivesOf(questID)
+			local left = Quests.TimeLeft(questID)
 			list[#list + 1] = {
 				id = questID,
 				title = info.title,
@@ -202,6 +255,7 @@ function Quests.Read()
 				group = info.suggestedGroup, -- shown by /qt quests (how the game marks elite quests)
 				tagID = type(tag) == "table" and tag.tagID or nil,
 				item = Quests.ItemOf(i),
+				timeEnd = left and GetTime() + left or nil,
 			}
 		end
 	end
@@ -216,7 +270,7 @@ function Quests.Signature(list)
 		parts[#parts + 1] = table.concat({
 			q.id, q.title, q.level, q.difficulty, tostring(q.dungeon), tostring(q.elite),
 			tostring(q.complete), tostring(q.failed), q.zone or "", tostring(q.onMap), tostring(q.tracked),
-			q.item and q.item.link or "", q.logIndex or 0,
+			q.item and q.item.link or "", q.logIndex or 0, tostring(q.timeEnd ~= nil),
 		}, "\1")
 		for _, o in ipairs(q.objectives) do
 			parts[#parts + 1] = o.text .. "\1" .. tostring(o.done)
