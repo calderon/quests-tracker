@@ -239,3 +239,18 @@ describe("the banner's title with a level band", function()
 		assert.are.equal("[35M+] Las guerras de la plataforma", ns.Banner.TitleText(quest, theme))
 	end)
 end)
+
+describe("a timed quest's card (#148)", function()
+	before_each(ResetWoW)
+
+	it("says the time left first, then the objectives", function()
+		StubGlobals({ GetTime = function() return 1000 end })
+		local Cards = load().Cards
+		local lines = Cards.Lines({ timeEnd = 1754, objectives = { { text = "Wolf: 1/5", done = false } } })
+		assert.are.same({ text = "Time left: 12:34", done = false, timer = true }, lines[1])
+		assert.are.equal("Wolf: 1/5", lines[2].text)
+		assert.are.same({ { text = "Failed", done = false } }, Cards.Lines({ failed = true, timeEnd = 1000, objectives = {} }))
+		local _, urgency = Cards.TimerText({ timeEnd = 1030 })
+		assert.are.equal("danger", urgency)
+	end)
+end)

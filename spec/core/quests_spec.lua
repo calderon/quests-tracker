@@ -296,3 +296,37 @@ describe("item objectives", function()
 		assert.is_nil(Quests.ItemName("Ready"))
 	end)
 end)
+
+describe("timed quests (#148)", function()
+	before_each(ResetWoW)
+
+	it("end when the game says, and only those with a time limit", function()
+		StubGlobals({ GetTime = function() return 1000 end,
+			C_QuestLog = FakeQuestLog({ quest(1, { time = { 900, 100 } }), quest(2) }) })
+		local list = load().Quests.Read()
+		assert.are.equal(1800, list[1].timeEnd) -- 800 seconds from now
+		assert.is_nil(list[2].timeEnd)
+	end)
+
+	it("read as a clock, orange under five minutes and red under one", function()
+		local Quests = load().Quests
+		assert.are.equal("12:34", Quests.Clock(754.6))
+		assert.are.equal("0:05", Quests.Clock(5))
+		assert.are.equal("1:02:03", Quests.Clock(3723))
+		assert.are.equal("0:00", Quests.Clock(-3))
+		assert.is_nil(Quests.Urgency(300))
+		assert.are.equal("warn", Quests.Urgency(299))
+		assert.are.equal("danger", Quests.Urgency(59))
+	end)
+
+	it("can be stood in for, and the stand-in fails when its time is up", function()
+		local now = 1000
+		StubGlobals({ GetTime = function() return now end, C_QuestLog = FakeQuestLog({ quest(1) }) })
+		local Quests = load().Quests
+		Quests.mock = { questID = 1, ends = 1060 }
+		local q = Quests.Read()[1]
+		assert.are.same({ 1060, false }, { q.timeEnd, q.failed })
+		now = 1061
+		assert.is_true(Quests.Read()[1].failed)
+	end)
+end)

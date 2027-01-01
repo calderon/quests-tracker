@@ -30,6 +30,7 @@ It is **light and clear**: it shows only what you need while you play, fades whe
 * **The same tracker in the world map's quest log**: open the map and its quest list shows your tracker, with the same tabs, cards and buttons, instead of the game's list (you can turn it off in the options).
 * **Click a quest to see its details** in the world map. With MapScout, its quest card, and its place highlighted on the map.
 * **Shift+click a quest to share it in the chat**: its link goes into the chat box.
+* **A countdown on timed quests**: the time left on the quest's card, orange under five minutes and red under one, with a warning on screen and in the chat at five minutes and at one.
 * **Fades while you play**: when the mouse isn't over it, it fades so you can see what's behind it; the quests you track stay fully visible (you can choose to fade them too). Move the mouse over it and it's fully visible again.
 * **Place it in Edit Mode**: move it like any other part of the interface, drag its edges to make it wider or taller, or use the sliders in its panel. Each Edit Mode layout keeps its own place and size.
 * **A list that scrolls**: when your quests don't fit, scroll them with the mouse wheel. It fades out at its edges while there are more quests past them.
@@ -85,6 +86,7 @@ Hide or show the game's tracker, choose whether it replaces the map's quest log 
 | `/qt help` | List of commands. |
 | `/qt version` | Show the installed version. |
 | `/qt newversion` | Show the new version notice, to see what it looks like. |
+| `/qt timer [seconds]` | Give a quest a time limit, to see the countdown (again to stop it). |
 | `/qt quests` | List your quests as the tracker reads them (to check it). |
 | `/qt theme` | The theme in use and its options. `/qt theme backgrounds` turns the backgrounds on or off; `/qt theme ornaments`, the ornaments. |
 
@@ -162,6 +164,7 @@ Es **ligero y claro**: enseña solo lo que necesitas mientras juegas, se disipa 
 * **El mismo seguimiento en el registro de misiones del mapa**: abre el mapa y su lista de misiones enseña tu seguimiento, con las mismas pestañas, tarjetas y botones, en lugar de la lista del juego (se puede quitar en las opciones).
 * **Pulsa una misión para ver sus detalles** en el mapa del mundo. Con MapScout, su ficha de la misión y su sitio resaltado en el mapa.
 * **Mayús+clic en una misión para compartirla en el chat**: su enlace va a la caja del chat.
+* **Cuenta atrás en las misiones con tiempo**: el tiempo que queda en la tarjeta de la misión, en naranja con menos de cinco minutos y en rojo con menos de uno, con un aviso en pantalla y en el chat a los cinco minutos y al minuto.
 * **Se disipa mientras juegas**: sin el ratón encima, se disipa para que veas lo que hay detrás; las misiones que sigues quedan a plena vista (puedes elegir que también se disipen). Pasa el ratón por encima y vuelve a verse entero.
 * **Colócalo en el modo edición**: muévelo como cualquier otra parte de la interfaz, arrastra sus bordes para hacerlo más ancho o más alto, o usa los controles de su panel. Cada diseño del modo edición guarda su sitio y su tamaño.
 * **Una lista que se desplaza**: cuando tus misiones no caben, desplázalas con la rueda del ratón. Se desvanece en sus bordes mientras hay más misiones detrás.
@@ -217,6 +220,7 @@ Ocultar o mostrar el seguimiento del juego, elegir si sustituye al registro de m
 | `/qt help` | Lista de comandos. |
 | `/qt version` | Muestra la versión instalada. |
 | `/qt newversion` | Muestra el aviso de versión nueva, para ver cómo es. |
+| `/qt timer [segundos]` | Pone un límite de tiempo a una misión, para ver la cuenta atrás (otra vez para quitarlo). |
 | `/qt quests` | Lista tus misiones tal como las lee el seguimiento (para comprobarlo). |
 | `/qt theme` | El tema en uso y sus opciones. `/qt theme backgrounds` pone o quita los fondos; `/qt theme ornaments`, los adornos. |
 

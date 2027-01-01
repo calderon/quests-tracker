@@ -33,6 +33,7 @@ UI/ThemeColourBlind.lua
 UI/ThemeHighContrast.lua
 UI/Tracker.lua
 UI/Cards.lua
+UI/Timers.lua
 UI/Speaker.lua
 UI/Items.lua
 UI/Route.lua
