@@ -9,6 +9,8 @@
 --     game itself shows the selected quest.
 -- Not in combat (the map can't be opened then), nor with the controller UI
 -- (opening it from an addon breaks the controller's bindings).
+-- Shift+click (the game's "chat link" click) shares it in the chat instead
+-- (Details.Link), as the game's quest log does.
 
 local _, ns = ...
 local L = ns.L
@@ -52,4 +54,26 @@ function Details.Open(questID)
 		OpenWorldMap(mapID)
 	end
 	return "game"
+end
+
+-- Is this click the game's "chat link" one (Shift+click, unless the player
+-- changed it)?
+function Details.IsLinkClick()
+	if IsModifiedClick then
+		return IsModifiedClick("CHATLINK") == true
+	end
+	return IsShiftKeyDown ~= nil and IsShiftKeyDown() == true
+end
+
+-- Puts a quest's link in the chat box: the one being written in, else a new
+-- one opened with it. Returns whether there was a link to put.
+function Details.Link(questID)
+	local link = GetQuestLink and GetQuestLink(questID)
+	if type(link) ~= "string" or link == "" then
+		return false
+	end
+	if not (ChatEdit_InsertLink and ChatEdit_InsertLink(link)) and ChatFrame_OpenChat then
+		ChatFrame_OpenChat(link)
+	end
+	return true
 end
