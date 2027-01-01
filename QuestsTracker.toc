@@ -5,7 +5,7 @@
 ## Notes-esMX: Un seguimiento de misiones claro: tus misiones por zona o por nivel, con sus objetivos, objetos y rutas.
 ## Author: Daniel Calderón
 # x-release-please-start-version
-## Version: 1.7.0
+## Version: 1.8.0
 # x-release-please-end
 ## Category: Quests
 ## Category-esES: Misiones

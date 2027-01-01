@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/calderon/quests-tracker/compare/v1.7.0...v1.8.0) (2027-01-01)
+
+
+### Features
+
+* **core:** tell the player when a new version is out ([c278159](https://github.com/calderon/quests-tracker/commit/c2781595b5e638e678a368c875b385b77d0839c3)), refs [#149](https://github.com/calderon/quests-tracker/issues/149)
+* **tracker:** shift-click a quest to share it in the chat ([304b887](https://github.com/calderon/quests-tracker/commit/304b887744c05f030ff175ce49155a53fa406c8d)), refs [#145](https://github.com/calderon/quests-tracker/issues/145)
+
 ## [1.7.0](https://github.com/calderon/quests-tracker/compare/v1.6.0...v1.7.0) (2027-01-01)
 
 
