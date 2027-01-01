@@ -51,6 +51,7 @@ local function look(folder)
 				standard = parchment("green", "standard"),
 				trivial = parchment("grey", "trivial"),
 				ready = parchment("blue", "ready"),
+				failed = ns.Themes.FailedStyle(folder), -- (#153)
 			},
 			-- frames in nine pieces: the image's corners are 16 px of 64, drawn 12 px
 			frameFiles = {
@@ -70,6 +71,7 @@ local function look(folder)
 		-- the eye on a round button, lit while tracked
 		eye = { textures = { normal = art("button_round"), on = art("button_round_active") } },
 		item = { frame = art("item_frame") },
+		failed = ns.Themes.FailedLook(folder),
 		dungeon = ns.Themes.DungeonLook(folder, {
 			title = { 0.839, 0.800, 0.714 }, note = { 0.702, 0.663, 0.576 },
 			mark = { 0.541, 0.510, 0.451 }, check = { 0.561, 0.941, 0.416 },

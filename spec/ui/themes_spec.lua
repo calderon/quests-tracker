@@ -247,3 +247,30 @@ describe("themes", function()
 	end)
 
 end)
+
+describe("failed quests (#153)", function()
+	before_each(ResetWoW)
+
+	it("have their own card and tag in every theme", function()
+		local ns = load()
+		for _, file in ipairs({ "UI/ThemeQuestsTracker.lua", "UI/ThemeWorld.lua", "UI/ThemeColourBlind.lua",
+			"UI/ThemeHighContrast.lua" }) do
+			LoadAddonFile(file, ns)
+		end
+		assert.are.equal(7, #ns.Themes.ORDER)
+		for _, id in ipairs(ns.Themes.ORDER) do
+			local look = ns.Themes.Build(id, false, false)
+			local style = look.card.styles.failed
+			assert.truthy(style and style.title and style.text, id)
+			assert.truthy(look.failed and look.failed.text, id)
+			if id == "highcontrast" then
+				assert.is_nil(look.failed.tag) -- "Failed" big, in its band
+				assert.are.equal("highcontrast/icon_failed", look.failed.icon)
+			else
+				assert.are.equal(id .. "/failed_tag", look.failed.tag.file, id)
+				assert.are.equal(id .. "/failed_edge", look.failed.edge.file, id)
+			end
+			assert.truthy(ns.Themes.Build(id, true, false).card.styles.failed.bg, id) -- flat, without backgrounds
+		end
+	end)
+end)
