@@ -91,6 +91,7 @@ L.CLOSE = "Cerrar"
 -- Opciones
 L.SETTINGS_ABOUT = "Mueve y cambia el tamaño del seguimiento en el modo edición del juego."
 L.SETTINGS_HIDE_GAME_TRACKER = "Ocultar el seguimiento de misiones del juego"
+L.SETTINGS_REPLACE_MAP_LOG = "Sustituir el registro de misiones del mapa"
 L.SETTINGS_FADE = "Disiparse sin el ratón encima"
 L.SETTINGS_FADE_TRACKED = "Disipar también las misiones que sigues"
 L.SETTINGS_FADE_ALPHA = "Opacidad al disiparse"
