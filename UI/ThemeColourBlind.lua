@@ -45,6 +45,8 @@ for difficulty, level in pairs(LEVELS) do
 	}
 end
 
+styles.failed = ns.Themes.FailedStyle(FOLDER, true) -- (#153)
+
 local dungeon = ns.Themes.DungeonLook(FOLDER, {
 	title = WHITE, note = { 0.835, 0.863, 0.890 }, mark = { 0.788, 0.820, 0.855 }, check = WHITE,
 	buttonText = DARK, buttonOffText = { 0.663, 0.690, 0.722 },
@@ -55,6 +57,7 @@ dungeon.check.icon = art("meter_ready") -- the done mark: its check, white
 ns.Themes.Register("colourblind", {
 	name = L.THEME_COLOURBLIND,
 	art = {
+		failed = ns.Themes.FailedLook(FOLDER),
 		card = {
 			styles = styles,
 			frameFiles = {

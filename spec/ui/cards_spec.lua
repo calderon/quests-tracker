@@ -43,7 +43,7 @@ describe("card lines", function()
 
 	it("say it failed", function()
 		local Cards = load().Cards
-		assert.are.same({ { text = "Failed", done = false } }, Cards.Lines({ failed = true, objectives = {} }))
+		assert.are.same({ { text = "Failed", done = false, failed = true } }, Cards.Lines({ failed = true, objectives = {} }))
 	end)
 
 	it("are in Spanish in a Spanish client", function()
@@ -249,8 +249,25 @@ describe("a timed quest's card (#148)", function()
 		local lines = Cards.Lines({ timeEnd = 1754, objectives = { { text = "Wolf: 1/5", done = false } } })
 		assert.are.same({ text = "Time left: 12:34", done = false, timer = true }, lines[1])
 		assert.are.equal("Wolf: 1/5", lines[2].text)
-		assert.are.same({ { text = "Failed", done = false } }, Cards.Lines({ failed = true, timeEnd = 1000, objectives = {} }))
+		assert.are.same({ { text = "Failed", done = false, failed = true } }, Cards.Lines({ failed = true, timeEnd = 1000, objectives = {} }))
 		local _, urgency = Cards.TimerText({ timeEnd = 1030 })
 		assert.are.equal("danger", urgency)
+	end)
+end)
+
+describe("a failed quest's card (#153)", function()
+	before_each(ResetWoW)
+
+	it("takes the failed style first, and no bars but the band's X", function()
+		local ns = load()
+		local Cards = ns.Cards
+		local styles = ns.T().card.styles
+		assert.are.equal(styles.failed, Cards.Style("impossible", true, true))
+		assert.are.equal(styles.ready, Cards.Style("impossible", true, false))
+		local bars = { meter = "colourblind/meter_", card = {}, failed = { icon = "colourblind/icon_failed" } }
+		assert.is_nil(Cards.MeterFile(bars, "standard", false, true))
+		bars.card.band = {}
+		assert.are.equal("colourblind/icon_failed", Cards.MeterFile(bars, "standard", false, true))
+		assert.are.equal("colourblind/meter_1", Cards.MeterFile(bars, "standard", false, false))
 	end)
 end)

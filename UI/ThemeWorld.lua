@@ -31,7 +31,9 @@ local function people(folder, name, levels, colors, outset, bannerOutset, dungeo
 			title = level.title, text = level.objective, done = level.done, speaker = level.speaker,
 		}
 	end
+	styles.failed = ns.Themes.FailedStyle(folder) -- (#153)
 	local relief = {
+		failed = ns.Themes.FailedLook(folder),
 		card = {
 			styles = styles,
 			frameFiles = {

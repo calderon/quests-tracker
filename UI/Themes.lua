@@ -57,6 +57,9 @@ Themes.FLAT = {
 			standard = { bg = { 0.17, 0.33, 0.12 }, title = { 0.62, 0.95, 0.50 }, text = CREAM },
 			trivial = { bg = { 0.37, 0.35, 0.33 }, title = { 0.88, 0.88, 0.88 }, text = { 0.92, 0.92, 0.92 } },
 			ready = { bg = { 0.55, 0.78, 0.93 }, title = { 0.07, 0.15, 0.25 }, text = { 0.12, 0.22, 0.33 }, light = true },
+			-- a failed quest, whatever its level (#153)
+			failed = { bg = { 0.20, 0.18, 0.17 }, title = { 0.922, 0.894, 0.855 }, text = { 0.922, 0.894, 0.855 },
+				speaker = { 0.847, 0.816, 0.769 } },
 		},
 		-- the frame: green for dungeon quests, light for tracked ones, light green for both
 		frames = {
@@ -112,6 +115,36 @@ Themes.FLAT = {
 		action = { box = { bg = { 0.62, 0.13, 0.10 }, edge = GOLD }, text = { 1, 0.86, 0.45 } },
 	},
 }
+
+-- A failed quest (#153, Daniel's FALLIDA.md): its tag, "X Failed", where the
+-- objectives go (tag: its box in nine pieces, else a flat red; icon: the
+-- white X; text), and the red edge on the card's left (edge); none here
+Themes.FLAT.failed = { color = { 0.62, 0.14, 0.12 }, text = { 1, 1, 1 } }
+
+-- A failed card's style and look from a theme's art folder (the same
+-- colours in every theme with relief, temas.lua): sliced for the themes
+-- whose backgrounds are in nine pieces
+local FAILED_INK, FAILED_SPEAKER = { 0.922, 0.894, 0.855 }, { 0.847, 0.816, 0.769 }
+
+function Themes.FailedStyle(folder, sliced)
+	local style = { bg = { 0.20, 0.18, 0.17 }, title = FAILED_INK, text = FAILED_INK, speaker = FAILED_SPEAKER }
+	if sliced then
+		style.slice = { file = folder .. "/card_failed", corner = { 16, 64 }, size = 16 }
+	else
+		style.texture = folder .. "/card_failed"
+	end
+	return style
+end
+
+function Themes.FailedLook(folder)
+	return {
+		edge = { file = folder .. "/failed_edge", corner = { 16, 64 }, size = 16 },
+		tag = { file = folder .. "/failed_tag", corner = { 8, 64, 32 }, size = 8 },
+		icon = folder .. "/icon_failed",
+		color = { 0.62, 0.14, 0.12 },
+		text = { 1, 1, 1 },
+	}
+end
 
 -- A theme's dungeon cards from its art folder and Daniel's colors (temas.lua):
 -- { title, note, mark, check, tag = { gris, verde, amarillo, naranja, rojo } }

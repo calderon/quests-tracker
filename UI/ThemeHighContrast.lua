@@ -31,6 +31,10 @@ for _, difficulty in ipairs({ "impossible", "verydifficult", "difficult", "stand
 	}
 end
 
+-- a failed quest (#153): the same black body; its band white with the level
+-- in black, the X where the bars go, "Failed" big; no edge nor tag
+styles.failed = styles.standard
+
 local dungeon = ns.Themes.DungeonLook(FOLDER, {
 	title = WHITE, note = WHITE, mark = WHITE, check = WHITE,
 	buttonText = BLACK, buttonOffText = { 0.765, 0.784, 0.808 },
@@ -48,6 +52,7 @@ ns.Themes.Register("highcontrast", {
 		font = "fonts\\AtkinsonHyperlegible-Bold.ttf", -- bold and easy to read (#130)
 		meter = art("meter_"), -- the difficulty's bars (#97), in the band
 		check = art("meter_ready"), -- before the objectives done (#98)
+		failed = { icon = art("icon_failed"), text = WHITE, big = 23 },
 		card = {
 			styles = styles,
 			band = { file = art("card_"), corner = { 20, 64 }, size = 12, width = 64, text = BLACK, meter = 22 },

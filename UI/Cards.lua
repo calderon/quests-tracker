@@ -33,10 +33,13 @@ local BUTTON = 26
 Cards.BARS = { trivial = 0, standard = 1, difficult = 2, verydifficult = 3, impossible = 4 }
 Cards.METER_SIZE = 18
 
-function Cards.MeterFile(theme, difficulty, ready)
+function Cards.MeterFile(theme, difficulty, ready, failed)
 	local meter = theme.meter
 	if type(meter) ~= "string" then
 		return nil
+	end
+	if failed then -- in the band: the X instead of the bars; elsewhere none (#153)
+		return theme.card.band and theme.failed and theme.failed.icon or nil
 	end
 	if ready then
 		return meter .. "ready"
@@ -44,11 +47,11 @@ function Cards.MeterFile(theme, difficulty, ready)
 	return meter .. (Cards.BARS[difficulty] or Cards.BARS.standard)
 end
 
--- The card's style (background, title, text) for a difficulty, or for the
--- block of the quests ready to turn in
-function Cards.Style(difficulty, ready)
+-- The card's style (background, title, text) for a difficulty, for the
+-- block of the quests ready to turn in, or for a failed quest (first, #153)
+function Cards.Style(difficulty, ready, failed)
 	local styles = ns.T().card.styles
-	return ready and styles.ready or styles[difficulty] or styles.standard
+	return failed and styles.failed or ready and styles.ready or styles[difficulty] or styles.standard
 end
 
 -- The card's frame color (updated design, #41): green for dungeon quests,
@@ -76,7 +79,7 @@ end
 -- objectives, all done. Each { text, done }.
 function Cards.Lines(quest, ready)
 	if quest.failed then
-		return { { text = L.CARD_FAILED, done = false } }
+		return { { text = L.CARD_FAILED, done = false, failed = true } }
 	elseif quest.complete and not (ready and quest.objectives and #quest.objectives > 0) then
 		return { { text = L.CARD_READY, done = false } }
 	elseif quest.timeEnd then -- a timed quest: the time left first (#148)
@@ -474,7 +477,7 @@ end
 -- says it: "30", "26+" (elite), "28M" (dungeon), "30M+" (both: the M first,
 -- as in the other themes' "[28M]", Daniel 2026-12-30).
 Cards.BAND_COLORS = { impossible = "red", verydifficult = "orange", difficult = "yellow", standard = "green",
-	trivial = "grey", ready = "blue" }
+	trivial = "grey", ready = "blue", failed = "failed" }
 
 function Cards.BandLevel(quest)
 	return ("%d%s%s"):format(quest.level, quest.dungeon and "M" or "", quest.elite and "+" or "")
@@ -497,7 +500,8 @@ local function paintBand(card, band, quest, ready)
 		end
 		return
 	end
-	local file = MEDIA .. band.file .. Cards.BAND_COLORS[ready and "ready" or quest.difficulty or "standard"]
+	local key = quest.failed and "failed" or ready and "ready" or quest.difficulty or "standard"
+	local file = MEDIA .. band.file .. Cards.BAND_COLORS[key]
 	local s, c, w = band.size, band.corner[1] / band.corner[2], band.width
 	local layout = { -- name: left, top from the top (or -1: from the bottom), width, height (or 0: the rest), u1, u2, v1, v2
 		topLeft = { 0, 0, s, s, 0, c, 0, c }, left = { 0, s, s, 0, 0, c, c, 1 - c },
@@ -537,20 +541,95 @@ local function paintBand(card, band, quest, ready)
 	card.level:Show()
 end
 
+-- A failed quest (#153): the red edge on the card's left, in nine pieces at
+-- the card's size, under its frame
+local function paintEdge(card, quest, theme)
+	local edge = quest.failed and theme.failed and theme.failed.edge
+	if edge then
+		card.edge = card.edge or ns.Slice.Add(card, "BORDER")
+		card.edge:Set(MEDIA .. edge.file, edge.corner, edge.size, true)
+		card.edge:SetShown(true)
+	elseif card.edge then
+		card.edge:SetShown(false)
+	end
+end
+
+-- The "X Failed" tag (#153): its box (in nine pieces, else flat red), the
+-- white X and the text, bold; as wide as its text (other languages).
+-- square: only the X, in a box of Cards.FAILED_SQUARE (no details)
+Cards.FAILED_FONT = "fonts\\AtkinsonHyperlegible-Bold.ttf"
+Cards.FAILED_TEXT = 15
+Cards.FAILED_ICON = 12
+Cards.FAILED_SQUARE = 24
+
+function Cards.FailedTag(card, look, square)
+	local tag = card.failedTag
+	if not tag then
+		tag = CreateFrame("Frame", nil, card)
+		tag.box = ns.Slice.Add(tag, "BACKGROUND")
+		tag.flat = tag:CreateTexture(nil, "BACKGROUND")
+		tag.flat:SetAllPoints()
+		tag.icon = tag:CreateTexture(nil, "ARTWORK")
+		tag.text = tag:CreateFontString(nil, "ARTWORK")
+		tag.text:SetFont(MEDIA .. Cards.FAILED_FONT, Cards.FAILED_TEXT, "")
+		card.failedTag = tag
+	end
+	if look.tag then
+		tag.box:Set(MEDIA .. look.tag.file, look.tag.corner, look.tag.size, true)
+		tag.box:SetShown(true)
+		tag.flat:Hide()
+	else
+		tag.box:SetShown(false)
+		tag.flat:SetColorTexture(unpack(look.color))
+		tag.flat:Show()
+	end
+	local ink = look.text
+	tag.icon:ClearAllPoints()
+	tag.text:ClearAllPoints()
+	if look.icon then
+		tag.icon:SetTexture(MEDIA .. look.icon)
+		tag.icon:SetVertexColor(unpack(look.iconColor or ink))
+	end
+	tag.icon:SetShown(look.icon ~= nil)
+	if square then
+		local size = Cards.FAILED_SQUARE
+		tag:SetSize(size, size)
+		tag.icon:SetSize(Cards.FAILED_ICON + 1, Cards.FAILED_ICON + 1)
+		tag.icon:SetPoint("CENTER")
+		tag.text:SetText(look.icon and "" or "X")
+		tag.text:SetPoint("CENTER")
+	else
+		local icon = look.icon and Cards.FAILED_ICON or 0
+		tag.icon:SetSize(Cards.FAILED_ICON, Cards.FAILED_ICON)
+		tag.icon:SetPoint("LEFT", 10, 0)
+		tag.text:SetText(L.CARD_FAILED)
+		tag.text:SetPoint("LEFT", 10 + icon + (look.icon and 7 or 0), 0)
+		tag:SetSize(10 + icon + (look.icon and 7 or 0) + tag.text:GetStringWidth() + 11,
+			math.max(icon, tag.text:GetStringHeight()) + 8)
+	end
+	tag.text:SetTextColor(unpack(ink))
+	tag:Show()
+	return tag
+end
+
 local function fill(card, quest, width, ready)
 	local theme = ns.T()
-	local style = Cards.Style(quest.difficulty, ready)
+	local style = Cards.Style(quest.difficulty, ready, quest.failed)
 	card.quest = quest
 	card:SetWidth(width)
 	Cards.PaintCard(card, quest, style, theme)
+	paintEdge(card, quest, theme)
 	Cards.PaintElite(card, quest, theme)
+	if card.failedTag then
+		card.failedTag:Hide()
+	end
 	local band = theme.card.band
 	paintBand(card, band, quest, ready)
 
 	local compact = ns.charDB and ns.charDB.hideDetails == true
 	local speaker = ns.Speaker and ns.Speaker.Attach(card, quest, style)
 	-- the difficulty's bars (#97): beside the speaker, in its color
-	local meterFile = Cards.MeterFile(theme, quest.difficulty, ready)
+	local meterFile = Cards.MeterFile(theme, quest.difficulty, ready, quest.failed)
 	if meterFile then
 		card.meter = card.meter or card:CreateTexture(nil, "ARTWORK")
 		card.meter:SetTexture(MEDIA .. meterFile)
@@ -567,8 +646,10 @@ local function fill(card, quest, width, ready)
 	local column = math.max(itemSize, ns.Route and ns.Route.SIZE or 0)
 	local titleLeft = band and band.width + 12 or hasPin and PAD + column + 8 or PAD
 	local besideEye = speaker and theme.speaker.box and not compact -- at the bottom, beside the eye (#134)
+	-- without details, a failed quest's square tag beside the title (#153; not in the band's theme)
+	local squareTag = compact and quest.failed and not band and theme.failed
 	local room = (speaker and not besideEye and (theme.speaker.box and ns.Speaker.BOX or ns.Speaker.SIZE) + 4 or 0)
-		+ (compact and BUTTON + 6 or 0)
+		+ (compact and BUTTON + 6 or 0) + (squareTag and Cards.FAILED_SQUARE + 6 or 0)
 		+ (meterFile and not band and Cards.METER_SIZE + 4 or 0) + (compact and band and hasPin and ns.Route.SIZE + 6 or 0)
 	-- in the band: the level, then the bars, the pin and the items, one under the other
 	local bandY = band and 9 + card.level:GetStringHeight() + 4 or 0
@@ -625,6 +706,11 @@ local function fill(card, quest, width, ready)
 			card.meter:ClearAllPoints()
 			card.meter:SetPoint("RIGHT", speaker and card.speaker or card.eye, "LEFT", -4, 0)
 		end
+		if squareTag then
+			local tag = Cards.FailedTag(card, squareTag, true)
+			tag:ClearAllPoints()
+			tag:SetPoint("RIGHT", speaker and card.speaker or card.eye, "LEFT", -6, 0) -- after the title, before the buttons
+		end
 		card:SetHeight(height)
 		return height
 	end
@@ -663,22 +749,34 @@ local function fill(card, quest, width, ready)
 	end
 	for i, item in ipairs(lines) do
 		local line = lineAt(card, i)
-		if item.timer then
-			y = y + Cards.TIMER_PAD -- room for its dark box (#148)
-		end
-		line:ClearAllPoints()
-		line:SetPoint("TOPLEFT", left, -y)
-		line:SetWidth(width - left - PAD)
-		-- a done objective: the theme's color for it, or the text's, dimmed; and its check (#98)
-		local color = item.done and style.done or style.text
-		line:SetText(Cards.LineText(item, theme, style))
-		line:SetTextColor(color[1], color[2], color[3], item.done and not style.done and 0.55 or 1)
+		-- a failed quest (#153): the "X Failed" tag where the objectives go, or
+		-- in the band's theme "Failed" big
+		local failed = item.failed and theme.failed
+		ns.Themes.SetFont(line, failed and failed.big or 12)
 		line.timer = item.timer -- counted down every second (UI/Timers.lua, #148)
-		line:Show()
-		if item.timer then
-			Cards.PaintTimer(line, quest)
+		if failed and not failed.big then
+			local tag = Cards.FailedTag(card, failed, false)
+			tag:ClearAllPoints()
+			tag:SetPoint("TOPLEFT", card, "TOPLEFT", left, -y)
+			line:Hide()
+			y = y + tag:GetHeight() + 2
+		else
+			if item.timer then
+				y = y + Cards.TIMER_PAD -- room for its dark box (#148)
+			end
+			line:ClearAllPoints()
+			line:SetPoint("TOPLEFT", left, -y)
+			line:SetWidth(width - left - PAD)
+			-- a done objective: the theme's color for it, or the text's, dimmed; and its check (#98)
+			local color = failed and failed.text or item.done and style.done or style.text
+			line:SetText(Cards.LineText(item, theme, style))
+			line:SetTextColor(color[1], color[2], color[3], item.done and not style.done and 0.55 or 1)
+			line:Show()
+			if item.timer then
+				Cards.PaintTimer(line, quest)
+			end
+			y = y + line:GetStringHeight() + 2 + (item.timer and Cards.TIMER_PAD + 2 or 0)
 		end
-		y = y + line:GetStringHeight() + 2 + (item.timer and Cards.TIMER_PAD + 2 or 0)
 	end
 	for i = #lines + 1, #card.lines do
 		card.lines[i]:Hide()
